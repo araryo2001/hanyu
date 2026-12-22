@@ -1,0 +1,25 @@
+{
+ "name": "汉语文法｜中国語は文法から",
+ "short_name": "汉语文法",
+ "lang": "ja",
+ "description": "中国語の文法を、発音からHSK6相当まで一通り学ぶための学習アプリ。",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#d2382b",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
