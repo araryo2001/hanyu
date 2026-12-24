@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>汉语文法｜中国語は文法から</title>
 <meta name="description" content="中国語の文法を、発音からHSK6相当まで短期間で一通り学ぶための学習アプリ。ピンインと音声つきの例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.24-27">
+<meta name="hanyu-version" content="2026.12.24-28">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -2316,7 +2316,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.24-27';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.24-28';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -2357,7 +2357,7 @@ body[data-gh="0"] .ghn {
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.24-27";
+  const VER = "2026.12.24-28";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -3214,12 +3214,6 @@ body[data-gh="0"] .ghn {
     }
   };
   /* 使い方のひとこと：発音が聞けることは最初の 2 項目で、赤い字の意味は文法（発音の次のレベル）の最初の 2 項目で知らせる */
-  function tipHTML(p) {
-    const done = ORDER.filter((id) => gBox(id) > 0 && id !== p.id), tips = [];
-    if (lvOf(p.id) > 0 && done.filter((id) => lvOf(id) > 0).length < 2) tips.push('<span class="ghn"><span class="gm">赤い字</span>は、この項目で覚える語です。</span>');
-    if (done.length < 2) tips.push("中国語の語を押すと、発音が聞けます。");
-    return tips.length ? '<p class="exk">' + tips.join("") + "</p>" : "";
-  }
   /* 解説：使い方ごとに、意味 → 例文（語の下に意味・その下に文の訳）→ 短い注意。
      p.k＝はじめのひとこと（なくてもよい）
      p.u＝使い方 [{h:[中国語, 意味]（なければ番号を付けない）, c:[{e:例文の番号}|{t:注意}|{x:注意に添える言い方（例文と同じ並び）, g:赤い字にする語}|{v:図の番号}]}]
@@ -3251,7 +3245,7 @@ body[data-gh="0"] .ghn {
       end();
       return '<section class="u">' + (u.h ? '<h3 class="uh">' + (num ? '<i class="un">' + ++n + "</i>" : "") + '<span class="ub">' + (u.h[0] ? '<span class="uz">' + inlineHTML(u.h[0]) + "</span>" : "") + (u.h[1] ? '<span class="uj">' + inlineHTML(u.h[1]) + "</span>" : "") + "</span></h3>" : "") + out + "</section>";
     }).join("");
-    return '<article class="exp"><p class="crumb">' + esc(L.name) + "・" + p.id + "</p><h2>" + titleHTML(p.t) + "</h2>" + (p.k ? '<p class="lead">' + inlineHTML(p.k) + "</p>" : "") + tipHTML(p) + body + V.gxHTML(p.id) + "</article>";
+    return '<article class="exp"><p class="crumb">' + esc(L.name) + "・" + p.id + "</p><h2>" + titleHTML(p.t) + "</h2>" + (p.k ? '<p class="lead">' + inlineHTML(p.k) + "</p>" : "") + body + V.gxHTML(p.id) + "</article>";
   }
   const Place = {
     lv: 1,
@@ -3632,6 +3626,7 @@ body[data-gh="0"] .ghn {
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
+    { v: "2026.12.24-28", d: "2026-12-24 20:50", c: ["Safariで開いたとき、文法の解説の上に「iPhone・iPadの方へ」の案内が毎回出ていたのを直しました。"] },
     { v: "2026.12.24-27", d: "2026-12-24 18:32", c: ["ピンインを「押すと表示」にしているとき、押した文に枠が付いて位置がずれていたのを直しました。ピンインだけが出ます。"] },
     { v: "2026.12.24-26", d: "2026-12-24 18:29", c: ["ピンインを「押すと表示」にしているとき、もう一度押すと消えるようにしました。押して出したあとに設定を変えても、ピンインが残ったままになっていたのも直しました。"] },
     { v: "2026.12.24-25", d: "2026-12-24 12:19", c: ["文法の解説の注意書きに出てくる例と、図の中の中国語も、例文と同じ形にそろえました（全180項目）。単語と単語の間を空け、上にピンイン、単語の1つ1つの下に意味を付けています。"] },
