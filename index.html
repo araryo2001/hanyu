@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>汉语文法｜中国語は文法から</title>
 <meta name="description" content="中国語の文法を、発音からHSK6相当まで短期間で一通り学ぶための学習アプリ。ピンインと音声つきの例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.24-25">
+<meta name="hanyu-version" content="2026.12.24-26">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -220,7 +220,7 @@ body[data-tone="1"] .zc.t4::before {
 body[data-py="0"] .zh:not(.rev) .zc::before {
   display: none;
 }
-body[data-py="2"] .zh:not(.rev) .zc::before,
+body[data-py="2"] .zh:not(.rev):not(.pv) .zc::before,
 .zh.nopy .zc::before {
   visibility: hidden;
 }
@@ -2312,7 +2312,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.24-25';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.24-26';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -2353,7 +2353,7 @@ body[data-gh="0"] .ghn {
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.24-25";
+  const VER = "2026.12.24-26";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -2432,6 +2432,7 @@ body[data-gh="0"] .ghn {
     Carry.later();
   }
   function applySet() {
+    $$(".zh.pv").forEach((z) => z.classList.remove("pv"));
     document.body.setAttribute("data-py", S.set.py);
     document.body.setAttribute("data-tone", S.set.tone ? 1 : 0);
     document.body.setAttribute("data-gh", S.set.gh ? 1 : 0);
@@ -3627,6 +3628,7 @@ body[data-gh="0"] .ghn {
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
+    { v: "2026.12.24-26", d: "2026-12-24 18:29", c: ["ピンインを「押すと表示」にしているとき、もう一度押すと消えるようにしました。押して出したあとに設定を変えても、ピンインが残ったままになっていたのも直しました。"] },
     { v: "2026.12.24-25", d: "2026-12-24 12:19", c: ["文法の解説の注意書きに出てくる例と、図の中の中国語も、例文と同じ形にそろえました（全180項目）。単語と単語の間を空け、上にピンイン、単語の1つ1つの下に意味を付けています。"] },
     { v: "2026.12.24-24", d: "2026-12-24 11:51", c: ["新しい版が出ると、アプリを開いたときと、ほかのアプリから戻ってきたときに、自動で切り替わるようにしました。これまでは、開き直しても古い版のままになることがありました。", "例文の単語が、右に空きがあるのに下の段へ送られていたのを直しました。左から順に並び、行がいっぱいになったときだけ折り返します。", "注意書き・図・問題文などの中の中国語にも、単語と単語の間に空白を入れました。", "「Safariで学習を進めていた方へ」の案内を、学習の画面から外しました（記録の移し方は「設定」にあります）。"] },
     { v: "2026.12.24-23", d: "2026-12-24 03:34", c: ["単語カードの例文（4,021文）にも、単語の1つ1つの下に意味を付けました。穴埋め問題の答え合わせと、文法の解説の「覚えた単語で、この文法を読む」にも付きます（「設定」で消せます）。"] },
@@ -4328,11 +4330,11 @@ body[data-gh="0"] .ghn {
       TTS.speak(s.getAttribute("data-say"), !!s.getAttribute("data-slow"));
       if (s.getAttribute("data-py")) toast('<span class="zh" lang="zh-Hans">' + esc(s.textContent) + "</span>" + esc(s.getAttribute("data-py")), 2400);
       const z2 = up(s, ".zh") || s.querySelector(".zh");
-      if (z2 && document.body.getAttribute("data-py") === "2") z2.classList.add("rev");
+      if (z2 && document.body.getAttribute("data-py") === "2") z2.classList.toggle("pv");
       return;
     }
     const z = up(e.target, ".zh");
-    if (z && document.body.getAttribute("data-py") === "2") z.classList.toggle("rev");
+    if (z && document.body.getAttribute("data-py") === "2") z.classList.toggle("pv");
   });
   document.addEventListener("change", (e) => {
     const el = e.target, k = el.getAttribute && el.getAttribute("data-set"), dk = el.getAttribute && el.getAttribute("data-deck");

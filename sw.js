@@ -2,7 +2,7 @@
    VER は、公開するたびに index.html と同じ版にする（ブラウザーは、このファイルが変わったことで新しい版に気づく）。
    ・開いたとき … 新しい版が出ていないかを先に短い時間だけ確かめ、出ていれば新しい版を、なければ保存済みのものを表示する
    ・通信できないとき・遅いとき … 保存済みのものを表示する */
-var VER='2026.12.24-25';
+var VER='2026.12.24-26';
 var CACHE='hanyu-2';
 var PAGE=new URL('./',self.location.href).href;
 var FILES=['icon-180.png','icon-192.png','manifest.webmanifest'];
