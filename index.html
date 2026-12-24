@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>汉语文法｜中国語は文法から</title>
 <meta name="description" content="中国語の文法を、発音からHSK6相当まで短期間で一通り学ぶための学習アプリ。ピンインと音声つきの例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.24-23">
+<meta name="hanyu-version" content="2026.12.24-24">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="汉语文法">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
+<meta name="google" content="notranslate">
 <meta property="og:type" content="website">
 <meta property="og:title" content="汉语文法｜中国語は文法から">
 <meta property="og:description" content="発音からHSK6相当まで、中国語の文法を一通り学べる学習アプリ。ピンインと音声つき。登録不要。">
@@ -282,8 +283,23 @@ body[data-gl="0"] .gl {
   white-space: nowrap;
 }
 .zhl {
+  margin-right: -.42em;
   font-size: calc(24px * var(--fz));
   line-height: 1.8;
+}
+.qz {
+  margin-right: -.4em;
+}
+.opt .zh {
+  display: block;
+  margin-right: -.4em;
+}
+/* 語の字が横に並ばないブラウザーのための、別の並べ方（起動したときに layCheck が実際に測って決める） */
+body.wf .w:not(.lw) {
+  display: inline-flex;
+  align-items: flex-end;
+  vertical-align: bottom;
+  line-height: 1.3;
 }
 .top {
   display: flex;
@@ -1386,13 +1402,6 @@ textarea.inp {
 .exs .zhl {
   font-size: calc(22px * var(--fz));
   line-height: 1.8;
-  /* 2 行になる文は、最後の 1〜2 字だけが次の行に落ちないように、長さをそろえる */
-  text-wrap: balance;
-}
-/* 文の中の節：1 行に入らないときは、節の切れ目（読点の後ろ）で折り返す */
-.cl {
-  display: inline-block;
-  max-width: 100%;
 }
 /* 例文の中の、その単語の印（単語カード） */
 .w.k {
@@ -1908,6 +1917,7 @@ body[data-tone="1"] .vtone .n {
 }
 .wl li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   min-height: 56px;
   border-bottom: 1px solid var(--line);
@@ -1917,14 +1927,14 @@ body[data-tone="1"] .vtone .n {
 }
 .wl .wz {
   flex: none;
-  max-width: 46%;
+  max-width: 100%;
 }
 .wl .wz .zh {
   font-size: calc(21px * var(--fz));
   line-height: 1.5;
 }
 .wl .wj {
-  flex: 1;
+  flex: 1 1 4em;
   font-size: calc(14.5px * var(--fz));
   line-height: 1.45;
 }
@@ -2135,10 +2145,6 @@ body[data-gh="0"] .ghn {
 .tip .nl {
   margin-top: 4px;
 }
-/* 単語の一覧：字を大きくしても、意味の欄へはみ出さない */
-.wl .wz .w {
-  white-space: normal;
-}
 /* 解説の中の中国語：短い語句は途中で切らず、行に入りきらない長い語句だけ折り返す
    （字を大きくしたときや幅の狭い画面で、横にはみ出さないように） */
 .zi {
@@ -2150,12 +2156,11 @@ body[data-gh="0"] .ghn {
 .jk {
   white-space: nowrap;
 }
-/* 図の中は幅が狭いので、これまでどおりどこででも折り返す */
-.viz .zi {
-  word-break: normal;
-}
-.viz .zi .nb {
-  white-space: normal;
+/* 短い語句は、行の途中で分けない（n1＝3 字まで、n2＝6 字まで） */
+.zi.n1,
+.ut .zi.n2,
+.uh .zi.n2 {
+  white-space: nowrap;
 }
 /* 棒の図：字を大きくして1行に収まらないときは、右の説明を次の行へ送る */
 .vbar {
@@ -2210,7 +2215,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.24-23';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.24-24';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -2251,8 +2256,8 @@ body[data-gh="0"] .ghn {
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.24-23";
-  const CACHE = "hanyu-v1";
+  const VER = "2026.12.24-24";
+  const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -2449,7 +2454,6 @@ body[data-gh="0"] .ghn {
       TTS.pick();
       touch();
       V.index();
-      store.set("hanyu.tipc", "1");
       UI.pick = false;
       UI.tab = "today";
       UI.render();
@@ -2519,7 +2523,6 @@ body[data-gh="0"] .ghn {
       TTS.pick();
       touch();
       V.index();
-      store.set("hanyu.tipc", "1");
       UI.pick = false;
       UI.render();
       window.scrollTo(0, 0);
@@ -2607,20 +2610,11 @@ body[data-gh="0"] .ghn {
   const zcHTML = (ch, s) => '<span class="zc t' + toneOf(s) + '" data-p="' + esc(s) + '">' + ch + "</span>";
   function zhHTML(z, p, o = {}) {
     const syl = p ? p.split(" ") : [];
-    const toks = z.split(" "), hanN = (a) => a.join("").replace(/[^\u4e00-\u9fff]/g, "").length, cuts = [];
-    /* 節の切れ目。前が 1 字・後ろが 3 字までのときと、前が 4 字までで次の節が長いときは、分けずにつなげておく */
-    if (!o.flat) toks.forEach((t, i) => {
-      if (!/[，；：]$/.test(t) || hanN(toks.slice(i + 1)) < 4) return;
-      const a = hanN(toks.slice(cuts.length ? cuts[cuts.length - 1] : 0, i + 1));
-      let j = i + 1;
-      while (j < toks.length - 1 && !/[，；：。？！]$/.test(toks[j])) j++;
-      if (a > 4 || a > 1 && hanN(toks.slice(i + 1, j + 1)) < 9) cuts.push(i + 1);
-    });
+    const toks = z.split(" ");
     /* o.y＝語ごとの意味（空白区切り。「開ける~2」は、2 語まとめて 1 つの意味。「_」は書かない） */
     const ys = o.y ? o.y.split(" ") : null;
-    let k = 0, yi = 0, yn = 0, yt = "", yq = "", out = cuts.length ? '<span class="cl">' : "";
+    let k = 0, yi = 0, yn = 0, yt = "", yq = "", out = "";
     toks.forEach((tok, ti) => {
-      if (cuts.indexOf(ti) >= 0) out += '</span><span class="cl">';
       if (ys && !yn) {
         const a = (ys[yi++] || "_").split("~");
         yn = +a[1] || 1;
@@ -2648,28 +2642,26 @@ body[data-gh="0"] .ghn {
         out += '<span class="gl' + (pc ? " p" + Math.min(2, pc) : "") + yq + '">' + esc(yt) + "</span></span>";
       }
     });
-    if (cuts.length) out += "</span>";
     return '<span class="zh' + (o.cls ? " " + o.cls : "") + '" lang="zh-Hans">' + out + "</span>";
   }
+  const ziLen = (z) => {
+    /* 空白は 0.3 字ぶんと数える */
+    const n = z.replace(/[ +，。？！]/g, "").length + .3 * (z.split(/[ +]+/).length - 1);
+    return n < 4 ? " n1" : n < 6.7 ? " n2" : "";
+  };
   function inlineHTML(t) {
-    return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\{\{([^|}]+)\|([^}]*)\}\}/g, (m, z, p) => '<span class="zi" lang="zh-Hans" data-say="' + plain(z).replace(/[^\u4e00-\u9fff\u3007，。？！]/g, "") + '" data-py="' + p + '">' + ziText(z) + "</span>").replace(/・(<span class="zi")/g, "・<wbr>$1").replace(/([」）])([はがをにでとのもへや、。])/g, '<span class="jk">$1$2</span>').replace(/(^|[ （「・、])(-(?:ng?|r))(?![a-z])/g, '$1<span class="jk">$2</span>');
+    return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\{\{([^|}]+)\|([^}]*)\}\}/g, (m, z, p) => '<span class="zi' + ziLen(z) + '" lang="zh-Hans" data-say="' + plain(z).replace(/[^\u4e00-\u9fff\u3007，。？！]/g, "") + '" data-py="' + p + '">' + ziText(z) + "</span>").replace(/・(<span class="zi[^"]*")/g, "・<wbr>$1").replace(/([」）])([はがをにでとのもへや、。])/g, '<span class="jk">$1$2</span>').replace(/(^|[ （「・、])(-(?:ng?|r))(?![a-z])/g, '$1<span class="jk">$2</span>');
   }
-  /* 語句の表示用の文字列。語の間の空白は取り除く。
-     11字以上の長い文は、語の切れ目（<wbr>）で折り返せるようにする。
-     「…」は前後の語とひとまとまりにして、行の端に「…」だけが残らないようにする（6字までのまとまりに限る） */
+  /* 語句の表示用の文字列。語と語の間に空白を入れ、折り返すのもその空白の所だけにする。
+     「…」は前の語（先頭にあるときは次の語）から離さず、行の頭に「…」だけが来ないようにする */
   function ziText(z) {
-    const toks = z.replace(/\+/g, " ").split(" ").filter((x) => x);
-    const long = toks.join("").replace(/[^\u4e00-\u9fff]/g, "").length > 10;
-    const units = [];
-    for (const t of toks) {
-      const e = /^[…—～]+$/.test(t), last = units[units.length - 1];
-      if (last && (e || last.g)) {
-        last.s += t;
-        last.g = e;
-        last.nb = true;
-      } else units.push({ s: t, g: e, nb: e });
-    }
-    return units.map((u) => u.nb && u.s.length <= 6 ? '<span class="nb">' + u.s + "</span>" : u.s).join(long ? "<wbr>" : "");
+    let s = "", lead = false;
+    z.replace(/\+/g, " ").split(" ").filter((x) => x).forEach((t, i) => {
+      const e = /^[…—～]+$/.test(t);
+      s += (i ? e || lead ? "\u00a0" : " " : "") + t;
+      lead = e && !i;
+    });
+    return s;
   }
   /* 文の途中の ①②③… を、番号つきの箇条書きに分ける */
   function numHTML(t) {
@@ -2847,6 +2839,7 @@ body[data-gh="0"] .ghn {
       $("#app").hidden = false;
       TTS.stop();
       UI.render();
+      Upd.run();
     },
     next() {
       if (this.kind === "place" && this.i + 1 >= this.steps.length && this.steps[this.i].t === "q") Place.after();
@@ -3521,6 +3514,7 @@ body[data-gh="0"] .ghn {
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
+    { v: "2026.12.24-24", d: "2026-12-24 11:51", c: ["新しい版が出ると、アプリを開いたときと、ほかのアプリから戻ってきたときに、自動で切り替わるようにしました。これまでは、開き直しても古い版のままになることがありました。", "例文の単語が、右に空きがあるのに下の段へ送られていたのを直しました。左から順に並び、行がいっぱいになったときだけ折り返します。", "注意書き・図・問題文などの中の中国語にも、単語と単語の間に空白を入れました。", "「Safariで学習を進めていた方へ」の案内を、学習の画面から外しました（記録の移し方は「設定」にあります）。"] },
     { v: "2026.12.24-23", d: "2026-12-24 03:34", c: ["単語カードの例文（4,021文）にも、単語の1つ1つの下に意味を付けました。穴埋め問題の答え合わせと、文法の解説の「覚えた単語で、この文法を読む」にも付きます（「設定」で消せます）。"] },
     { v: "2026.12.24-22", d: "2026-12-24 02:23", c: ["文法の解説を作り直しました（全180項目）。文法用語を使わずに、使い方を ①②③ に分けて、「意味 → 例文 → 訳」の順に並べました。", "例文の単語の1つ1つの下に、意味を付けました。練習の答え合わせにも付きます（「設定」で消せます）。単語カードの例文には、次の版で付けます。", "文法の項目を、「〜ながら」のような日本語の言い方でも探せるようにしました。"] },
     { v: "2026.12.24-21", d: "2026-12-24 01:46", c: ["漢字とピンインの並びを直しました。ピンインどうしがくっついたり、句読点が字に重なったりしません。", "例文の単語と単語の間を空けて、区切りを見やすくしました。"] },
@@ -3544,29 +3538,23 @@ body[data-gh="0"] .ghn {
   function newsTip() {
     const n = NEWS[0];
     if (!n || n.v !== VER || store.get("hanyu.seen") === VER) return "";
-    return '<div class="tip"><b>アプリが新しくなりました</b>学習記録はそのまま引き継がれています。<ul class="nl">' + n.c.map((x) => "<li>" + esc(x) + "</li>").join("") + '</ul><div class="btnrow"><button class="btn sec sm" data-act="news-open">更新情報を見る</button><button class="btn sec sm" data-act="news-x">閉じる</button></div></div>';
+    return '<div class="tip"><b>アプリが新しくなりました</b><div class="btnrow"><button class="btn sec sm" data-act="news-open">変わったところを見る</button><button class="btn sec sm" data-act="news-x">閉じる</button></div></div>';
   }
   const SAVE_HINT = "プライベートブラウズ（シークレットモード）を解除するか、" + (ENV.ios ? "Safari" : "別のブラウザー") + "で開き直してください。";
   const A2HS = "Safariの共有ボタン（四角から矢印が出ているボタン）→「ホーム画面に追加」の順に選びます。";
-  /* ホーム画面のアプリを開いたばかりの人へ：Safari側に残っている記録の引き継ぎ方 */
-  const CARRY_STEPS = '<ol class="steps"><li>Safariで、このアプリのページを開きます。</li><li>画面下の「設定」を開き、「引き継ぎコードをコピー」を押します。</li><li>このアプリに戻り、「貼り付けて引き継ぐ」を押します。</li></ol>';
   function tipHTML(ob) {
     /* 共有されたリンクなどに記録が付いていたとき（別のブラウザーから開き直した場合を含む） */
     if (ob && Carry.pending) return '<div class="tip warn"><b>学習記録を引き継ぎますか</b>このリンクには、これまでの学習記録が付いています。LINEなど別の画面で進めていた記録を、ここへ引き継げます。心当たりがなければ、引き継がずに始めてください。<div class="btnrow"><button class="btn pri sm" data-act="carry-yes">記録を引き継ぐ</button><button class="btn sec sm" data-act="carry-no">引き継がずに始める</button></div></div>';
     if (ENV.inapp) return '<div class="tip warn"><b>' + (ENV.ios ? "Safari" : ENV.android ? "Chrome" : "ブラウザー") + 'で開き直してください</b>LINEなどのアプリの中で開いたページでは、音声や学習記録の保存が正しく動かないことがあります。メニューから「' + (ENV.ios ? "Safari" : ENV.android ? "Chrome" : "ブラウザー") + 'で開く」や「ブラウザで開く」を選んでください。</div>';
     /* ここから下は、ブラウザーとホーム画面のアプリで学習記録が分かれる端末（iPhone・iPad）だけの案内 */
     if (!ENV.ios) return "";
-    if (ENV.standalone) {
-      if (ob) return '<div class="tip"><b>Safariで学習を進めていた方へ</b>ホーム画面のアプリは、Safariとは別に学習記録を持ちます（iPhone・iPadの仕組みです）。Safariでの記録は消えていません。次の手順で、このアプリへ引き継げます。' + CARRY_STEPS + '<div class="btnrow"><button class="btn pri sm" data-act="bk-paste">貼り付けて引き継ぐ</button><button class="btn sec sm" data-act="link-copy">ページのリンクをコピー</button></div></div>';
-      if (store.get("hanyu.tipc") || gStats().learned >= 30) return "";
-      return '<div class="tip"><b>Safariで進めた記録がある方へ</b>ホーム画面のアプリは、Safariとは別に学習記録を持ちます。Safariでの記録は消えていないので、このアプリへ引き継げます。<div class="btnrow"><button class="btn sec sm" data-act="tipc-how">引き継ぎの方法</button><button class="btn sec sm" data-act="tipc-x">閉じる</button></div></div>';
-    }
+    if (ENV.standalone) return "";
     if (ob) return '<div class="tip"><b>iPhone・iPadの方へ</b>ホーム画面に追加して使うのがおすすめです。アプリのように起動でき、学習記録も消えにくくなります。' + A2HS + "途中で追加した場合も、そこまでの記録は追加したアプリへ引き継がれます。</div>";
     if (store.get("hanyu.tip")) return "";
     return '<div class="tip"><b>ホーム画面に追加できます</b>アプリのように起動でき、学習記録も消えにくくなります。ここまでの記録は、追加したアプリへ引き継がれます。<div class="btnrow"><button class="btn sec sm" data-act="tip-how">追加の方法</button><button class="btn sec sm" data-act="tip-x">閉じる</button></div></div>';
   }
   function vOnboard() {
-    return '<section class="hero"><h1>中国語は、<br>文法から。</h1><p class="fc">発音からHSK6相当まで、文法を' + ORDER.length + '項目に整理しました。短い解説と例文で一通り学び、間隔を空けた復習で長期記憶に定着させます。単語はそのあとで増やします。</p></section><section class="pad">' + tipHTML(true) + '<h2>どこから始めますか</h2><button class="choice main" data-act="ob-test"><b>レベル判定テストを受ける</b><span>約3分。4択の問題に答えると、合ったレベルから始められます</span></button><button class="choice" data-act="ob-zero"><b>はじめてなので、発音から</b><span>ピンインと声調から順に学びます</span></button><button class="choice" data-act="ob-pick"><b>自分でレベルを選ぶ</b><span>学習済みの範囲を飛ばします</span></button><h2>音声の確認</h2><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button><p class="note">中国語で「你好，欢迎学习汉语！」（nǐ hǎo, huānyíng xuéxí Hànyǔ）と聞こえれば準備完了です。聞こえない場合は、端末の消音モードと音量を確認してください。</p><p class="note">登録やログインは不要です。学習記録はこの端末の中だけに保存されます。</p><details class="restore"><summary>これまでの学習記録を引き継ぐ</summary><p class="note">別の端末やブラウザーで進めた記録を、ここへ移せます。移す元で「設定＞引き継ぎコードをコピー」を押してから、下の「貼り付けて引き継ぐ」を押してください。うまくいかないときは、コードを下の欄に貼り付けて「読み込む」を押します。</p><div class="btnrow"><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><textarea class="inp" id="bk" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-load">読み込む</button></div></details></section>';
+    return '<section class="hero"><h1>中国語は、<br>文法から。</h1><p class="fc">発音からHSK6相当まで、文法を' + ORDER.length + '項目に整理しました。短い解説と例文で一通り学び、間隔を空けた復習で長期記憶に定着させます。単語はそのあとで増やします。</p></section><section class="pad">' + tipHTML(true) + '<h2>どこから始めますか</h2><button class="choice main" data-act="ob-test"><b>レベル判定テストを受ける</b><span>約3分。4択の問題に答えると、合ったレベルから始められます</span></button><button class="choice" data-act="ob-zero"><b>はじめてなので、発音から</b><span>ピンインと声調から順に学びます</span></button><button class="choice" data-act="ob-pick"><b>自分でレベルを選ぶ</b><span>学習済みの範囲を飛ばします</span></button><h2>音声の確認</h2><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button><p class="note">中国語で「你好，欢迎学习汉语！」（nǐ hǎo, huānyíng xuéxí Hànyǔ）と聞こえれば準備完了です。聞こえない場合は、端末の消音モードと音量を確認してください。</p><p class="note">登録やログインは不要です。学習記録はこの端末の中だけに保存されます。</p><details class="restore"><summary>これまでの学習記録を引き継ぐ</summary><p class="note">' + (ENV.ios && ENV.standalone ? "Safariや、" : "") + '別の端末・ブラウザーで進めた記録を、ここへ移せます。移す元で「設定＞引き継ぎコードをコピー」を押してから、下の「貼り付けて引き継ぐ」を押してください。うまくいかないときは、コードを下の欄に貼り付けて「読み込む」を押します。</p><div class="btnrow"><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><textarea class="inp" id="bk" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-load">読み込む</button></div></details></section>';
   }
   function vPick() {
     return '<section class="pad"><h2>開始するレベル</h2>' + TOC.levels.map((l) => '<button class="choice" data-act="place-ok" data-lv="' + l.lv + '"><b>' + esc(l.name) + "から</b><span>" + esc(l.sub) + "（" + l.n + "項目）</span></button>").join("") + '<p class="note">選んだレベルより下の項目は「確認待ち」として復習に少しずつ出題し、間違えた項目だけ学び直します。</p><div class="btnrow"><button class="btn sec" data-act="pick-cancel">戻る</button></div></section>';
@@ -3660,8 +3648,8 @@ body[data-gh="0"] .ghn {
     };
     const dev = ENV.ios ? "ios" : ENV.android ? "android" : "pc", stepsHTML = (a) => '<ol class="steps">' + a.map((x) => "<li>" + x + "</li>").join("") + "</ol>";
     const a2hs = ENV.standalone ? "" : '<h2 id="a2hs">アプリのように使う</h2><p class="note">ホーム画面などに追加すると、アプリのように1回で開けます。追加しなくても、すべての機能を使えます。</p>' + stepsHTML(HOW[dev][1]) + '<p class="note">' + HOW[dev][2] + '</p><details class="restore"><summary>ほかの端末での追加の方法</summary>' + ["ios", "android", "pc"].filter((k) => k !== dev).map((k) => "<p><b>" + HOW[k][0] + "</b></p>" + stepsHTML(HOW[k][1])).join("") + "</details>";
-    const keep = ENV.standalone ? "ホーム画面のアプリとして開いています。学習記録は、この端末のこのアプリの中だけに保存されます。" : "学習記録は、この端末のこのブラウザーの中だけに保存されます。" + (ENV.ios ? "iPhone・iPadのSafariでは、このページを長く開かずにいると、記録が自動的に消去されることがあります（Safariの仕様で、目安は7日間です）。ホーム画面に追加したアプリでは、通常この消去は起こりません。" : "ブラウザーの閲覧データを消去すると、記録も失われます。");
-    return '<section class="pad"><h2>表示</h2><label class="row"><span>文字の大きさ</span>' + sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]]) + '</label><label class="row"><span>ピンイン</span>' + sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]]) + '</label><label class="row"><span>声調を色分けする</span>' + chk("tone") + '</label><p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p><label class="row"><span>例文の語の下に、意味を出す</span>' + chk("gl") + '</label><label class="row"><span>その項目で覚える語を、赤い字で示す</span>' + chk("gh") + '</label><div class="pv"><p class="lab">見本</p><div class="zhl">' + zhHTML("他 六 点 就 起床 了。", "tā liù diǎn jiù qǐ chuáng le", { g: [3], y: "彼 6 時 もう 起きる した" }) + '</div><p class="ja">彼は6時にはもう起きました。（「就・才」の例文）</p></div><p class="note">語の下の意味は、文法の例文・単語カードの例文・練習の答え合わせに付きます。</p><h2>音声</h2>' + (voices.length > 1 ? '<label class="row"><span>声の種類</span>' + sel("voice", [["", "自動"]].concat(voices)) + "</label>" : "") + '<label class="row"><span>読み上げの速さ</span>' + sel("rate", [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]]) + '</label><label class="row"><span>解答後に自動で読み上げる</span>' + chk("auto") + '</label><div class="btnrow"><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button></div><p class="note">' + (!TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、中国語の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、中国語（簡体字）の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、中国語の音声データを追加してください。") : "端末に入っている中国語の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。" : "")) + '</p><h2>1日の学習量</h2><label class="row"><span>新しい文法</span>' + sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]]) + '</label><label class="row"><span>復習の上限</span>' + sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]]) + '</label><label class="row"><span>新しい単語</span>' + sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]]) + '</label><p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / S.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + '</p><h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + '</div></details><h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p class="note">版：' + esc(VER) + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版は、アプリを開いたときに自動で取り込まれ、次に開いたときから使えます。更新しても、学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">学習記録をすべて消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p>単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p>ロゴの書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
+    const keep = ENV.standalone ? "ホーム画面のアプリとして開いています。学習記録は、この端末のこのアプリの中だけに保存されます。" + (ENV.ios ? "Safariで進めた記録はSafariの側に残っていて、下の引き継ぎコードで、このアプリへ移せます。" : "") : "学習記録は、この端末のこのブラウザーの中だけに保存されます。" + (ENV.ios ? "iPhone・iPadのSafariでは、このページを長く開かずにいると、記録が自動的に消去されることがあります（Safariの仕様で、目安は7日間です）。ホーム画面に追加したアプリでは、通常この消去は起こりません。" : "ブラウザーの閲覧データを消去すると、記録も失われます。");
+    return '<section class="pad"><h2>表示</h2><label class="row"><span>文字の大きさ</span>' + sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]]) + '</label><label class="row"><span>ピンイン</span>' + sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]]) + '</label><label class="row"><span>声調を色分けする</span>' + chk("tone") + '</label><p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p><label class="row"><span>例文の語の下に、意味を出す</span>' + chk("gl") + '</label><label class="row"><span>その項目で覚える語を、赤い字で示す</span>' + chk("gh") + '</label><div class="pv"><p class="lab">見本</p><div class="zhl">' + zhHTML("他 六 点 就 起床 了。", "tā liù diǎn jiù qǐ chuáng le", { g: [3], y: "彼 6 時 もう 起きる した" }) + '</div><p class="ja">彼は6時にはもう起きました。（「就・才」の例文）</p></div><p class="note">語の下の意味は、文法の例文・単語カードの例文・練習の答え合わせに付きます。</p><h2>音声</h2>' + (voices.length > 1 ? '<label class="row"><span>声の種類</span>' + sel("voice", [["", "自動"]].concat(voices)) + "</label>" : "") + '<label class="row"><span>読み上げの速さ</span>' + sel("rate", [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]]) + '</label><label class="row"><span>解答後に自動で読み上げる</span>' + chk("auto") + '</label><div class="btnrow"><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button></div><p class="note">' + (!TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、中国語の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、中国語（簡体字）の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、中国語の音声データを追加してください。") : "端末に入っている中国語の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。" : "")) + '</p><h2>1日の学習量</h2><label class="row"><span>新しい文法</span>' + sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]]) + '</label><label class="row"><span>復習の上限</span>' + sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]]) + '</label><label class="row"><span>新しい単語</span>' + sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]]) + '</label><p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / S.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + '</p><h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + '</div></details><h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p>いまの版：<b>' + esc(VER) + "</b>" + (Upd.newest ? "（最新）" : "") + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版が出ると、アプリを開いたときや、ほかのアプリから戻ったときに、自動で切り替わります（練習の途中では切り替えません）。学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">学習記録をすべて消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p>単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p>ロゴの書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
   }
   const TABS = ["today", "grammar", "words", "prefs"];
   const UI = {
@@ -3758,7 +3746,156 @@ body[data-gh="0"] .ghn {
     }
     fb();
   }
-  const pageURL = () => location.href.split("#")[0];
+  const pageURL = () => location.href.split(/[?#]/)[0];
+  /* ── 新しい版への切り替え ──
+     開いたとき、ほかのアプリから戻ってきたとき、通信が戻ったときに、新しい版が出ていないかを確かめる
+     （sw.js に書いてある版を読むだけなので、通信はわずか）。
+     出ていれば、裏で最後まで取り込んでから切り替え、見ていた画面に戻る。
+     練習や入力の途中では切り替えず、終わるのを待つ */
+  const Upd = {
+    v: "",
+    t: 0,
+    job: null,
+    newest: false,
+    num(v) {
+      const m = /-(\d+)$/.exec(v || "");
+      return m ? +m[1] : 0;
+    },
+    /* 返す値：new＝新しい版を取り込んだ　same＝いまの版が最新　fail＝確認できなかった　off＝確認できない開き方 */
+    check(force) {
+      if (!/^https?:$/.test(location.protocol) || !window.fetch) return Promise.resolve("off");
+      if (navigator.onLine === false) return Promise.resolve("fail");
+      if (this.job) return this.job;
+      if (!force && Date.now() - this.t < 6e4) return Promise.resolve("");
+      this.t = Date.now();
+      const end = (x) => {
+        this.job = null;
+        if (x === "same") this.newest = true;
+        return x;
+      };
+      return this.job = fetch("sw.js", { cache: "no-store" }).then((r) => {
+        if (r.ok) return r.text();
+        if (r.status === 404 && force) return "VER='*'";
+        throw new Error("http");
+      }).then((x) => {
+        const m = /VER='([^']+)'/.exec(x), k = m ? m[1] : "";
+        if (!k) throw new Error("ver");
+        if (k !== "*" && this.num(k) <= this.num(VER)) return "same";
+        return this.v === k ? "new" : this.load(k);
+      }).then(end, () => end("fail"));
+    },
+    /* 新しいページを取り込む。最後まで届いたことを確かめてから、端末に保存する */
+    load(k) {
+      const u = pageURL().replace(/[^/]*$/, ""), done = (v) => {
+        this.v = v;
+        return "new";
+      };
+      const box = window.caches ? caches.open(CACHE).catch(() => null) : Promise.resolve(null);
+      return box.then((c) => (c ? c.match(u) : Promise.resolve()).then((r) => {
+        const v = r && r.headers.get("X-Hanyu");
+        if (v && k !== "*" && this.num(v) >= this.num(k)) return done(v);
+        return fetch("./?v=" + encodeURIComponent(k === "*" ? Date.now() : k), { cache: "no-store" }).then((r2) => {
+          if (!r2.ok) throw new Error("http");
+          return r2.text();
+        }).then((x) => {
+          const m = /name="hanyu-version" content="([^"]+)"/.exec(x);
+          if (!m || !/<\/html>\s*$/.test(x) || this.num(m[1]) < this.num(k)) throw new Error("page");
+          if (this.num(m[1]) <= this.num(VER)) return "same";
+          const ok = () => done(m[1]);
+          return c ? c.put(u, new Response(x, { headers: { "Content-Type": "text/html; charset=utf-8", "X-Hanyu": m[1] } })).then(ok, ok) : ok();
+        });
+      }));
+    },
+    /* いま切り替えてよいか：入力の途中や、練習・クイズの途中は待つ。解説を読んでいるだけなら、切り替えたあとに同じ解説を開き直す */
+    free() {
+      const a = document.activeElement, st = Sess.steps[Sess.i];
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") return false;
+      if ($$("#cwh,#cwp,#cwj,#bk").some((x) => x.value)) return false;
+      return $("#sess").hidden || !!st && st.t === "exp" && Sess.kind === "point";
+    },
+    go(force) {
+      if (!this.v || !force && !this.free()) return;
+      const st = $("#sess").hidden ? null : Sess.steps[Sess.i], o = this.memo(), n = o.v === this.v ? o.n : 0;
+      /* 同じ版への切り替えが 2 回うまくいかなかったら、自動ではくり返さない */
+      if (n > 1 && !force) return;
+      const ok = this.memo({ v: this.v, n: n + 1, back: 1, tab: UI.tab, glv: UI.glv, gq: UI.gq, vq: UI.vq, vdeck: UI.vdeck, vn: UI.vn, y: window.pageYOffset || 0, id: st && st.t === "exp" ? st.id : "" });
+      if (!ok && !force) return;
+      toast("新しい版に切り替えています…", 1e4);
+      setTimeout(() => n ? this.hard() : location.reload(), 80);
+    },
+    /* 1 回目で切り替わらなかったとき：保存してあるページを捨てて、取り直す（学習記録は別の場所にあるので消えない） */
+    hard() {
+      const jobs = [];
+      try {
+        if ("serviceWorker" in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then((a) => Promise.all(a.filter((r) => r.scope === pageURL().replace(/[^/]*$/, "")).map((r) => r.unregister()))));
+        if (window.caches) jobs.push(caches.keys().then((a) => Promise.all(a.filter((k) => k.indexOf("hanyu-") === 0).map((k) => caches.delete(k)))));
+      } catch (e) {
+      }
+      const go = () => location.replace(pageURL() + "?v=" + encodeURIComponent(this.v) + location.hash);
+      Promise.all(jobs).then(go, go);
+    },
+    memo(o) {
+      try {
+        if (o) sessionStorage.setItem("hanyu.sw", JSON.stringify(o));
+        else return JSON.parse(sessionStorage.getItem("hanyu.sw") || "{}") || {};
+        return true;
+      } catch (e) {
+        return o ? false : {};
+      }
+    },
+    /* 切り替えた直後：見ていた画面に戻る */
+    back() {
+      if (/^\?v=[\w.-]+$/.test(location.search)) {
+        try {
+          history.replaceState(null, "", pageURL() + location.hash);
+        } catch (e) {
+        }
+      }
+      const o = this.memo();
+      if (!o.back) return;
+      const ok = this.num(VER) >= this.num(o.v);
+      this.memo(ok ? { v: "" } : { v: o.v, n: o.n });
+      if (S.ob) {
+        for (const k of ["tab", "glv", "gq", "vq", "vdeck", "vn"]) if (typeof o[k] === typeof UI[k]) UI[k] = o[k];
+        if (TABS.indexOf(UI.tab) < 0) UI.tab = "today";
+        UI.render();
+        window.scrollTo(0, ok && UI.tab === "today" ? 0 : +o.y || 0);
+        syncHash();
+        if (o.id && ORDER.indexOf(o.id) >= 0) openPoint(o.id);
+      }
+      if (ok) toast("新しい版になりました", 3e3);
+    },
+    run(again) {
+      this.check().then((x) => {
+        this.go();
+        /* 戻ってきた直後は、通信がまだつながっていないことがあるので、少し待って一度だけやり直す */
+        if (x === "fail" && !again) setTimeout(() => {
+          this.t = 0;
+          this.run(true);
+        }, 4e3);
+      });
+    },
+    init() {
+      try {
+        this.back();
+      } catch (e) {
+      }
+      setTimeout(() => this.run(), 700);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) this.run();
+      });
+      window.addEventListener("pageshow", (e) => {
+        if (e.persisted) this.run();
+      });
+      window.addEventListener("online", () => this.run());
+      /* 新しい sw.js が動き始めたという知らせ。返事をすると、切り替えはこの画面にまかされる */
+      if ("serviceWorker" in navigator) navigator.serviceWorker.onmessage = (e) => {
+        if (!e.data || !e.data.hanyu) return;
+        if (e.ports && e.ports[0]) e.ports[0].postMessage(1);
+        this.run();
+      };
+    }
+  };
   function startDaily(mode) {
     const t = day(), lg = S.log[t] || [0, 0, 0, 0];
     const due = mode === "learn" || mode === "more" ? [] : dueG().slice(0, Math.max(0, S.set.cap - (lg[1] || 0)));
@@ -3972,16 +4109,6 @@ body[data-gh="0"] .ghn {
       Carry.pending = null;
       UI.render();
     },
-    "link-copy": () => copyText(pageURL(), "リンクをコピーしました。Safariのアドレス欄に貼り付けて開いてください"),
-    "tipc-how": () => {
-      UI.show("prefs");
-      const s = $("#keep");
-      if (s && s.scrollIntoView) s.scrollIntoView();
-    },
-    "tipc-x": () => {
-      store.set("hanyu.tipc", "1");
-      UI.render();
-    },
     "bk-share": () => {
       try {
         navigator.share({ title: "汉语文法 引き継ぎコード", text: JSON.stringify(S) }).catch(() => {
@@ -4022,29 +4149,14 @@ body[data-gh="0"] .ghn {
       UI.render();
     },
     "app-update": () => {
-      if (!/^https?:$/.test(location.protocol) || !window.fetch) {
-        location.reload();
-        return;
-      }
-      if (navigator.onLine === false) {
-        toast("オフラインのため、確認できません");
-        return;
-      }
-      toast("最新版を確認しています…", 8e3);
-      const url = pageURL();
-      fetch(url, { cache: "reload" }).then((r) => {
-        if (!r.ok) throw 0;
-        return r.clone().text().then((t) => {
-          const m = /name="hanyu-version" content="([^"]+)"/.exec(t);
-          if (m && m[1] === VER) return false;
-          if (!window.caches) return true;
-          return caches.open(CACHE).then((c) => c.put(url, r)).then(() => true, () => true);
-        });
-      }).then((changed) => {
-        if (changed) location.reload();
-        else toast("すでに最新版です");
-      }, () => {
-        toast("確認できませんでした。通信状態を確認してください");
+      toast("最新版を確認しています…", 2e4);
+      Upd.check(true).then((r) => {
+        if (r === "new") Upd.go(true);
+        else if (r === "same") {
+          UI.render();
+          toast("いまの版が最新です");
+        } else if (r === "off") location.reload();
+        else toast(navigator.onLine === false ? "オフラインのため、確認できません" : "確認できませんでした。通信状態を確認してください");
       });
     },
     reset: (el) => {
@@ -4141,9 +4253,26 @@ body[data-gh="0"] .ghn {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) UI.refresh();
   });
+  /* 語の字が、この端末で本当に横に並ぶかを、画面に出さずに組んで測る。並ばないときは、別の並べ方に切り替える */
+  function layCheck() {
+    try {
+      const d = document.createElement("div");
+      d.style.cssText = "position:absolute;left:0;top:0;width:30px;visibility:hidden";
+      d.innerHTML = '<div class="zhl">' + zhHTML("图书馆 图书馆", "tú shū guǎn tú shū guǎn", { y: "図書館 図書館", say: false }) + "</div>";
+      document.body.appendChild(d);
+      const bad = $$(".w", d).some((w) => {
+        const r = $$(".zc", w).map((x) => x.getBoundingClientRect());
+        return r.some((x) => Math.abs(x.top - r[0].top) > r[0].height / 2);
+      });
+      document.body.removeChild(d);
+      if (bad) document.body.classList.add("wf");
+    } catch (e) {
+    }
+  }
   function start() {
     loadLocal();
     applySet();
+    layCheck();
     if (!S.ob && !store.get("hanyu.seen")) store.set("hanyu.seen", VER);
     TTS.init();
     try {
@@ -4190,6 +4319,7 @@ body[data-gh="0"] .ghn {
       if (document.readyState === "complete") reg();
       else window.addEventListener("load", reg);
     }
+    Upd.init();
   }
   start();
 })();
