@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>汉语文法｜中国語は文法から</title>
 <meta name="description" content="中国語の文法を、発音からHSK6相当まで短期間で一通り学ぶための学習アプリ。ピンインと音声つきの例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.25-30">
+<meta name="hanyu-version" content="2026.12.25-31">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -1146,6 +1146,33 @@ textarea.inp {
 .opt.ng {
   border-color: var(--red);
   background: var(--red-11);
+}
+/* iPhone の触感（Buzz.tap）：ボタンの上に重ねる、目に見えないスイッチ */
+.opt,
+[data-act=check],
+[data-act=ding] {
+  position: relative;
+}
+.tapsw {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tapsw input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  visibility: hidden;
 }
 .opt.idk {
   color: var(--mute);
@@ -2316,7 +2343,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.25-30';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.25-31';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -2357,7 +2384,7 @@ body[data-gh="0"] .ghn {
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.25-30";
+  const VER = "2026.12.25-31";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -2409,7 +2436,7 @@ body[data-gh="0"] .ghn {
     }
   } };
   const KEY = "hanyu.v1";
-  const DEF = () => ({ v: 1, t: 0, ep: 0, ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, vb: 1, newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {} });
+  const DEF = () => ({ v: 1, t: 0, ep: 0, ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {} });
   let S = DEF(), saveOK = true;
   function adopt(o) {
     S = Object.assign(DEF(), o);
@@ -2900,43 +2927,171 @@ body[data-gh="0"] .ghn {
   const autoSay = (z) => {
     if (S.set.auto && !quiet()) TTS.speak(z, false, true);
   };
-  /* 正解したときの音（高い音を 2 つ続ける）。音量は「設定」で選ぶ。鳴らしたら true を返す */
+  /* 正解したときの音：低い音 → 3 度上の音。たたいて鳴る楽器の音を、端末の中で計算して作る（一度作ったら使い回す）
+     K＝種類。f：はじめの音の高さ　n1：はじめの音の強さ　len：長さ（秒）　cut：次の音が鳴ってから前の音が消えるまで（秒）　wet・T：部屋の響き
+     g：大きさをそろえる倍率　say：答えの読み上げを始めるまで（ミリ秒）　hit：打つ瞬間の雑音 [大きさ dB, 高さ Hz, 長さ ms]　m：倍音 [倍率, 大きさ dB, 余韻 秒] */
   const Ding = {
     c: null,
-    play(test) {
-      const v = [0, .06, .18, .5][+S.set.dv] || 0, AC = window.AudioContext || window.webkitAudioContext;
-      if (!v || !AC || !test && quiet()) return false;
-      try {
-        const c = this.c = this.c && this.c.state !== "closed" ? this.c : new AC(), t0 = Date.now();
-        const go = () => {
-          /* 端末が音を出せるようになるまで時間がかかったときは、遅れて鳴らさない */
-          if (Date.now() - t0 > 600) return;
-          [[1046.5, 0, .16], [1568, .11, .34]].forEach(([f, at, len]) => {
-            const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .01 + at;
-            o.type = "sine";
-            o.frequency.value = f;
-            g.gain.setValueAtTime(.0001, t);
-            g.gain.exponentialRampToValueAtTime(v, t + .012);
-            g.gain.exponentialRampToValueAtTime(.0001, t + len);
-            o.connect(g);
-            g.connect(c.destination);
-            o.start(t);
-            o.stop(t + len + .02);
-          });
-        };
-        if (c.state === "running") go();
-        else c.resume().then(go, () => {
-        });
-        return true;
-      } catch (e) {
-        return false;
+    b: {},
+    K: {
+      1: { f: 784, n1: .74, len: 1.2, cut: .55, wet: .16, T: .7, g: .1744, say: 620, hit: [-14, 6e3, 1.2], m: [[.5, -18, .5], [1, 0, 1], [1.0018, -14, 1.2], [2, -7, .75], [4, -6, .55], [5.404, -7, .24], [8.1, -10, .22], [8.933, -14, .1]] },
+      2: { f: 1568, n1: .74, len: 1.3, cut: .6, wet: .16, T: .8, g: .1394, say: 680, hit: [-18, 7500, 1], m: [[.5, -11, .7], [1, 0, 1.25], [1.0014, -15, 1.5], [2.756, -10, .45], [5.404, -8, .13]] },
+      3: { f: 784, n1: .78, len: .8, cut: .2, wet: .12, T: .35, g: .31, say: 460, hit: [-10, 1700, 2.6], m: [[1, 0, .42], [2.99, -13, .18], [3.95, -7, .16], [5.6, -12, .07], [9.6, -13, .045]] }
+    },
+    /* 音を計算する → [左, 右] */
+    make(p, fs) {
+      const n = Math.floor(p.len * fs), gap = Math.floor(.098 * fs), x = new Float64Array(n), dB = (a) => Math.pow(10, a / 20), D6 = 6.908;
+      const strike = (at, f0, vol) => {
+        const y = new Float64Array(n - at);
+        for (const [r, a, T] of p.m) {
+          if (f0 * r > fs * .45) continue;
+          /* 消えていく正弦波を、前の 2 つの値から順に作る */
+          const w = 2 * Math.PI * f0 * r / fs, q = Math.exp(-D6 / (T * fs)), c = 2 * q * Math.cos(w), d = q * q;
+          let s1 = -dB(a) * Math.sin(w) / q, s2 = -dB(a) * Math.sin(2 * w) / d;
+          for (let i = 0; i < y.length; i++) {
+            const v = c * s1 - d * s2;
+            s2 = s1;
+            s1 = v;
+            y[i] += v;
+          }
+        }
+        /* 打つ瞬間の雑音（帯域を絞る） */
+        const [a, fc, ms] = p.hit, m = Math.floor(fs * ms * 6 / 1e3), w0 = 2 * Math.PI * Math.min(fc, fs * .4) / fs, al = Math.sin(w0) / 2.2, z = new Float64Array(m + 400);
+        let seed = 4242, x1 = 0, x2 = 0, y1 = 0, y2 = 0, mx = 1e-9;
+        for (let i = 0; i < z.length; i++) {
+          let u = 0;
+          if (i < m) {
+            seed = seed * 16807 % 2147483647;
+            u = (seed / 2147483647 * 2 - 1) * Math.exp(-i / (fs * ms / 1e3));
+          }
+          const v = (al * (u - x2) + 2 * Math.cos(w0) * y1 - (1 - al) * y2) / (1 + al);
+          x2 = x1;
+          x1 = u;
+          y2 = y1;
+          y1 = v;
+          z[i] = v;
+          mx = Math.max(mx, Math.abs(v));
+        }
+        z.forEach((v, i) => y[i] += dB(a) * v / mx);
+        y.forEach((v, i) => x[at + i] += vol * v * (at || i < gap ? 1 : Math.exp(-D6 * (i - gap) / fs / p.cut)));
+      };
+      strike(0, p.f, p.n1);
+      strike(gap, p.f * 1.25, 1);
+      /* 部屋の響き：左右で少し違う長さの、くり返しの組み合わせ */
+      const fade = Math.floor(.12 * fs);
+      return [[.0253, .0269, .029, .0307], [.026, .0277, .0281, .0316]].map((ds) => {
+        let s = new Float64Array(n);
+        for (const d of ds) {
+          const N = Math.floor(d * fs), g = Math.pow(10, -3 * d / p.T), buf = new Float64Array(N);
+          for (let i = 0, k = 0, lp = 0; i < n; i++) {
+            const o = buf[k];
+            lp = o * .65 + lp * .35;
+            buf[k] = x[i] + lp * g;
+            s[i] += o;
+            if (++k >= N) k = 0;
+          }
+        }
+        for (const d of [.005, .0017]) {
+          const N = Math.floor(d * fs), buf = new Float64Array(N);
+          for (let i = 0, k = 0; i < n; i++) {
+            const o = buf[k], v = s[i] + o * .5;
+            buf[k] = v;
+            s[i] = o - v * .5;
+            if (++k >= N) k = 0;
+          }
+        }
+        return Float32Array.from(s, (v, i) => p.g * (x[i] + v * p.wet) * (i < n - fade ? 1 : .5 + .5 * Math.cos(Math.PI * (i - n + fade) / fade)));
+      });
+    },
+    kind() {
+      return this.K[S.set.ds] ? +S.set.ds : 1;
+    },
+    sound(c) {
+      const fs = c.sampleRate, k = this.kind(), id = k + "/" + fs;
+      if (!this.b[id]) {
+        const w = this.make(this.K[k], fs), b = c.createBuffer(2, w[0].length, fs);
+        w.forEach((v, i) => b.getChannelData(i).set(v));
+        this.b[id] = b;
       }
+      return this.b[id];
+    },
+    ctx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        const c = this.c;
+        /* 動いているはずなのに時計が進んでいないとき（ほかのアプリから戻ったあとなど）は、作り直す */
+        if (c && (c.state === "closed" || c.state === "running" && Date.now() - this.at > 300 && c.currentTime === this.ct)) this.drop();
+        if (!this.c) this.c = new AC();
+        this.at = Date.now();
+        this.ct = this.c.currentTime;
+        return this.c;
+      } catch (e) {
+        return null;
+      }
+    },
+    /* 学習を始めたとき（指で押した処理の中）に、すぐ鳴らせるように準備しておく */
+    warm() {
+      const c = +S.set.dv && !quiet() && this.ctx();
+      if (!c) return;
+      if (c.state !== "running") c.resume().catch(() => {
+      });
+      setTimeout(() => this.sound(c), 80);
+    },
+    /* 学習していない間は止めておく */
+    rest() {
+      clearTimeout(this.tm);
+      this.tm = setTimeout(() => {
+        if (this.c && this.c.state === "running" && $("#sess").hidden) this.c.suspend();
+      }, 2e3);
+    },
+    drop() {
+      const c = this.c;
+      this.c = null;
+      if (c && c.state !== "closed") c.close().catch(() => {
+      });
+    },
+    /* 鳴らしたら、読み上げを始めるまでの時間（ミリ秒）を返す。鳴らさないときは 0 */
+    play(test) {
+      const v = [0, .4, 1, 1.8][+S.set.dv] || 0, c = v && (test || !quiet()) ? this.ctx() : null;
+      if (!c) return 0;
+      const t0 = Date.now(), go = () => {
+        /* 端末が音を出せるようになるまで時間がかかったときは、遅れて鳴らさない */
+        if (Date.now() - t0 > 600 || this.c !== c) return;
+        const s = c.createBufferSource(), g = c.createGain();
+        s.buffer = this.sound(c);
+        g.gain.value = v;
+        s.connect(g);
+        g.connect(c.destination);
+        if (this.g) this.g.gain.setTargetAtTime(0, c.currentTime, .03);
+        this.g = g;
+        s.onended = () => {
+          g.disconnect();
+          if (this.g === g) this.g = null;
+        };
+        s.start();
+        this.rest();
+      };
+      try {
+        if (c.state === "running") go();
+        else c.resume().then(go).catch(() => {
+        });
+      } catch (e) {
+        return 0;
+      }
+      return this.K[this.kind()].say;
     }
   };
   /* 正解したときの振動。使えない端末では何も起こらない */
   const Buzz = {
+    hit: 0,
     get can() {
       return ENV.ios || !!navigator.vibrate && ENV.android;
+    },
+    /* iPhone：正解のボタンに重ねる、目に見えないスイッチ。指で押すと、端末がスイッチの触感を出す
+       （iOS 26.5 からは、プログラムから押しても触感が出ない） */
+    get tap() {
+      return ENV.ios && S.set.vb ? '<label class="tapsw" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>' : "";
     },
     tick() {
       const l = document.createElement("label"), i = document.createElement("input");
@@ -2953,9 +3108,10 @@ body[data-gh="0"] .ghn {
       if (!S.set.vb || !this.can) return;
       try {
         if (ENV.ios) {
-          this.tick();
-          setTimeout(() => this.tick(), 110);
-        } else navigator.vibrate([25, 70, 35]);
+          /* 指で押した触感は、もう出ている。iOS 26.4 までは、2 つ目の音に合わせてもう 1 回出る */
+          if (Date.now() - this.hit > 400) this.tick();
+          setTimeout(() => this.tick(), 100);
+        } else navigator.vibrate([18, 80, 32]);
       } catch (e) {
       }
     }
@@ -3004,6 +3160,7 @@ body[data-gh="0"] .ghn {
       this.newN = 0;
       $("#sess").hidden = false;
       $("#app").hidden = true;
+      Ding.warm();
       this.render();
     },
     close() {
@@ -3011,6 +3168,7 @@ body[data-gh="0"] .ghn {
       $("#peek").hidden = true;
       $("#app").hidden = false;
       TTS.stop();
+      Ding.rest();
       UI.render();
       Upd.run();
     },
@@ -3104,8 +3262,13 @@ body[data-gh="0"] .ghn {
     pool: [],
     sel: [],
     done: false,
+    right() {
+      const q = this.q;
+      return q.k === "t" ? toneOf(q.p.split(" ")[0]) : 0;
+    },
     optsHTML(fn, idk) {
-      return '<div class="opts">' + this.ord.map((i) => '<button class="opt" data-act="opt" data-i="' + i + '">' + fn(i) + "</button>").join("") + (idk ? '<button class="opt idk" data-act="opt" data-i="-1">わからない</button>' : "") + "</div>";
+      const r = this.right();
+      return '<div class="opts">' + this.ord.map((i) => '<button class="opt" data-act="opt" data-i="' + i + '">' + fn(i) + (i === r ? Buzz.tap : "") + "</button>").join("") + (idk ? '<button class="opt idk" data-act="opt" data-i="-1">わからない</button>' : "") + "</div>";
     },
     render(st) {
       this.st = st;
@@ -3166,7 +3329,10 @@ body[data-gh="0"] .ghn {
       $("#ans").innerHTML = this.sel.map((i) => '<button class="tile" data-act="untile" data-i="' + i + '">' + t(i) + "</button>").join("");
       $("#bank").innerHTML = this.pool.map((i) => '<button class="tile' + (used(i) ? " used" : "") + '" data-act="tile" data-i="' + i + '"' + (used(i) ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + t(i) + "</button>").join("");
       const b = $("[data-act=check]");
-      if (b) b.disabled = this.sel.length !== this.tiles.length;
+      if (b) {
+        b.disabled = this.sel.length !== this.tiles.length;
+        b.innerHTML = "確認する" + (!b.disabled && this.made() ? Buzz.tap : "");
+      }
     },
     tile(i, add) {
       if (this.done) return;
@@ -3175,14 +3341,17 @@ body[data-gh="0"] .ghn {
       } else this.sel = this.sel.filter((x) => x !== i);
       this.drawTiles();
     },
-    check() {
-      if (this.done) return;
+    /* 並べた順が正しいか */
+    made() {
       const s = this.sel.map((i) => this.tiles[i].z).join(""), ans = this.tiles.map((t) => t.z).join("");
-      this.finish(s === ans || (this.q.a || []).indexOf(s) >= 0);
+      return s === ans || (this.q.a || []).indexOf(s) >= 0;
+    },
+    check() {
+      if (!this.done) this.finish(this.made());
     },
     choose(i) {
       if (this.done) return;
-      const q = this.q, right = q.k === "t" ? toneOf(q.p.split(" ")[0]) : 0, ok = i === right;
+      const right = this.right(), ok = i === right;
       $$("#sb .opt").forEach((b) => {
         const v = +b.getAttribute("data-i");
         b.disabled = true;
@@ -3206,6 +3375,7 @@ body[data-gh="0"] .ghn {
       this.done = true;
       const q = this.q, st = this.st, rang = ok && Ding.play();
       if (ok) Buzz.play();
+      $$("#sb .tapsw").forEach((x) => x.parentNode.removeChild(x));
       Sess.result(st, ok);
       let b = "", say = "";
       if (q.k === "c" || q.k === "o" || q.k === "L") {
@@ -3227,7 +3397,7 @@ body[data-gh="0"] .ghn {
         if (rang) setTimeout(() => {
           /* その間に次の問題へ進んだり、閉じたりしたときは読まない */
           if (this.st === st && this.done && !$("#sess").hidden && $("#sf .fb-h")) autoSay(say);
-        }, 480);
+        }, rang);
         else autoSay(say);
       }
     }
@@ -3704,6 +3874,7 @@ body[data-gh="0"] .ghn {
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
+    { v: "2026.12.25-31", d: "2026-12-25 17:16", c: ["正解したときの音を作り直しました。鈴のように響く、明るい2つの音です。「設定」の「音声」で、鈴・鉄琴・木琴から選べます。", "iPhoneで、正解しても振動しないことがあったので、振動のしくみを作り直しました。「設定」の「正解の音と振動を試す」で確かめられます。"] },
     { v: "2026.12.25-30", d: "2026-12-25 14:13", c: ["問題に正解すると、音が鳴るようにしました。音量は「設定」の「音声」で、なし・小さめ・標準・大きめから選べます。「音を出さない」にしている間は鳴りません。", "正解すると、スマートフォンが短く振動するようにしました（機種によっては振動しません。「設定」で消せます）。"] },
     { v: "2026.12.25-29", d: "2026-12-25 14:07", c: ["外などで音を出せないときのために、聞く問題の下に「音を使わない問題にする」のボタンを付けました。押すと、その問題が読む問題に替わり、そのあと1時間は、聞く問題も自動の読み上げも出ません。", "「設定」の「音声」で、ずっと音を出さないようにもできます。"] },
     { v: "2026.12.24-28", d: "2026-12-24 20:50", c: ["Safariで開いたとき、文法の解説の上に「iPhone・iPadの方へ」の案内が毎回出ていたのを直しました。"] },
@@ -3845,7 +4016,7 @@ body[data-gh="0"] .ghn {
     const dev = ENV.ios ? "ios" : ENV.android ? "android" : "pc", stepsHTML = (a) => '<ol class="steps">' + a.map((x) => "<li>" + x + "</li>").join("") + "</ol>";
     const a2hs = ENV.standalone ? "" : '<h2 id="a2hs">アプリのように使う</h2><p class="note">ホーム画面などに追加すると、アプリのように1回で開けます。追加しなくても、すべての機能を使えます。</p>' + stepsHTML(HOW[dev][1]) + '<p class="note">' + HOW[dev][2] + '</p><details class="restore"><summary>ほかの端末での追加の方法</summary>' + ["ios", "android", "pc"].filter((k) => k !== dev).map((k) => "<p><b>" + HOW[k][0] + "</b></p>" + stepsHTML(HOW[k][1])).join("") + "</details>";
     const keep = ENV.standalone ? "ホーム画面のアプリとして開いています。学習記録は、この端末のこのアプリの中だけに保存されます。" + (ENV.ios ? "Safariで進めた記録はSafariの側に残っていて、下の引き継ぎコードで、このアプリへ移せます。" : "") : "学習記録は、この端末のこのブラウザーの中だけに保存されます。" + (ENV.ios ? "iPhone・iPadのSafariでは、このページを長く開かずにいると、記録が自動的に消去されることがあります（Safariの仕様で、目安は7日間です）。ホーム画面に追加したアプリでは、通常この消去は起こりません。" : "ブラウザーの閲覧データを消去すると、記録も失われます。");
-    return '<section class="pad"><h2>表示</h2><label class="row"><span>文字の大きさ</span>' + sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]]) + '</label><label class="row"><span>ピンイン</span>' + sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]]) + '</label><label class="row"><span>声調を色分けする</span>' + chk("tone") + '</label><p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p><label class="row"><span>例文の語の下に、意味を出す</span>' + chk("gl") + '</label><label class="row"><span>その項目で覚える語を、赤い字で示す</span>' + chk("gh") + '</label><div class="pv"><p class="lab">見本</p><div class="zhl">' + zhHTML("他 六 点 就 起床 了。", "tā liù diǎn jiù qǐ chuáng le", { g: [3], y: "彼 6 時 もう 起きる した" }) + '</div><p class="ja">彼は6時にはもう起きました。（「就・才」の例文）</p></div><p class="note">語の下の意味は、文法の解説・単語カードの例文・練習の答え合わせに付きます。</p><h2>音声</h2>' + (voices.length > 1 ? '<label class="row"><span>声の種類</span>' + sel("voice", [["", "自動"]].concat(voices)) + "</label>" : "") + '<label class="row"><span>読み上げの速さ</span>' + sel("rate", [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]]) + '</label><label class="row"><span>解答後に自動で読み上げる</span>' + chk("auto") + '</label><label class="row"><span>正解したときの音</span>' + sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]]) + "</label>" + (Buzz.can ? '<label class="row"><span>正解したときに振動する</span>' + chk("vb") + "</label>" : "") + '<label class="row"><span>音を出さない（読む問題に替える）</span>' + chk("qt") + '</label><div class="btnrow"><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button></div><p class="note">' + (!TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、中国語の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、中国語（簡体字）の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、中国語の音声データを追加してください。") : "端末に入っている中国語の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。" : "")) + '</p><h2>1日の学習量</h2><label class="row"><span>新しい文法</span>' + sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]]) + '</label><label class="row"><span>復習の上限</span>' + sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]]) + '</label><label class="row"><span>新しい単語</span>' + sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]]) + '</label><p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / S.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + '</p><h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + '</div></details><h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p>いまの版：<b>' + esc(VER) + "</b>" + (Upd.newest ? "（最新）" : "") + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版が出ると、アプリを開いたときや、ほかのアプリから戻ったときに、自動で切り替わります（練習の途中では切り替えません）。学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">学習記録をすべて消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p>単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p>ロゴの書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
+    return '<section class="pad"><h2>表示</h2><label class="row"><span>文字の大きさ</span>' + sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]]) + '</label><label class="row"><span>ピンイン</span>' + sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]]) + '</label><label class="row"><span>声調を色分けする</span>' + chk("tone") + '</label><p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p><label class="row"><span>例文の語の下に、意味を出す</span>' + chk("gl") + '</label><label class="row"><span>その項目で覚える語を、赤い字で示す</span>' + chk("gh") + '</label><div class="pv"><p class="lab">見本</p><div class="zhl">' + zhHTML("他 六 点 就 起床 了。", "tā liù diǎn jiù qǐ chuáng le", { g: [3], y: "彼 6 時 もう 起きる した" }) + '</div><p class="ja">彼は6時にはもう起きました。（「就・才」の例文）</p></div><p class="note">語の下の意味は、文法の解説・単語カードの例文・練習の答え合わせに付きます。</p><h2>音声</h2>' + (voices.length > 1 ? '<label class="row"><span>声の種類</span>' + sel("voice", [["", "自動"]].concat(voices)) + "</label>" : "") + '<label class="row"><span>読み上げの速さ</span>' + sel("rate", [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]]) + '</label><label class="row"><span>解答後に自動で読み上げる</span>' + chk("auto") + '</label><label class="row"><span>正解したときの音</span>' + sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]]) + '</label><label class="row"><span>正解の音の種類</span>' + sel("ds", [[1, "鈴"], [2, "鉄琴"], [3, "木琴"]]) + "</label>" + (Buzz.can ? '<label class="row"><span>正解したときに振動する</span>' + chk("vb") + "</label>" : "") + '<label class="row"><span>音を出さない（読む問題に替える）</span>' + chk("qt") + '</label><div class="btnrow"><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button><button class="btn sec" data-act="ding">正解の音' + (Buzz.can && S.set.vb ? "と振動" : "") + "を試す" + Buzz.tap + '</button></div><p class="note">' + (!TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、中国語の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、中国語（簡体字）の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、中国語の音声データを追加してください。") : "端末に入っている中国語の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。正解しても振動しない場合は、「設定＞サウンドと触覚」で、システムの触覚がオンになっているか確認してください。" : "")) + '</p><h2>1日の学習量</h2><label class="row"><span>新しい文法</span>' + sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]]) + '</label><label class="row"><span>復習の上限</span>' + sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]]) + '</label><label class="row"><span>新しい単語</span>' + sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]]) + '</label><p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / S.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + '</p><h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + '</div></details><h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p>いまの版：<b>' + esc(VER) + "</b>" + (Upd.newest ? "（最新）" : "") + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版が出ると、アプリを開いたときや、ほかのアプリから戻ったときに、自動で切り替わります（練習の途中では切り替えません）。学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">学習記録をすべて消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p>単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p>ロゴの書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
   }
   const TABS = ["today", "grammar", "words", "prefs"];
   const UI = {
@@ -4171,6 +4342,11 @@ body[data-gh="0"] .ghn {
     },
     next: () => Sess.next(),
     quit: () => Sess.close(),
+    ding: () => {
+      if (!+S.set.dv) toast("正解の音は「なし」になっています");
+      Ding.play(true);
+      Buzz.play();
+    },
     mute: () => {
       if (Q.done) return;
       store.set(QUIET, Date.now() + QMS);
@@ -4405,13 +4581,26 @@ body[data-gh="0"] .ghn {
   });
   document.addEventListener("touchstart", () => {
   }, false);
+  const doAct = (a) => {
+    const f = !a.disabled && ACT[a.getAttribute("data-act")];
+    if (f) f(a);
+  };
+  let tapT = 0;
   document.addEventListener("click", (e) => {
     const a = up(e.target, "[data-act]");
     if (a) {
       if (a.tagName === "A") e.preventDefault();
-      if (a.disabled) return;
-      const f = ACT[a.getAttribute("data-act")];
-      if (f) f(a);
+      /* iPhone の触感（.tapsw）：指で押したクリックは、続けて中のスイッチにも届き、そこで触感が出る。答え合わせは、そのあとにする */
+      if (up(e.target, ".tapsw")) {
+        clearTimeout(tapT);
+        if (e.target.tagName !== "INPUT") {
+          /* スイッチに届かなかったときは、ここから進める */
+          tapT = setTimeout(() => doAct(a), 0);
+          return;
+        }
+        Buzz.hit = Date.now();
+      }
+      doAct(a);
       return;
     }
     const s = up(e.target, "[data-say]");
@@ -4431,11 +4620,11 @@ body[data-gh="0"] .ghn {
       S.set[k] = el.type === "checkbox" ? el.checked ? 1 : 0 : k === "voice" ? el.value : +el.value;
       if (k === "voice") TTS.pick();
       if (k === "qt") store.set(QUIET, 0);
-      if (k === "dv") Ding.play(true);
+      if (k === "dv" || k === "ds") Ding.play(true);
       if (k === "vb") Buzz.play();
       applySet();
       touch();
-      if (k === "newG" || k === "voice") UI.render();
+      if (k === "newG" || k === "voice" || k === "vb") UI.render();
       return;
     }
     if (dk) {
@@ -4459,7 +4648,8 @@ body[data-gh="0"] .ghn {
     if (TABS.indexOf(h) >= 0 && h !== UI.tab && S.ob) UI.show(h);
   });
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) UI.refresh();
+    if (document.hidden) Ding.drop();
+    else UI.refresh();
   });
   /* 語の字が、この端末で本当に横に並ぶかを、画面に出さずに組んで測る。並ばないときは、別の並べ方に切り替える */
   function layCheck() {
