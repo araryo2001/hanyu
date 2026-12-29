@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>汉语文法｜中国語は文法から</title>
 <meta name="description" content="中国語の文法を、発音からHSK6相当まで短期間で一通り学ぶための学習アプリ。ピンインと音声つきの例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.25-31">
+<meta name="hanyu-version" content="2026.12.29-32">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -838,6 +838,12 @@ textarea.inp {
   height: 26px;
   accent-color: var(--red);
 }
+/* iPhone：端末のスイッチの形で出す。指は行（label）で受けて、スイッチの上からでも画面を動かせるようにする */
+.row input.sw {
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -1148,9 +1154,7 @@ textarea.inp {
   background: var(--red-11);
 }
 /* iPhone の触感（Buzz.tap）：ボタンの上に重ねる、目に見えないスイッチ */
-.opt,
-[data-act=check],
-[data-act=ding] {
+button {
   position: relative;
 }
 .tapsw {
@@ -1173,6 +1177,9 @@ textarea.inp {
   height: 1px;
   margin: 0;
   visibility: hidden;
+}
+button:disabled .tapsw {
+  display: none;
 }
 .opt.idk {
   color: var(--mute);
@@ -1234,11 +1241,14 @@ textarea.inp {
   margin-left: 8px;
 }
 .ans {
+  position: relative;
   min-height: 70px;
   border-bottom: 2px solid var(--line);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: flex-start;
+  cursor: pointer;
   margin: 10px 0 16px;
   padding-bottom: 6px;
 }
@@ -1262,6 +1272,57 @@ textarea.inp {
 }
 .tile.used {
   visibility: hidden;
+}
+/* つかんで動かせるように、語の上から始めた指の動きでは、画面を動かさない */
+.tile,
+.tile .tapsw {
+  touch-action: none;
+}
+.tile {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.tile:disabled,
+.slot:disabled {
+  cursor: default;
+}
+/* 次の語が入る所 */
+.slot {
+  display: inline-block;
+  width: 52px;
+  height: calc(33px * var(--fz) + 20px);
+  min-height: 50px;
+  margin: 4px;
+  padding: 0;
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  background: none;
+}
+.slot.on {
+  border-color: var(--jade);
+  background: var(--jade-09);
+}
+.tile.lift {
+  position: absolute;
+  opacity: 0;
+}
+#bank .tile.lift {
+  position: relative;
+}
+.ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  margin: 0;
+  pointer-events: none;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .25);
+}
+body.dragging {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grabbing;
 }
 .tile .w,
 .vcard > .zh .w,
@@ -2111,6 +2172,66 @@ body[data-tone="1"] .vtone .n {
   border-bottom: 1px solid var(--line);
   font-weight: 800;
 }
+.pk-top > span {
+  margin-right: auto;
+}
+.pk-top > .ib {
+  margin-right: 6px;
+}
+/* 学習中に開く設定：下から出す */
+#setp {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.st-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, .45);
+  cursor: pointer;
+}
+.st-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  max-height: 80%;
+  margin: 0 auto;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+  overflow: hidden;
+  animation: st-up .2s ease-out;
+}
+@keyframes st-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.st-b {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 4px 16px 20px;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+.st-b h2 {
+  font-size: calc(18px * var(--fz));
+  margin: 24px 0 8px;
+}
+.st-b h2:first-child {
+  margin-top: 12px;
+}
 #toast {
   position: fixed;
   left: 0;
@@ -2319,14 +2440,22 @@ body[data-gh="0"] .ghn {
   <div class="s-top">
     <button class="ib" data-act="quit" aria-label="学習を閉じる"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <div class="bar"><i id="sbar"></i></div>
+    <button class="ib" data-act="set" aria-label="設定を開く"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>
     <button class="ib" data-act="py" aria-label="ピンイン表示を切り替える" lang="zh-Hans">拼</button>
   </div>
   <div class="s-body" id="sb"></div>
   <div class="s-foot" id="sf"></div>
 </div>
 <div id="peek" hidden>
-  <div class="pk-top"><span>解説</span><button class="btn sec sm" data-act="peek-close">閉じる</button></div>
+  <div class="pk-top"><span>解説</span><button class="ib" data-act="set" aria-label="設定を開く"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button><button class="btn sec sm" data-act="peek-close">閉じる</button></div>
   <div class="s-body" id="pkb"></div>
+</div>
+<div id="setp" hidden>
+  <div class="st-bg" data-act="set-close"></div>
+  <div class="st-box" role="dialog" aria-modal="true" aria-label="設定">
+    <div class="pk-top"><span>設定</span><button class="btn sec sm" data-act="set-close">閉じる</button></div>
+    <div class="st-b" id="stb"></div>
+  </div>
 </div>
 <div id="toast" hidden role="status"></div>
 <noscript><p class="load">このアプリを使うには、JavaScriptを有効にしてください。</p></noscript>
@@ -2343,7 +2472,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.25-31';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.29-32';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -2384,7 +2513,7 @@ body[data-gh="0"] .ghn {
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.25-31";
+  const VER = "2026.12.29-32";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -2436,7 +2565,7 @@ body[data-gh="0"] .ghn {
     }
   } };
   const KEY = "hanyu.v1";
-  const DEF = () => ({ v: 1, t: 0, ep: 0, ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {} });
+  const DEF = () => ({ v: 1, t: 0, ep: 0, ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, hp: 2, newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {} });
   let S = DEF(), saveOK = true;
   function adopt(o) {
     S = Object.assign(DEF(), o);
@@ -2444,6 +2573,8 @@ body[data-gh="0"] .ghn {
     /* 版 -20 から、声調の色分けは最初は付けない。前の版の記録を読んだときに一度だけ外す
        （tv はその印。そのあと「設定」で付けた人は、付いたままになる） */
     if (o.set && o.set.tv == null) S.set.tone = 0;
+    /* 版 -32 から、振動は「ボタンを押すたび」が最初の設定。前の版で切っていた人は、切ったままにする */
+    if (o.set && o.set.hp == null) S.set.hp = o.set.vb === 0 ? 0 : 2;
     for (const k of ["g", "w", "dk", "log"]) if (!S[k] || typeof S[k] !== "object") S[k] = {};
     if (!Array.isArray(S.cw)) S.cw = [];
   }
@@ -3082,16 +3213,59 @@ body[data-gh="0"] .ghn {
       return this.K[this.kind()].say;
     }
   };
-  /* 正解したときの振動。使えない端末では何も起こらない */
+  /* 振動。S.set.hp：0 なし・1 正解したとき・2 ボタンを押すたび。使えない端末では何も起こらない */
+  const TAP = '<label class="tapsw" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>';
+  /* iPhone の、設定のオン・オフ。スイッチの形にすると、切り替えたときに触感が出る */
+  const SWT = ENV.ios && "switch" in HTMLInputElement.prototype ? ' class="sw" switch' : "";
   const Buzz = {
     hit: 0,
     get can() {
       return ENV.ios || !!navigator.vibrate && ENV.android;
     },
-    /* iPhone：正解のボタンに重ねる、目に見えないスイッチ。指で押すと、端末がスイッチの触感を出す
+    /* iPhone：ボタンに重ねる、目に見えないスイッチ。指で押すと、端末がスイッチの触感を出す
        （iOS 26.5 からは、プログラムから押しても触感が出ない） */
     get tap() {
-      return ENV.ios && S.set.vb ? '<label class="tapsw" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>' : "";
+      return ENV.ios && +S.set.hp ? TAP : "";
+    },
+    /* iPhone で「ボタンを押すたび」のとき：画面に出たボタンのすべてに、スイッチを重ねる */
+    cover(root) {
+      if (!ENV.ios || +S.set.hp !== 2) return;
+      const a = $$("button", root);
+      if (root.tagName === "BUTTON") a.push(root);
+      a.forEach((b) => {
+        if (!b.querySelector(".tapsw")) b.insertAdjacentHTML("beforeend", TAP);
+      });
+    },
+    init() {
+      if (!ENV.ios || !window.MutationObserver) return;
+      new MutationObserver((ms) => {
+        if (+S.set.hp !== 2) return;
+        ms.forEach((m) => {
+          const b = up(m.target, "button");
+          if (b) this.cover(b);
+          else Array.prototype.forEach.call(m.addedNodes, (n) => n.nodeType === 1 && this.cover(n));
+        });
+      }).observe(document.body, { childList: true, subtree: true });
+      this.cover(document.body);
+    },
+    /* 設定を変えたとき：重ねてあるスイッチを付け直す */
+    sync() {
+      $$(".tapsw").forEach((x) => x.parentNode.removeChild(x));
+      this.cover(document.body);
+      if (!ENV.ios || +S.set.hp !== 1 || $("#sess").hidden || !Q.q || Q.done) return;
+      const b = Q.q.k === "o" ? Q.made() && $("[data-act=check]") : $('#sb .opt[data-i="' + Q.right() + '"]');
+      if (b) b.insertAdjacentHTML("beforeend", TAP);
+    },
+    /* Android：ボタンを押したとき */
+    touch(el) {
+      const b = +S.set.hp === 2 && !ENV.ios && this.can && up(el, "button");
+      if (b && !b.disabled) this.pulse(12);
+    },
+    pulse(p) {
+      try {
+        navigator.vibrate(p);
+      } catch (e) {
+      }
     },
     tick() {
       const l = document.createElement("label"), i = document.createElement("input");
@@ -3104,14 +3278,15 @@ body[data-gh="0"] .ghn {
       l.click();
       document.head.removeChild(l);
     },
+    /* 正解したとき */
     play() {
-      if (!S.set.vb || !this.can) return;
+      if (!+S.set.hp || !this.can) return;
       try {
         if (ENV.ios) {
           /* 指で押した触感は、もう出ている。iOS 26.4 までは、2 つ目の音に合わせてもう 1 回出る */
           if (Date.now() - this.hit > 400) this.tick();
           setTimeout(() => this.tick(), 100);
-        } else navigator.vibrate([18, 80, 32]);
+        } else this.pulse([18, 80, 32]);
       } catch (e) {
       }
     }
@@ -3166,6 +3341,7 @@ body[data-gh="0"] .ghn {
     close() {
       $("#sess").hidden = true;
       $("#peek").hidden = true;
+      shutSet();
       $("#app").hidden = false;
       TTS.stop();
       Ding.rest();
@@ -3254,6 +3430,14 @@ body[data-gh="0"] .ghn {
       } else if (st.mode === "vq") V.quizResult(st.h, ok);
     }
   };
+  /* ボタン b を、前の位置 r から、いまの位置へすべらせる */
+  const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  function slide(b, r) {
+    if (!b || !b.animate || still && still.matches) return;
+    if (b.anim) b.anim.cancel();
+    const n = b.getBoundingClientRect(), x = r.left - n.left, y = r.top - n.top;
+    if (Math.abs(x) + Math.abs(y) > 1) b.anim = b.animate([{ transform: "translate(" + x + "px," + y + "px)" }, { transform: "none" }], { duration: 170, easing: "cubic-bezier(.2,.7,.3,1)" });
+  }
   const Q = {
     st: null,
     q: null,
@@ -3311,7 +3495,7 @@ body[data-gh="0"] .ghn {
         if (this.tiles.length > 1 && ord.every((v, i) => v === i)) ord.push(ord.shift());
         this.pool = ord;
         this.sel = [];
-        h = head("日本語に合うように並べ替えてください") + '<p class="qq">' + esc(q.j) + '</p><div class="ans" id="ans"></div><div class="bank" id="bank"></div>';
+        h = head("日本語に合うように並べ替えてください") + '<p class="qq">' + esc(q.j) + '</p><div class="ans" id="ans" data-act="gap"></div><div class="bank" id="bank"></div>';
         foot = '<button class="btn pri" data-act="check" disabled>確認する</button>';
       } else if (q.k === "T") {
         h = head(quiet() ? "中国語でどう言うか、思い浮かべてください" : "中国語で言ってみましょう（声に出すと効果的です）") + '<p class="qq big">' + esc(q.j) + '</p><div id="rev" hidden><div class="zhl">' + zhHTML(q.z, q.p, { g: q.f, y: q.y }) + '</div><div class="sayrow">' + sayBtns(q.z) + "</div></div>";
@@ -3320,30 +3504,103 @@ body[data-gh="0"] .ghn {
       $("#sb").innerHTML = h;
       if (au && !mute) foot = '<button class="btn sec" data-act="mute">音を使わない問題にする</button>';
       Sess.foot(foot);
-      if (q.k === "o") this.drawTiles();
+      if (q.k === "o") {
+        this.drawTiles();
+        this.room();
+        /* 語を運ぶ指の動きを、端末に「画面をはじいた」と思わせない（思わせると、次の 1 回のタップが届かないことがある） */
+        [$("#ans"), $("#bank")].forEach((b) => b.addEventListener("touchmove", (e) => {
+          if (Drag.s && Drag.s.g && e.cancelable) e.preventDefault();
+        }, { passive: false }));
+      }
       if (auto && !mute) TTS.speak(auto, false, true);
     },
+    /* sel：置いた語の番号を、並んでいる順に入れたもの。-1 は「空き」（次に選んだ語が入る所） */
     drawTiles() {
       const t = (i) => zhHTML(this.tiles[i].z, this.tiles[i].p, { say: false });
-      const used = (i) => this.sel.indexOf(i) >= 0;
-      $("#ans").innerHTML = this.sel.map((i) => '<button class="tile" data-act="untile" data-i="' + i + '">' + t(i) + "</button>").join("");
+      const n = this.sel.filter((i) => i >= 0).length, all = n === this.tiles.length;
+      if (all) this.sel = this.sel.filter((i) => i >= 0);
+      while (this.sel.length && this.sel[this.sel.length - 1] < 0) this.sel.pop();
+      const next = this.sel.indexOf(-1), used = (i) => this.sel.indexOf(i) >= 0;
+      $("#ans").innerHTML = this.sel.map((i, k) => i < 0 ? '<button class="slot' + (k === next ? " on" : "") + '" data-act="unslot" data-k="' + k + '" aria-label="次の語が入る所。押すと閉じます"></button>' : '<button class="tile" data-act="untile" data-i="' + i + '">' + t(i) + "</button>").join("");
       $("#bank").innerHTML = this.pool.map((i) => '<button class="tile' + (used(i) ? " used" : "") + '" data-act="tile" data-i="' + i + '"' + (used(i) ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + t(i) + "</button>").join("");
       const b = $("[data-act=check]");
       if (b) {
-        b.disabled = this.sel.length !== this.tiles.length;
-        b.innerHTML = "確認する" + (!b.disabled && this.made() ? Buzz.tap : "");
+        b.disabled = !all;
+        b.innerHTML = "確認する" + (all && this.made() ? Buzz.tap : "");
       }
+    },
+    /* 画面に収まる範囲で、置く所の高さを先に取っておく（語を置いても、下の語が動かないようにする） */
+    room() {
+      const a = $("#ans"), b = $("#bank");
+      a.style.minHeight = "";
+      const h = a.offsetHeight, free = $("#sb").getBoundingClientRect().bottom - b.getBoundingClientRect().bottom - 24;
+      if (free > 0) a.style.minHeight = Math.max(h, Math.min(b.offsetHeight + 8, h + free)) + "px";
+    },
+    tileEl(i) {
+      return $('#ans .tile[data-i="' + i + '"]') || $('#bank .tile[data-i="' + i + '"]');
+    },
+    /* いま見えている、それぞれの語の位置 */
+    rects() {
+      return this.tiles.map((_, i) => this.tileEl(i).getBoundingClientRect());
+    },
+    /* 並びを変えて描き直し、それぞれの語を、前の位置（old）から新しい位置へすべらせる */
+    shift(fn, old) {
+      old = old || this.rects();
+      fn();
+      this.drawTiles();
+      this.tiles.forEach((_, i) => slide(this.tileEl(i), old[i]));
     },
     tile(i, add) {
       if (this.done) return;
-      if (add) {
-        if (this.sel.indexOf(i) < 0) this.sel.push(i);
-      } else this.sel = this.sel.filter((x) => x !== i);
-      this.drawTiles();
+      const k = this.sel.indexOf(i), h = this.sel.indexOf(-1);
+      if (add === k >= 0) return;
+      this.shift(() => {
+        if (!add) this.sel[k] = -1;
+        else if (h < 0) this.sel.push(i);
+        else this.sel[h] = i;
+      });
+    },
+    /* 空きを押したとき：閉じる */
+    unslot(k) {
+      if (!this.done && this.sel[k] === -1) this.shift(() => this.sel.splice(k, 1));
+    },
+    /* 語と語の間を押したとき：そこに空きを作る */
+    gap() {
+      if (this.done || !this.sel.length || !Drag.on) return;
+      const el = this.at(Drag.x, Drag.y), i = el ? +(el.getAttribute("data-i") || -1) : -1;
+      if (el && i < 0) return;
+      this.shift(() => {
+        this.sel = this.sel.filter((x) => x >= 0);
+        if (i >= 0) this.sel.splice(this.sel.indexOf(i), 0, -1);
+      });
+    },
+    /* 画面の (x, y) は、どの語の前か（その語のボタン。最後なら null）。語の真ん中より左なら、その語の前とみなす */
+    at(x, y) {
+      const o = $("#ans").getBoundingClientRect();
+      return $$("#ans > .tile, #ans > .slot").filter((b) => !b.classList.contains("lift") && !b.classList.contains("drop")).filter((b) => {
+        const l = o.left + b.offsetLeft, t = o.top + b.offsetTop;
+        return y < t - 4 || y <= t + b.offsetHeight + 4 && x < l + b.offsetWidth / 2;
+      })[0] || null;
+    },
+    /* つかんだ語 i を、before の前に置く（before が null なら最後、undefined なら下に戻す） */
+    drop(i, before, old) {
+      this.shift(() => {
+        const a = this.sel, k0 = before ? $$("#ans > .tile, #ans > .slot").filter((b) => !b.classList.contains("drop")).indexOf(before) : before === null ? a.length : -1;
+        const p = a.indexOf(i);
+        if (k0 < 0) {
+          if (p >= 0) a.splice(p, 1);
+          return;
+        }
+        a.splice(k0, 0, i);
+        if (p >= 0) a.splice(p < k0 ? p : p + 1, 1);
+        /* すぐ隣に空きがあれば、そこに入れたことにする */
+        const k = a.indexOf(i), h = a[k + 1] === -1 ? k + 1 : a[k - 1] === -1 ? k - 1 : -1;
+        if (h >= 0) a.splice(h, 1);
+      }, old);
     },
     /* 並べた順が正しいか */
     made() {
-      const s = this.sel.map((i) => this.tiles[i].z).join(""), ans = this.tiles.map((t) => t.z).join("");
+      const s = this.sel.filter((i) => i >= 0).map((i) => this.tiles[i].z).join(""), ans = this.tiles.map((t) => t.z).join("");
       return s === ans || (this.q.a || []).indexOf(s) >= 0;
     },
     check() {
@@ -3376,6 +3633,7 @@ body[data-gh="0"] .ghn {
       const q = this.q, st = this.st, rang = ok && Ding.play();
       if (ok) Buzz.play();
       $$("#sb .tapsw").forEach((x) => x.parentNode.removeChild(x));
+      $$("#sb .tile, #sb .slot").forEach((x) => x.disabled = true);
       Sess.result(st, ok);
       let b = "", say = "";
       if (q.k === "c" || q.k === "o" || q.k === "L") {
@@ -3400,6 +3658,105 @@ body[data-gh="0"] .ghn {
         }, rang);
         else autoSay(say);
       }
+    }
+  };
+  /* 並べ替えの問題：語をつかんで動かす。
+     つかんだボタンそのものは、指を離すまで画面から外さない（外すと、指の動きが届かなくなる端末がある）。
+     動いて見えるのは写し（g）で、入る所には目印（p）を置く */
+  const Drag = {
+    s: null,
+    end: 0,
+    /* x・y＝最後に触れた位置。on＝そのあと、まだクリックが届いていない（キーボードで押したときは偽） */
+    x: 0,
+    y: 0,
+    on: false,
+    down(e) {
+      this.x = e.clientX;
+      this.y = e.clientY;
+      this.on = true;
+      this.end = 0;
+      const b = up(e.target, ".tile");
+      if (this.s || !b || b.disabled || b.classList.contains("used") || Q.done || e.isPrimary === false || e.button > 0) return;
+      this.s = { id: e.pointerId, x: e.clientX, y: e.clientY, b, i: +b.getAttribute("data-i"), ans: !!up(b, "#ans"), g: null };
+    },
+    move(e) {
+      const s = this.s;
+      if (!s || e.pointerId !== s.id) return;
+      const x = e.clientX - s.x, y = e.clientY - s.y;
+      if (!s.g) {
+        if (x * x + y * y < 64) return;
+        this.lift(s);
+      }
+      s.g.style.transform = "translate(" + (s.r.left + x) + "px," + (s.r.top + y) + "px) scale(1.06)";
+      s.cx = s.r.left + x + s.r.width / 2;
+      s.cy = s.r.top + y + s.r.height / 2;
+      s.dy = y;
+      this.find(s);
+    },
+    /* 入る所を、運んでいる語の真ん中の位置から決める（下の語の並びより上なら、置く所とみなす）。
+       目印が動くとほかの語もずれるので、落ち着くまでくり返す */
+    find(s) {
+      for (let n = 0; n < 3; n++) {
+        const at = s.cy < $("#bank").getBoundingClientRect().top - 2 ? Q.at(s.cx, s.cy) : void 0;
+        if (at === s.at) return;
+        this.mark(s, at);
+      }
+    },
+    /* 画面の上や下の端まで運んだときは、問題を少しずつ送る */
+    roll(s) {
+      if (this.s !== s) return;
+      const b = $("#sb"), r = b.getBoundingClientRect(), y = s.y + s.dy, d = s.dy < -20 && y < r.top + 44 ? -6 : s.dy > 20 && y > r.bottom - 44 ? 6 : 0, t = b.scrollTop;
+      if (d) {
+        b.scrollTop = t + d;
+        if (b.scrollTop !== t) this.find(s);
+      }
+      requestAnimationFrame(() => this.roll(s));
+    },
+    lift(s) {
+      s.r = s.b.getBoundingClientRect();
+      s.g = s.b.cloneNode(true);
+      s.g.classList.add("ghost");
+      s.g.style.width = s.r.width + "px";
+      s.g.style.height = s.r.height + "px";
+      s.p = document.createElement("i");
+      s.p.className = "slot drop on";
+      s.p.style.width = s.r.width + "px";
+      document.body.appendChild(s.g);
+      document.body.classList.add("dragging");
+      /* 置いてある語をつかんだときは、いまの場所を目印に替える */
+      if (s.ans) s.b.parentNode.insertBefore(s.p, s.b);
+      s.b.classList.add("lift");
+      s.at = s.ans ? s.b.nextElementSibling : void 0;
+      requestAnimationFrame(() => this.roll(s));
+      if (+S.set.hp === 2 && !ENV.ios && Buzz.can) Buzz.pulse(12);
+    },
+    mark(s, at) {
+      s.at = at;
+      const a = $$("#ans > .tile, #ans > .slot").filter((b) => b !== s.b && b !== s.p), old = a.map((b) => b.getBoundingClientRect());
+      if (at === void 0) {
+        if (s.p.parentNode) s.p.parentNode.removeChild(s.p);
+      } else $("#ans").insertBefore(s.p, at);
+      a.forEach((b, i) => slide(b, old[i]));
+    },
+    up(e, off) {
+      const s = this.s;
+      if (!s || e.pointerId !== s.id) return;
+      this.s = null;
+      if (!s.g) return;
+      this.end = Date.now();
+      const live = !Q.done && document.body.contains(s.b), old = live ? Q.rects() : [];
+      old[s.i] = s.g.getBoundingClientRect();
+      document.body.removeChild(s.g);
+      document.body.classList.remove("dragging");
+      if (s.p.parentNode) s.p.parentNode.removeChild(s.p);
+      s.b.classList.remove("lift");
+      if (!live) return;
+      if (off) {
+        Q.drawTiles();
+        return;
+      }
+      Q.drop(s.i, s.at, old);
+      if (+S.set.hp === 2 && !ENV.ios && Buzz.can) Buzz.pulse(12);
     }
   };
   /* 題名：（…）はひとまとまりにして、少し小さくする */
@@ -3874,6 +4231,7 @@ body[data-gh="0"] .ghn {
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
+    { v: "2026.12.29-32", d: "2026-12-29 23:39", c: ["学習中の画面でも、右上のボタンから設定を開けるようにしました。文字の大きさ・ピンイン・語の意味・音などを、その場で変えられます。", "並べ替えの問題で、置いた語をつかんで動かしたり、途中に差し込んだりできるようにしました。置いた語を押すと下に戻り、空いた所に、次に選んだ語が入ります。", "正解したときだけでなく、ボタンを押すたびにスマートフォンが短く振動するようにしました（「設定」の「振動」で変えられます）。"] },
     { v: "2026.12.25-31", d: "2026-12-25 17:16", c: ["正解したときの音を作り直しました。鈴のように響く、明るい2つの音です。「設定」の「音声」で、鈴・鉄琴・木琴から選べます。", "iPhoneで、正解しても振動しないことがあったので、振動のしくみを作り直しました。「設定」の「正解の音と振動を試す」で確かめられます。"] },
     { v: "2026.12.25-30", d: "2026-12-25 14:13", c: ["問題に正解すると、音が鳴るようにしました。音量は「設定」の「音声」で、なし・小さめ・標準・大きめから選べます。「音を出さない」にしている間は鳴りません。", "正解すると、スマートフォンが短く振動するようにしました（機種によっては振動しません。「設定」で消せます）。"] },
     { v: "2026.12.25-29", d: "2026-12-25 14:07", c: ["外などで音を出せないときのために、聞く問題の下に「音を使わない問題にする」のボタンを付けました。押すと、その問題が読む問題に替わり、そのあと1時間は、聞く問題も自動の読み上げも出ません。", "「設定」の「音声」で、ずっと音を出さないようにもできます。"] },
@@ -3983,7 +4341,7 @@ body[data-gh="0"] .ghn {
     else h += '<div class="bignum"><div><b>' + ln + "</b><span>学習済み / " + tot + " 語</span></div><div><b>" + solid + "</b><span>定着</span></div><div><b>" + dn + '</b><span>今日の復習</span></div></div><button class="btn pri wide" data-act="vstart"' + (dn + nwN ? "" : " disabled") + ">" + (dn + nwN ? "今日の単語を学ぶ（復習 " + dn + "・新しい単語 " + nwN + "）" : "今日の単語は完了しています") + '</button><div class="btnrow"><button class="btn sec" data-act="vmore"' + (left ? "" : " disabled") + '>さらに10語進む</button><button class="btn sec" data-act="vquiz"' + (ln >= 4 ? "" : " disabled") + '>クイズで確認する</button></div><p class="note">' + (g.learned < g.total ? "単語だけを先に進めることも、文法と並行して進めることもできます。" : "文法は一通り学び終えています。ここからは単語を増やす段階です。") + "単語には、学んだ文法に当てはめた例文を添えます。例文の下のリンクから、その文法の解説を見直せます。難しい単語も、知っている文の形に入れて覚えられます。</p>";
     h += "<h2>単語帳</h2>" + (V.decks.length ? V.decks.map((d) => {
       const n = V.deckLearned(d.k), open = UI.vdeck === d.k;
-      return '<div class="deck"><label class="row"><span>' + esc(d.t) + "<small>" + n + " / " + d.n + ' 語を学習済み</small></span><input type="checkbox" data-deck="' + esc(d.k) + '" ' + (V.on(d.k) ? "checked" : "") + '></label><div class="dbar"><i style="width:' + Math.round(100 * n / Math.max(1, d.n)) + '%"></i></div><button class="lnk" data-act="vlist" data-k="' + esc(d.k) + '">' + (open ? "一覧を閉じる" : "一覧を見る") + "</button>" + (open ? V.listHTML(d.k) : "") + "</div>";
+      return '<div class="deck"><label class="row"><span>' + esc(d.t) + "<small>" + n + " / " + d.n + ' 語を学習済み</small></span><input type="checkbox"' + SWT + ' data-deck="' + esc(d.k) + '" ' + (V.on(d.k) ? "checked" : "") + '></label><div class="dbar"><i style="width:' + Math.round(100 * n / Math.max(1, d.n)) + '%"></i></div><button class="lnk" data-act="vlist" data-k="' + esc(d.k) + '">' + (open ? "一覧を閉じる" : "一覧を見る") + "</button>" + (open ? V.listHTML(d.k) : "") + "</div>";
     }).join("") : '<p class="note">単語帳はまだありません。</p>') + '<p class="note">チェックした単語帳から、上にあるものを優先して新しい単語を出題します。</p>';
     h += '<h2>単語をさがす</h2><input class="inp" id="vq" type="search" placeholder="中国語・ピンイン・日本語（例：经济、jingji、経済）" value="' + esc(UI.vq) + '" aria-label="単語を検索" autocomplete="off" autocapitalize="off"><p class="lvsub" id="vqn"></p><ul class="wl" id="vres"></ul>';
     h += '<h2>自分の単語を追加</h2><input class="inp" id="cwh" lang="zh-Hans" placeholder="中国語（例：实验）" autocomplete="off" autocapitalize="off"><input class="inp" id="cwp" placeholder="ピンイン（任意。例：shí yàn）" autocomplete="off" autocapitalize="off"><input class="inp" id="cwj" placeholder="意味（例：実験）" autocomplete="off"><div class="btnrow"><button class="btn sec" data-act="cw-add">追加する</button></div><p class="note">追加した単語は、単語帳より先に出題します。ピンインは音節ごとに空白で区切ると、漢字の上に表示されます。</p><ul class="cw">' + S.cw.map((c, i) => "<li><span>" + zhHTML(c[0], c[1]) + "　" + esc(c[2]) + '</span><button class="btn sec sm" data-act="cw-del" data-i="' + i + '">削除</button></li>').join("") + "</ul></section>";
@@ -4003,11 +4361,15 @@ body[data-gh="0"] .ghn {
     $("#vqn").textContent = "「" + raw + "」：" + hit.length + "件" + (hit.length > 40 ? "（40件まで表示）" : "");
     box.innerHTML = hit.slice(0, 40).map((r) => V.rowHTML(r, r[3])).join("");
   }
-  function vPrefs() {
+  /* 表示・音声・1日の学習量。「設定」の画面と、学習中に開く設定（#setp）の両方に出す */
+  function setHTML() {
     const sel = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + esc(o[0]) + '"' + (String(S.set[k]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>";
-    const chk = (k) => '<input type="checkbox" data-set="' + k + '"' + ((k === "qt" ? quiet() : S.set[k]) ? " checked" : "") + ">";
+    const chk = (k) => '<input type="checkbox"' + SWT + ' data-set="' + k + '"' + ((k === "qt" ? quiet() : S.set[k]) ? " checked" : "") + ">";
     const g = gStats(), remain = g.total - g.learned;
     const voices = TTS.voices.map((v) => [v.voiceURI, v.name + "（" + v.lang + "）"]);
+    return '<h2>表示</h2><label class="row"><span>文字の大きさ</span>' + sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]]) + '</label><label class="row"><span>ピンイン</span>' + sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]]) + '</label><label class="row"><span>声調を色分けする</span>' + chk("tone") + '</label><p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p><label class="row"><span>例文の語の下に、意味を出す</span>' + chk("gl") + '</label><label class="row"><span>その項目で覚える語を、赤い字で示す</span>' + chk("gh") + '</label><div class="pv"><p class="lab">見本</p><div class="zhl">' + zhHTML("他 六 点 就 起床 了。", "tā liù diǎn jiù qǐ chuáng le", { g: [3], y: "彼 6 時 もう 起きる した" }) + '</div><p class="ja">彼は6時にはもう起きました。（「就・才」の例文）</p></div><p class="note">語の下の意味は、文法の解説・単語カードの例文・練習の答え合わせに付きます。</p><h2>音声</h2>' + (voices.length > 1 ? '<label class="row"><span>声の種類</span>' + sel("voice", [["", "自動"]].concat(voices)) + "</label>" : "") + '<label class="row"><span>読み上げの速さ</span>' + sel("rate", [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]]) + '</label><label class="row"><span>解答後に自動で読み上げる</span>' + chk("auto") + '</label><label class="row"><span>正解したときの音</span>' + sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]]) + '</label><label class="row"><span>正解の音の種類</span>' + sel("ds", [[1, "鈴"], [2, "鉄琴"], [3, "木琴"]]) + "</label>" + (Buzz.can ? '<label class="row"><span>振動</span>' + sel("hp", [[2, "ボタンを押すたび"], [1, "正解したとき"], [0, "なし"]]) + "</label>" : "") + '<label class="row"><span>音を出さない（読む問題に替える）</span>' + chk("qt") + '</label><div class="btnrow"><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button><button class="btn sec" data-act="ding">正解の音' + (Buzz.can && +S.set.hp ? "と振動" : "") + "を試す" + Buzz.tap + '</button></div><p class="note">' + (!TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、中国語の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、中国語（簡体字）の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、中国語の音声データを追加してください。") : "端末に入っている中国語の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。振動しない場合は、「設定＞サウンドと触覚」で、システムの触覚がオンになっているか確認してください。" : "")) + '</p><h2>1日の学習量</h2><label class="row"><span>新しい文法</span>' + sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]]) + '</label><label class="row"><span>復習の上限</span>' + sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]]) + '</label><label class="row"><span>新しい単語</span>' + sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]]) + '</label><p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / S.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + '</p>';
+  }
+  function vPrefs() {
     const HOW = {
       ios: ["iPhone・iPad（Safari）", ["このページをSafariで開きます。", "共有ボタン（四角から矢印が出ているボタン）を押します。見当たらないときは、「…」の中にあります。", "「ホーム画面に追加」を選び、「追加」を押します。"], "追加したアプリは、Safariとは別に学習記録を持ちます（iPhone・iPadの仕組みです）。追加した時点までの記録は、自動で引き継がれます。引き継がれなかったときや、追加したあとにSafariで進めた分は、下の「引き継ぎコード」で移せます。"],
       android: ["Android（Chrome）", ["このページをChromeで開きます。", "右上の「︙」を押して、メニューを開きます。", "「ホーム画面に追加」または「アプリをインストール」を選びます。"], "追加したあとも、これまでの学習記録がそのまま使えます。"],
@@ -4016,7 +4378,7 @@ body[data-gh="0"] .ghn {
     const dev = ENV.ios ? "ios" : ENV.android ? "android" : "pc", stepsHTML = (a) => '<ol class="steps">' + a.map((x) => "<li>" + x + "</li>").join("") + "</ol>";
     const a2hs = ENV.standalone ? "" : '<h2 id="a2hs">アプリのように使う</h2><p class="note">ホーム画面などに追加すると、アプリのように1回で開けます。追加しなくても、すべての機能を使えます。</p>' + stepsHTML(HOW[dev][1]) + '<p class="note">' + HOW[dev][2] + '</p><details class="restore"><summary>ほかの端末での追加の方法</summary>' + ["ios", "android", "pc"].filter((k) => k !== dev).map((k) => "<p><b>" + HOW[k][0] + "</b></p>" + stepsHTML(HOW[k][1])).join("") + "</details>";
     const keep = ENV.standalone ? "ホーム画面のアプリとして開いています。学習記録は、この端末のこのアプリの中だけに保存されます。" + (ENV.ios ? "Safariで進めた記録はSafariの側に残っていて、下の引き継ぎコードで、このアプリへ移せます。" : "") : "学習記録は、この端末のこのブラウザーの中だけに保存されます。" + (ENV.ios ? "iPhone・iPadのSafariでは、このページを長く開かずにいると、記録が自動的に消去されることがあります（Safariの仕様で、目安は7日間です）。ホーム画面に追加したアプリでは、通常この消去は起こりません。" : "ブラウザーの閲覧データを消去すると、記録も失われます。");
-    return '<section class="pad"><h2>表示</h2><label class="row"><span>文字の大きさ</span>' + sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]]) + '</label><label class="row"><span>ピンイン</span>' + sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]]) + '</label><label class="row"><span>声調を色分けする</span>' + chk("tone") + '</label><p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p><label class="row"><span>例文の語の下に、意味を出す</span>' + chk("gl") + '</label><label class="row"><span>その項目で覚える語を、赤い字で示す</span>' + chk("gh") + '</label><div class="pv"><p class="lab">見本</p><div class="zhl">' + zhHTML("他 六 点 就 起床 了。", "tā liù diǎn jiù qǐ chuáng le", { g: [3], y: "彼 6 時 もう 起きる した" }) + '</div><p class="ja">彼は6時にはもう起きました。（「就・才」の例文）</p></div><p class="note">語の下の意味は、文法の解説・単語カードの例文・練習の答え合わせに付きます。</p><h2>音声</h2>' + (voices.length > 1 ? '<label class="row"><span>声の種類</span>' + sel("voice", [["", "自動"]].concat(voices)) + "</label>" : "") + '<label class="row"><span>読み上げの速さ</span>' + sel("rate", [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]]) + '</label><label class="row"><span>解答後に自動で読み上げる</span>' + chk("auto") + '</label><label class="row"><span>正解したときの音</span>' + sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]]) + '</label><label class="row"><span>正解の音の種類</span>' + sel("ds", [[1, "鈴"], [2, "鉄琴"], [3, "木琴"]]) + "</label>" + (Buzz.can ? '<label class="row"><span>正解したときに振動する</span>' + chk("vb") + "</label>" : "") + '<label class="row"><span>音を出さない（読む問題に替える）</span>' + chk("qt") + '</label><div class="btnrow"><button class="btn sec" data-say="你好，欢迎学习汉语！">' + SPK + '音声を確認する</button><button class="btn sec" data-act="ding">正解の音' + (Buzz.can && S.set.vb ? "と振動" : "") + "を試す" + Buzz.tap + '</button></div><p class="note">' + (!TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、中国語の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、中国語（簡体字）の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、中国語の音声データを追加してください。") : "端末に入っている中国語の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。正解しても振動しない場合は、「設定＞サウンドと触覚」で、システムの触覚がオンになっているか確認してください。" : "")) + '</p><h2>1日の学習量</h2><label class="row"><span>新しい文法</span>' + sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]]) + '</label><label class="row"><span>復習の上限</span>' + sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]]) + '</label><label class="row"><span>新しい単語</span>' + sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]]) + '</label><p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / S.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + '</p><h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + '</div></details><h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p>いまの版：<b>' + esc(VER) + "</b>" + (Upd.newest ? "（最新）" : "") + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版が出ると、アプリを開いたときや、ほかのアプリから戻ったときに、自動で切り替わります（練習の途中では切り替えません）。学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">学習記録をすべて消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p>単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p>ロゴの書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
+    return '<section class="pad">' + setHTML() + '<h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + '</div></details><h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p>いまの版：<b>' + esc(VER) + "</b>" + (Upd.newest ? "（最新）" : "") + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版が出ると、アプリを開いたときや、ほかのアプリから戻ったときに、自動で切り替わります（練習の途中では切り替えません）。学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">学習記録をすべて消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p>単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p>ロゴの書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
   }
   const TABS = ["today", "grammar", "words", "prefs"];
   const UI = {
@@ -4178,7 +4540,7 @@ body[data-gh="0"] .ghn {
       const a = document.activeElement, st = Sess.steps[Sess.i];
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") return false;
       if ($$("#cwh,#cwp,#cwj,#bk").some((x) => x.value)) return false;
-      return $("#sess").hidden || !!st && st.t === "exp" && Sess.kind === "point";
+      return $("#sess").hidden || !!st && st.t === "exp" && Sess.kind === "point" && $("#setp").hidden;
     },
     go(force) {
       if (!this.v || !force && !this.free()) return;
@@ -4294,7 +4656,12 @@ body[data-gh="0"] .ghn {
     steps.push({ t: "sum" });
     Sess.open("point", steps);
   }
+  const shutSet = () => {
+    $("#setp").hidden = true;
+    $("#stb").innerHTML = "";
+  };
   const leaveSess = () => {
+    shutSet();
     if (!$("#sess").hidden) {
       $("#sess").hidden = true;
       $("#app").hidden = false;
@@ -4356,9 +4723,22 @@ body[data-gh="0"] .ghn {
       Q.render(Q.st);
       toast("これから1時間、音の出る問題を出しません（「設定」で戻せます）", 3200);
     },
+    set: () => {
+      $("#stb").innerHTML = setHTML();
+      $("#setp").hidden = false;
+      $("#stb").scrollTop = 0;
+    },
+    "set-close": () => shutSet(),
     opt: (el) => Q.choose(+el.getAttribute("data-i")),
     tile: (el) => Q.tile(+el.getAttribute("data-i"), true),
-    untile: (el) => Q.tile(+el.getAttribute("data-i"), false),
+    untile: (el) => {
+      /* 語と語の間を指で押すと、端末が近くの語を押したことにする。そのときは、触れた位置（Drag.x・y）を見て、間を押したとみなす */
+      const r = el.getBoundingClientRect();
+      if (Drag.on && (Drag.x < r.left - .5 || Drag.x > r.right + .5 || Drag.y < r.top - .5 || Drag.y > r.bottom + .5)) Q.gap();
+      else Q.tile(+el.getAttribute("data-i"), false);
+    },
+    unslot: (el) => Q.unslot(+el.getAttribute("data-k")),
+    gap: () => Q.gap(),
     check: () => Q.check(),
     reveal: () => Q.reveal(),
     rate: (el) => Q.rate(el.getAttribute("data-ok") === "1"),
@@ -4585,25 +4965,14 @@ body[data-gh="0"] .ghn {
     const f = !a.disabled && ACT[a.getAttribute("data-act")];
     if (f) f(a);
   };
-  let tapT = 0;
-  document.addEventListener("click", (e) => {
-    const a = up(e.target, "[data-act]");
+  const press = (el) => {
+    const a = up(el, "[data-act]");
     if (a) {
-      if (a.tagName === "A") e.preventDefault();
-      /* iPhone の触感（.tapsw）：指で押したクリックは、続けて中のスイッチにも届き、そこで触感が出る。答え合わせは、そのあとにする */
-      if (up(e.target, ".tapsw")) {
-        clearTimeout(tapT);
-        if (e.target.tagName !== "INPUT") {
-          /* スイッチに届かなかったときは、ここから進める */
-          tapT = setTimeout(() => doAct(a), 0);
-          return;
-        }
-        Buzz.hit = Date.now();
-      }
       doAct(a);
+      Drag.on = false;
       return;
     }
-    const s = up(e.target, "[data-say]");
+    const s = up(el, "[data-say]");
     if (s) {
       TTS.speak(s.getAttribute("data-say"), !!s.getAttribute("data-slow"));
       if (s.getAttribute("data-py")) toast('<span class="zh" lang="zh-Hans">' + esc(s.textContent) + "</span>" + esc(s.getAttribute("data-py")), 2400);
@@ -4611,8 +4980,41 @@ body[data-gh="0"] .ghn {
       if (z2 && document.body.getAttribute("data-py") === "2") z2.classList.toggle("pyon");
       return;
     }
-    const z = up(e.target, ".zh");
+    const z = up(el, ".zh");
     if (z && document.body.getAttribute("data-py") === "2") z.classList.toggle("pyon");
+  };
+  let tapT = 0;
+  document.addEventListener("click", (e) => {
+    if (up(e.target, "a[data-act]")) e.preventDefault();
+    /* 語をつかんで動かし、離したときに届くクリックは、押したことにしない（次に触れたら Drag.end は 0 に戻る） */
+    if (Date.now() - Drag.end < 400) return;
+    const sw = up(e.target, ".tapsw");
+    if (sw) {
+      /* iPhone の触感（.tapsw）：指で押したクリックは、続けて中のスイッチにも届き、そこで触感が出る。ボタンの動作は、そのあとにする */
+      const b = sw.parentNode;
+      clearTimeout(tapT);
+      if (e.target.tagName !== "INPUT") {
+        /* スイッチに届かなかったときは、ここから進める */
+        tapT = setTimeout(() => press(b), 0);
+        return;
+      }
+      Buzz.hit = Date.now();
+      press(b);
+      return;
+    }
+    Buzz.touch(e.target);
+    press(e.target);
+  });
+  if (window.PointerEvent) {
+    document.addEventListener("pointerdown", (e) => Drag.down(e));
+    document.addEventListener("pointermove", (e) => Drag.move(e));
+    document.addEventListener("pointerup", (e) => Drag.up(e));
+    document.addEventListener("pointercancel", (e) => Drag.up(e, true));
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("#setp").hidden) shutSet();
+    else if (!$("#peek").hidden) $("#peek").hidden = true;
   });
   document.addEventListener("change", (e) => {
     const el = e.target, k = el.getAttribute && el.getAttribute("data-set"), dk = el.getAttribute && el.getAttribute("data-deck");
@@ -4621,10 +5023,24 @@ body[data-gh="0"] .ghn {
       if (k === "voice") TTS.pick();
       if (k === "qt") store.set(QUIET, 0);
       if (k === "dv" || k === "ds") Ding.play(true);
-      if (k === "vb") Buzz.play();
+      if (k === "hp") {
+        S.set.vb = +S.set.hp ? 1 : 0;
+        Buzz.sync();
+        Buzz.play();
+      }
       applySet();
       touch();
-      if (k === "newG" || k === "voice" || k === "vb") UI.render();
+      const sheet = !$("#setp").hidden;
+      if (k === "newG" || k === "voice" || k === "hp") {
+        if (sheet) $("#stb").innerHTML = setHTML();
+        else UI.render();
+      }
+      if (sheet && (k === "fz" || k === "py") && !$("#sess").hidden && Q.q && Q.q.k === "o" && $("#ans")) Q.room();
+      /* 学習中に「音を出さない」を切り替えたら、いまの問題にもすぐ反映する */
+      if (sheet && k === "qt" && !$("#sess").hidden && (Sess.steps[Sess.i] || {}).t === "q" && !Q.done && needsAudio(Q.q)) {
+        TTS.stop();
+        Q.render(Q.st);
+      }
       return;
     }
     if (dk) {
@@ -4673,6 +5089,7 @@ body[data-gh="0"] .ghn {
     layCheck();
     if (!S.ob && !store.get("hanyu.seen")) store.set("hanyu.seen", VER);
     TTS.init();
+    Buzz.init();
     try {
       TOC = getJSON("toc");
     } catch (e) {
