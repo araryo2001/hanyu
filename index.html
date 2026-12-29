@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>多言語学習｜中国語・英語・韓国語</title>
 <meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.30-36">
+<meta name="hanyu-version" content="2026.12.30-37">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -18,9 +18,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="多言語学習｜中国語・英語・韓国語">
 <meta property="og:description" content="中国語・英語・韓国語を、文法と単語から学べる学習アプリ。語ごとの意味と音声つき。登録不要。">
-<meta property="og:image" content="icon-512.png">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<meta property="og:image" content="icon-512.png?v=2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
 /* iPhone・iPad では manifest の指定を外す。
@@ -38,7 +38,10 @@
   --mute:#6a655f;
   --line:#e4dfd8;
   --soft:#f5f2ee;
-  --red:#d2382b;
+  --main:#d2382b;
+  --main-tx:#d2382b;
+  --on:#ffffff;
+  --em:#d2382b;
   --jade:#0e7a62;
   --gold:#a86f00;
   --t1:#d2382b;
@@ -49,26 +52,28 @@
   --t5:#7a4cc2;
   --hl:rgba(255,205,96,0.6);
   --on-jade:#ffffff;
-  --pat-zi:#ffd27a;
   --tap:rgba(168,111,0,0.28);
-  --red-07:#fcf1f0;
-  --red-d:#b82c20;
+  --main-07:#fcf1f0;
+  --main-d:#b82c20;
+  --on-18:rgba(255,255,255,0.18);
+  --on-25:rgba(255,255,255,0.25);
+  --on-70:rgba(255,255,255,0.7);
   --bad:#d2382b;
   --bad-08:#fbefee;
   --bad-11:#fae9e8;
   --jade-09:#e9f3f1;
   --jade-14:#ddece9;
-  --pat-line:rgba(255,255,255,0.25);
-  --pat-dot:rgba(255,255,255,0.6);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-th="l"]) {
     --bg:#151312;
     --ink:#f3efe8;
     --mute:#a8a198;
     --line:#34302c;
     --soft:#1f1c1a;
-    --red:#d9483a;
+    --main:#d9483a;
+    --main-tx:#d9483a;
+    --em:#d9483a;
     --jade:#3fc9a3;
     --gold:#f0b53a;
     --t1:#ff7d6e;
@@ -79,38 +84,46 @@
     --t5:#b898ff;
     --hl:rgba(190,120,0,0.55);
     --on-jade:#06251d;
-    --pat-zi:#9a4a00;
     --tap:rgba(240,181,58,0.28);
-    --red-07:#231715;
+    --main-07:#231715;
     --bad:#d9483a;
     --bad-08:#251715;
     --bad-11:#2b1916;
     --jade-09:#19231f;
     --jade-14:#1b2c26;
-    --pat-line:rgba(21,19,18,0.25);
-    --pat-dot:rgba(21,19,18,0.6);
   }
 }
-/* 言語ごとの色：上の帯・ボタン・その項目で覚える語 */
-body[data-lang="en"] {
-  --red:#2f5fc4;
-  --red-07:#eef3fc;
-  --red-d:#244fa8;
+/* 画面の背景の色を設定で選んだとき：端末の設定によらず、明るい画面（l）か暗い画面（d）のどちらかに決める */
+:root[data-th="l"] {
+  color-scheme: light;
 }
-body[data-lang="ko"] {
-  --red:#7a3fb0;
-  --red-07:#f6f0fb;
-  --red-d:#63309a;
-}
-@media (prefers-color-scheme: dark) {
-  body[data-lang="en"] {
-    --red:#4677da;
-    --red-07:#161c29;
-  }
-  body[data-lang="ko"] {
-    --red:#9b5bd5;
-    --red-07:#201828;
-  }
+:root[data-th="d"] {
+  color-scheme: dark;
+  --bg:#151312;
+  --ink:#f3efe8;
+  --mute:#a8a198;
+  --line:#34302c;
+  --soft:#1f1c1a;
+  --main:#d9483a;
+  --main-tx:#d9483a;
+  --em:#d9483a;
+  --jade:#3fc9a3;
+  --gold:#f0b53a;
+  --t1:#ff7d6e;
+  --t2:#f2a93a;
+  --t3:#5bcb7a;
+  --t4:#78abff;
+  --t0:#9d978e;
+  --t5:#b898ff;
+  --hl:rgba(190,120,0,0.55);
+  --on-jade:#06251d;
+  --tap:rgba(240,181,58,0.28);
+  --main-07:#231715;
+  --bad:#d9483a;
+  --bad-08:#251715;
+  --bad-11:#2b1916;
+  --jade-09:#19231f;
+  --jade-14:#1b2c26;
 }
 * {
   box-sizing: border-box;
@@ -341,7 +354,7 @@ body[data-py="2"] .zh:not(.rev):not(.pyon) .zc::before,
   padding-left: 1.83em;
 }
 .gw.g .gl {
-  color: var(--red);
+  color: var(--em);
 }
 body[data-gh="0"] .gw.g .gl {
   color: var(--mute);
@@ -361,7 +374,7 @@ body[data-gl="0"] .gl {
   display: inline-block;
   width: 2.6em;
   height: 1.15em;
-  border-bottom: 3px solid var(--red);
+  border-bottom: 3px solid var(--em);
   vertical-align: -.1em;
   margin: 0 .1em;
 }
@@ -395,8 +408,8 @@ body.wf .w:not(.lw) {
   align-items: center;
   height: 54px;
   padding: 0 16px;
-  background: var(--red);
-  color: #fff;
+  background: var(--main);
+  color: var(--on);
 }
 .top > * + * {
   margin-left: 10px;
@@ -409,7 +422,7 @@ body.wf .w:not(.lw) {
   padding: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--on);
   line-height: 44px;
   white-space: nowrap;
 }
@@ -472,6 +485,125 @@ body.nolang .brand b {
   font-weight: 500;
   color: var(--mute);
 }
+/* ホーム */
+.hero.hm h1 {
+  margin: 0;
+}
+.hero.hm .fc {
+  margin: 0 0 14px;
+  font-size: calc(16px * var(--fz));
+}
+.hc b {
+  font-size: calc(19px * var(--fz));
+  line-height: 1.4;
+}
+.hc b i {
+  margin-left: .6em;
+  font-size: calc(15px * var(--fz));
+  font-style: normal;
+  font-weight: 500;
+  color: var(--mute);
+}
+.hc .dbar {
+  height: 8px;
+  border-radius: 4px;
+  margin: 8px 0 6px;
+}
+.hc .hc-d {
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--main-tx);
+}
+.hc .hc-d.ok {
+  color: var(--jade);
+}
+.hm-tip {
+  margin-top: 20px;
+}
+/* 設定：色の見本 */
+.cr {
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.cr p {
+  display: flex;
+  justify-content: space-between;
+}
+.cn {
+  margin-left: 12px;
+  font-size: calc(14px * var(--fz));
+  line-height: 1.9;
+  text-align: right;
+  color: var(--mute);
+}
+.cls {
+  display: flex;
+  margin: 2px -4px 0;
+}
+.cs {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  max-width: 56px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.cs > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .5);
+}
+.cs.on::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+}
+@media (max-width: 359px) {
+  .cs > i {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+  }
+  .cs.on::before {
+    width: 35px;
+    height: 35px;
+    margin: -17.5px 0 0 -17.5px;
+  }
+}
+.cs > .d0 {
+  background: #d2382b;
+}
+.cs > .au {
+  background: linear-gradient(135deg, #ffffff 50%, #151312 50%);
+}
+.cs > .rb {
+  background: linear-gradient(90deg, #e33, #ea3, #3b4, #38d, #a4c);
+  background: conic-gradient(#e33, #ea3, #dd3, #3b4, #3bc, #36d, #a4c, #e33);
+}
+.cs input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 .lgs {
   display: flex;
   flex-wrap: wrap;
@@ -486,7 +618,7 @@ body.nolang .brand b {
   line-height: 32px;
   padding: 0 10px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, .18);
+  background: var(--on-18);
   font-weight: 700;
   font-size: 14px;
   white-space: nowrap;
@@ -498,9 +630,9 @@ body.nolang .brand b {
   height: 40px;
   padding: 0;
   border-radius: 12px;
-  border: 1.5px solid rgba(255, 255, 255, .7);
+  border: 1.5px solid var(--on-70);
   background: transparent;
-  color: #fff;
+  color: var(--on);
   font-weight: 700;
 }
 .hb {
@@ -547,7 +679,7 @@ body.nolang .brand b {
   margin: 0 auto 2px;
 }
 .tabs button.on {
-  color: var(--red);
+  color: var(--main-tx);
 }
 body.ob .tabs {
   display: none;
@@ -584,8 +716,8 @@ body.ob .tabs {
   margin-right: 8px;
 }
 .btn.pri {
-  background: var(--red);
-  color: #fff;
+  background: var(--main);
+  color: var(--on);
 }
 .btn.sec {
   background: transparent;
@@ -596,8 +728,8 @@ body.ob .tabs {
   color: var(--on-jade);
 }
 .btn.onred {
-  background: #fff;
-  color: var(--red-d);
+  background: var(--on);
+  color: var(--main-d);
 }
 .btn.wide {
   width: 100%;
@@ -612,8 +744,8 @@ body.ob .tabs {
   font-size: calc(15px * var(--fz));
 }
 .hero {
-  background: var(--red);
-  color: #fff;
+  background: var(--main);
+  color: var(--on);
   padding: 14px 16px 22px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -647,10 +779,10 @@ body.ob .tabs {
   stroke-width: 9;
 }
 .r0 {
-  stroke: rgba(255, 255, 255, .25);
+  stroke: var(--on-25);
 }
 .r1 {
-  stroke: #fff;
+  stroke: var(--on);
   stroke-linecap: round;
 }
 .ring-t {
@@ -708,7 +840,7 @@ body.ob .tabs {
   position: relative;
   height: 30px;
   border-radius: 7px;
-  background: rgba(255, 255, 255, .25);
+  background: var(--on-25);
   overflow: hidden;
 }
 .lvb i {
@@ -717,7 +849,7 @@ body.ob .tabs {
   right: 0;
   bottom: 0;
   display: block;
-  background: #fff;
+  background: var(--on);
 }
 .hero .fc {
   font-size: calc(14.5px * var(--fz));
@@ -744,7 +876,7 @@ body.ob .tabs {
   font-weight: 800;
   line-height: 1;
   text-align: center;
-  color: var(--red);
+  color: var(--main-tx);
   font-variant-numeric: tabular-nums;
 }
 .task .tn.s {
@@ -817,8 +949,8 @@ body.ob .tabs {
   color: var(--mute);
 }
 .choice.main {
-  border-color: var(--red);
-  background: var(--red-07);
+  border-color: var(--main);
+  background: var(--main-07);
 }
 .tip {
   border: 1.5px solid var(--line);
@@ -950,9 +1082,9 @@ textarea.inp {
   color: var(--on-jade);
 }
 .st.s4 {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
+  background: var(--main);
+  border-color: var(--main);
+  color: var(--on);
 }
 .st.s1 {
   border-style: dashed;
@@ -983,7 +1115,7 @@ textarea.inp {
   flex: none;
   width: 26px;
   height: 26px;
-  accent-color: var(--red);
+  accent-color: var(--main);
 }
 /* iPhone：端末のスイッチの形で出す。指は行（label）で受けて、スイッチの上からでも画面を動かせるようにする */
 .row input.sw {
@@ -1077,7 +1209,7 @@ textarea.inp {
   display: block;
   font-size: calc(34px * var(--fz));
   line-height: 1.1;
-  color: var(--red);
+  color: var(--main-tx);
 }
 .bignum div span {
   font-size: calc(13.5px * var(--fz));
@@ -1356,8 +1488,8 @@ button:disabled .tapsw {
   padding: 0;
   border-radius: 50%;
   border: 0;
-  background: var(--red);
-  color: #fff;
+  background: var(--main);
+  color: var(--on);
 }
 .play .big svg {
   display: block;
@@ -1571,7 +1703,7 @@ body.dragging {
 }
 .uh .uz .zi {
   font-size: calc(23px * var(--fz));
-  color: var(--red);
+  color: var(--em);
   border-bottom: 0;
 }
 .ut {
@@ -1785,7 +1917,7 @@ body[data-py="2"] .vz:active {
 .vb.key b,
 .vb.key .vz,
 .vb.key .gl {
-  color: var(--red);
+  color: var(--em);
 }
 .vb.key .vz .zc,
 .vh .vz .zc {
@@ -1797,6 +1929,13 @@ body[data-py="2"] .vz:active {
   font-style: normal;
   font-weight: 800;
   color: var(--mute);
+}
+.vin .vz {
+  margin: 0 0 -.35em;
+  vertical-align: baseline;
+}
+.vin .va {
+  margin: 0 .5em;
 }
 .vvs {
   display: flex;
@@ -1821,7 +1960,7 @@ body[data-py="2"] .vz:active {
 }
 .vc .vh .vz {
   font-size: calc(21px * var(--fz));
-  color: var(--red);
+  color: var(--em);
 }
 .vc .vs1 {
   display: block;
@@ -1900,6 +2039,11 @@ body[data-py="2"] .vz:active {
   font-size: calc(13.5px * var(--fz));
   line-height: 1.5;
   color: var(--mute);
+}
+/* 短い添え書きは、途中で折り返さない（右に入るなら、いつも右に置く） */
+.vmap .vns {
+  flex: 0 1 auto;
+  white-space: nowrap;
 }
 .vbar {
   display: flex;
@@ -2153,7 +2297,7 @@ body[data-tone="1"] .vtone .n {
   font-size: calc(64px * var(--fz));
   font-weight: 800;
   line-height: 1;
-  color: var(--red);
+  color: var(--main-tx);
 }
 .sumn span {
   font-size: calc(26px * var(--fz));
@@ -2235,7 +2379,7 @@ body[data-tone="1"] .vtone .n {
   padding: 6px 0;
   border: 0;
   background: none;
-  color: var(--red);
+  color: var(--main-tx);
   font: inherit;
   font-size: calc(14.5px * var(--fz));
   font-weight: 700;
@@ -2505,16 +2649,21 @@ body[data-tone="1"] .vtone .n {
 /* 例文の中の、その項目の文法にあたる語（設定で消せる）。赤い太字だけで示す */
 .w.g .zc,
 .gm {
-  color: var(--red);
+  color: var(--em);
   font-weight: 700;
 }
 body[data-gh="0"] .w.g .zc {
   color: inherit;
   font-weight: inherit;
 }
+/* 英語・韓国語の語に付く句読点（語と同じ箱に入れてある）には、色を付けない */
+.w.g .zc .po {
+  color: var(--ink);
+  font-weight: 400;
+}
 /* 語の一部だけが、その項目で覚える所のとき（韓国語の助詞など） */
 .gs {
-  color: var(--red);
+  color: var(--em);
   font-weight: 700;
 }
 body[data-gh="0"] .gs {
@@ -2607,6 +2756,10 @@ body[data-gh="0"] .ghn {
   min-width: 56px;
 }
 </style>
+<script>
+/* 設定で選んだ色（app.js の Look が覚えたもの）を、画面が出る前に付ける */
+(function(){try{var r=JSON.parse(localStorage.getItem('hanyu.look')||'{}'),d=document,e;if(!r.css||!/^[-\w#:;{}(),.@ ]+$/.test(r.css))return;e=d.createElement('style');e.id='look';e.appendChild(d.createTextNode(r.css));d.head.appendChild(e);if(r.th==='l'||r.th==='d')d.documentElement.setAttribute('data-th',r.th)}catch(x){}})();
+</script>
 </head>
 <body data-py="1" data-tone="0">
 <div id="app">
@@ -2618,6 +2771,7 @@ body[data-gh="0"] .ghn {
 </header>
 <main id="view"><p class="load">読み込み中…</p></main>
 <nav class="tabs" aria-label="メニュー">
+  <button data-act="tab" data-tab="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 9-7.5 9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>ホーム</button>
   <button data-act="tab" data-tab="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h6"/><path d="m15 17 2.5 2.5L22 15"/></svg>今日</button>
   <button data-act="tab" data-tab="grammar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M9 8h6M9 12h4"/></svg>文法</button>
   <button data-act="tab" data-tab="words"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/></svg>単語</button>
@@ -2667,7 +2821,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.30-36';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.30-37';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -2686,7 +2840,7 @@ body[data-gh="0"] .ghn {
 })();
 
 </script>
-<script type="application/json" id="d-files">{"zh":{"n":180,"w":5126},"en":{"n":149,"w":4078,"f":"en-8743190d55.txt"},"ko":{"n":149,"w":4228,"f":"ko-6d71444165.txt"}}</script>
+<script type="application/json" id="d-files">{"zh":{"n":180,"w":5126,"d":{"hsk1":150,"ex1":89,"hsk2":147,"hsk3":298,"hsk4":598,"ex2":423,"work":86,"a5":1128,"a6":2207}},"en":{"n":180,"w":5460,"d":{"a1":563,"a2":860,"a3":1166,"a4":1489,"a5":1382},"f":"en-0a54abfa03.txt"},"ko":{"n":180,"w":6124,"d":{"a1":623,"a2":1003,"a3":1255,"a4":1347,"a5":1896},"f":"ko-459683c238.txt"}}</script>
 <script type="text/plain" id="d-zh">
 decks	[{"k":"hsk1","t":"HSK1級","n":150},{"k":"ex1","t":"文法の例文の語（基本）","n":89},{"k":"hsk2","t":"HSK2級","n":147},{"k":"hsk3","t":"HSK3級","n":298},{"k":"hsk4","t":"HSK4級","n":598},{"k":"ex2","t":"文法の例文の語（発展）","n":423},{"k":"work","t":"研究・仕事","n":86},{"k":"a5","t":"HSK5級レベル","n":1128},{"k":"a6","t":"HSK6級レベル","n":2207}]
 g0	[{"id":"0-01","t":"声調（音の高さの動き）","ex":[["妈， 麻， 马， 骂。","mā má mǎ mà","mā・má・mǎ・mà：お母さん・麻・馬・叱る","","お母さん 麻 馬 しかる"],["汤， 糖， 躺， 烫。","tāng táng tǎng tàng","tāng・táng・tǎng・tàng：スープ・砂糖・横になる・熱い","","スープ 砂糖 横になる 熱い"],["妈妈","mā ma","お母さん（2音節目は軽声）","","お母さん"],["你 好！","nǐ hǎo","こんにちは","","あなた よい"]],"q":[{"k":"t","z":"妈","p":"mā"},{"k":"t","z":"骂","p":"mà"},{"k":"t","z":"糖","p":"táng"},{"k":"t","z":"马","p":"mǎ"},{"k":"m","q":"第3声の基本的な発音はどれですか。","o":["低く抑える","高く平らに保つ","高い所から一気に下げる"]},{"k":"t","z":"烫","p":"tàng"}],"xf":[[],[],[],[]],"k":"中国語は、音の高さの動き（声調）が違うと、別の語になります。","u":[{"h":["","4つの声調"],"c":[{"v":0},{"t":"第1声は高いまま。第2声は「えっ？」と上げる。第3声は低く抑える。第4声は「まあ！」と言い切るように下げる。"},{"e":0},{"e":1}]},{"h":["","短く軽い音（軽声）"],"c":[{"e":2},{"t":"高さの印がない音です。前の音に軽く添えます。"}]},{"h":["","ピンイン（漢字の上のローマ字）"],"c":[{"e":3},{"t":"読み方を表します。ā á ǎ à の印が、高さの動きです。「設定」で、声調ごとに色を付けられます。"}]}],"viz":[{"k":"tone"}]},{"id":"0-02","t":"日本語にない母音（e・ü・u・i）","ex":[["喝 茶","hē chá","お茶を飲む（e と a）","","飲む お茶"],["我 饿 了。","wǒ è le","お腹がすきました（o と e）","","私 おなかがすく になった"],["女儿 去 学校。","nǚ ér qù xué xiào","娘は学校へ行く（ü の音：nǚ・qù・xué）","","娘 行く 学校"],["四 十 四","sì shí sì","44（si と shi の i）","","4 10 4"],["五 本 书。","wǔ běn shū","5冊の本（wǔ・shū）","","5 冊 本"]],"q":[{"k":"m","au":"去","q":"聞こえた発音はどれですか。","o":["qù","chù","qì"]},{"k":"m","au":"饿","q":"聞こえた発音はどれですか。","o":["è","ài","òu"]},{"k":"m","q":"「緑」を表す {{绿|lǜ}} のピンインはどれですか。","o":["lǜ","lù","liù"]},{"k":"m","q":"ピンイン xue の u は、実際にはどの母音ですか。","o":["ü","u","o"]}],"xf":[[],[],[],[],[]],"k":"口の形に気をつける母音は、e・ü・u と、zhi・si などの i です。","u":[{"h":["","e は「エ」ではない"],"c":[{"e":0},{"e":1},{"t":"口を半開きにして、喉の奥で「オ」と「ウ」の間の音を出します。"},{"t":"ie・üe・ei の e だけは「エ」に近い音です（{{谢谢|xiè xie}}・{{学|xué}}）。"}]},{"h":["","ü は「ウ」の口で「イ」"],"c":[{"e":2},{"t":"j・q・x・y の後ろでは、点を省いて u と書きます（{{去|qù}}・{{鱼|yú}}）。"}]},{"h":["","u は唇を突き出す「ウ」"],"c":[{"e":4},{"t":"日本語の「ウ」より、唇を強く丸めます。"}]},{"h":["","zhi・shi・si の i は「イ」ではない"],"c":[{"e":3},{"t":"zh・ch・sh・r・z・c・s の口の形のまま出す、あいまいな音です（{{是|shì}}・{{四|sì}}）。"}]}]},{"id":"0-03","t":"息を強く出す音・抑える音","ex":[["爸爸 怕 狗。","bà ba pà gǒu","父は犬を怖がる（b と p）","","父 怖がる 犬"],["大 兔子","dà tù zi","大きなウサギ（d と t）","","大きい ウサギ"],["哥哥 喝 可乐。","gē ge hē kě lè","兄はコーラを飲む（g と k）","","兄 飲む コーラ"],["七 只 鸡","qī zhī jī","7羽のニワトリ（q と j）","","7 羽 ニワトリ"]],"q":[{"k":"m","au":"兔子","q":"聞こえた発音はどれですか。","o":["tùzi","dùzi","kùzi"]},{"k":"m","au":"跑","q":"聞こえた発音はどれですか。","o":["pǎo","bǎo","mǎo"]},{"k":"m","q":"息を強く出す音の組はどれですか。","o":["p・t・k・q・ch・c","b・d・g・j・zh・z","m・n・l・r"]},{"k":"m","au":"菜","q":"聞こえた発音はどれですか。","o":["cài","zài","sài"]}],"xf":[[],[],[],[]],"k":"中国語は「濁るかどうか」ではなく、「息を強く出すかどうか」で音を分けます。","u":[{"c":[{"v":0}]},{"h":["","息を抑える音（b・d・g…）"],"c":[{"e":0},{"e":1},{"t":"濁った音ではありません。そっと出す「パ・タ・カ」に近い音です。"}]},{"h":["","息を強く出す音（p・t・k…）"],"c":[{"e":2},{"e":3},{"t":"口の前の紙が揺れるくらい、息を出します。{{八|bā}} と {{怕|pà}}、{{大|dà}} と {{他|tā}} を聞き比べてください。"}]}],"viz":[{"k":"vs","c":[{"h":"b d g j zh z","s":"息を抑える","j":"紙は揺れない。濁らせず、そっと「パ・タ・カ」"},{"h":"p t k q ch c","s":"息を強く出す","j":"紙が揺れる。破裂させるように「パッ・タッ・カッ」"}]}]},{"id":"0-04","t":"「ジ・チ・シ」に聞こえる3組の音","ex":[["我 是 日本人。","wǒ shì rì běn rén","私は日本人です（sh・r）","","私 です 日本人"],["请 进， 请 坐。","qǐng jìn qǐng zuò","どうぞ入って、座ってください（q・j・z）","","どうぞ 入る どうぞ 座る"],["四 是 四， 十 是 十。","sì shì sì shí shì shí","4は4、10は10（s と sh）","","4 です 4 10 です 10"],["吃 饭， 喝 水。","chī fàn hē shuǐ","ご飯を食べ、水を飲む（ch・sh）","","食べる ご飯 飲む 水"]],"q":[{"k":"m","au":"知道","q":"聞こえた発音はどれですか。","o":["zhīdào","jīdào","zīdào"]},{"k":"m","au":"西","q":"聞こえた発音はどれですか。","o":["xī","shī","sī"]},{"k":"m","au":"热","q":"聞こえた発音はどれですか。","o":["rè","lè","yè"]},{"k":"m","q":"舌先をそり上げて出す音の組はどれですか。","o":["zh・ch・sh・r","j・q・x","z・c・s"]}],"xf":[[],[],[],[]],"k":"日本語の「ジ・チ・シ」に聞こえる音が、舌の位置で3つの組に分かれます。","u":[{"h":["","zh・ch・sh・r（舌先を上にそらす）"],"c":[{"e":0},{"e":3},{"t":"「ジ・チ・シ」よりこもった音です。r は巻き舌ではなく、sh の口の形のまま声を出します（{{热|rè}}・{{人|rén}}）。"}]},{"h":["","j・q・x（舌先は下の歯の裏）"],"c":[{"e":1},{"t":"日本語の「ジ・チ・シ」に近い音です。"}]},{"h":["","z・c・s（舌先は上の歯の裏）"],"c":[{"e":2},{"t":"「ツ・ス」の仲間です。zi・ci・si は「ズー・ツー・スー」に近く聞こえます。"}]}]},{"id":"0-05","t":"2つの「ン」と、つづりの決まり","ex":[["饭， 放。","fàn fàng","fàn・fàng：ご飯・置く","","ご飯 置く"],["今天 很 冷。","jīn tiān hěn lěng","今日は寒い（jīn・tiān・hěn・lěng）","","今日 (とても) 寒い"],["我 想 看 电影。","wǒ xiǎng kàn diàn yǐng","映画が見たい（xiǎng・kàn・diàn・yǐng）","","私 したい 見る 映画"],["六 月 九 号","liù yuè jiǔ hào","6月9日（liù・yuè・jiǔ）","","6 月 9 日"]],"q":[{"k":"m","au":"放","q":"聞こえた発音はどれですか。","o":["fàng","fàn","fèn"]},{"k":"m","au":"新","q":"聞こえた発音はどれですか。","o":["xīn","xīng","xiān"]},{"k":"m","q":"{{天|tiān}} のピンイン tiān の読み方に近いのはどれですか。","o":["ティエン","ティアン","テン"]},{"k":"m","q":"{{六|liù}} のピンイン liù は、もとはどの母音の組み合わせですか。","o":["i ＋ ou","i ＋ u","ü ＋ u"]}],"xf":[[],[],[],[]],"k":"日本語の「ン」は、中国語では -n と -ng の2つに分かれます。","u":[{"h":["","-n と -ng"],"c":[{"v":0},{"e":0},{"e":1},{"e":2},{"t":"日本の漢字の音が「ン」で終わる字は -n、「ウ・イ」で終わる字は -ng が多いです（{{山|shān}} サン、{{上|shàng}} ジョウ）。"}]},{"h":["","つづりの決まり"],"c":[{"e":3},{"t":"iu・ui・un は、iou・uei・uen を縮めた書き方です（{{六|liù}}・{{对|duì}}・{{春|chūn}}）。"},{"t":"ian は「イエン」と読みます（{{天|tiān}}）。"},{"t":"i・u・ü で始まる音は、y・w を使って書きます（{{一|yī}}・{{五|wǔ}}・{{月|yuè}}）。"}]}],"viz":[{"k":"vs","c":[{"h":"-n","s":"舌先を上の歯茎につけて止める","ex":"{{饭|fàn}}（ご飯）","j":"「案内」のン"},{"h":"-ng","s":"舌先はつけず、鼻へ抜く","ex":"{{放|fàng}}（置く）","j":"「案外」のン"}]}]},{"id":"0-06","t":"声調が変わるとき（第3声・不・一）","ex":[["你 好， 很 高兴 认识 你。","nǐ hǎo hěn gāo xìng rèn shi nǐ","こんにちは、お会いできてうれしいです","","あなた よい (とても) うれしい 知り合う あなた"],["我 不 是 老师， 我 不 喝 酒。","wǒ bú shì lǎo shī wǒ bù hē jiǔ","私は先生ではありません。お酒は飲みません","","私 ではない~2 先生 私 ない 飲む 酒"],["一 个 人， 一 天， 第一 次","yí gè rén yì tiān dì yī cì","1人・1日・1回目","","1 人の 人 1 日 1番目の 回"],["我们 在 哪儿 吃 饭？","wǒ men zài nǎ r chī fàn","私たちはどこでご飯を食べますか","","私たち で どこ 食べる ご飯"]],"q":[{"k":"m","q":"{{不是|bú shì}} の「不」は実際には第何声で発音しますか。","o":["第2声（bú）","第4声（bù）","軽声（bu）"]},{"k":"m","q":"{{一 天|yì tiān}} の「一」は実際には第何声で発音しますか。","o":["第4声（yì）","第1声（yī）","第2声（yí）"]},{"k":"m","q":"{{你 好|nǐ hǎo}} の「你」は実際には第何声で発音しますか。","o":["第2声","第3声","第4声"]},{"k":"m","q":"{{一 个|yí gè}} の「一」は実際には第何声で発音しますか。","o":["第2声（yí）","第4声（yì）","第1声（yī）"]}],"xf":[[],[1,5],[0,3,5],[0,2]],"k":"声調は、後ろに続く音によって変わることがあります。","u":[{"c":[{"v":0}]},{"h":["","第3声が2つ続くと、前が第2声に"],"c":[{"e":0},{"t":"書き方は変えません。発音だけを変えます。"}]},{"h":["{{不|bù}} と {{一|yī}} は、後ろの音で変わる",""],"c":[{"e":1},{"e":2},{"t":"このアプリでは、実際に発音する声調で書いてあります。"}]},{"h":["","軽い音と、舌をそらす r"],"c":[{"e":3},{"t":"{{妈妈|mā ma}} の2つ目は短く軽い音、{{哪儿|nǎ r}} の最後は舌をそらす音です。"}]}],"viz":[{"k":"map","rows":[["第3声＋第3声","第2声＋第3声","{{你 好|nǐ hǎo}} は ní hǎo と発音"],["{{不|bù}} ＋ 第4声","bú","{{不 是|bú shì}}・{{不 去|bú qù}}"],["{{一|yī}} ＋ 第4声","yí","{{一 个|yí gè}}"],["{{一|yī}} ＋ 第1・2・3声","yì","{{一 天|yì tiān}}・{{一 年|yì nián}}・{{一起|yì qǐ}}"]],"y":{"你 好":"あなた よい","不 是":"ではない~2","不 去":"ない 行く","一 个":"1 個","一 天":"1 日","一 年":"1 年","一起":"一緒に"}}]},{"id":"0-07","t":"簡体字の見分け方","ex":[["我 买 书。","wǒ mǎi shū","私は本を買います（買・書）","","私 買う 本"],["他 说 汉语。","tā shuō hàn yǔ","彼は中国語を話します（説・漢語）","","彼 話す 中国語"],["这 是 电话。","zhè shì diàn huà","これは電話です（這・電話）","","これ です 電話"],["开 门， 关 门。","kāi mén guān mén","ドアを開ける、ドアを閉める（開・関・門）","","開ける ドア 閉める ドア"],["我 走 路 去 学校。","wǒ zǒu lù qù xué xiào","私は歩いて学校に行きます。","","私 歩く~2 行く 学校"]],"q":[{"k":"m","q":"{{书|shū}} に対応する日本の漢字はどれですか。","o":["書","事","車"]},{"k":"m","q":"{{买|mǎi}} に対応する日本の漢字はどれですか。","o":["買","売","頭"]},{"k":"m","q":"{{说话|shuō huà}} を日本の漢字で書くとどうなりますか。","o":["説話","読語","設計"]},{"k":"m","q":"中国語の {{走|zǒu}} の意味はどれですか。","o":["歩く","走る","去る"]}],"xf":[[],[],[],[],[]],"k":"簡体字は、日本の漢字と形が違っても、略し方に決まりがあります。","u":[{"h":["","字の一部が決まった形になる"],"c":[{"v":0},{"e":1},{"e":3}]},{"h":["","字の全体が変わる"],"c":[{"e":0},{"e":2},{"t":"{{东|dōng}}＝東、{{卖|mài}}＝売、{{头|tóu}}＝頭、{{长|cháng}}＝長、{{开|kāi}}＝開、{{关|guān}}＝関、{{机|jī}}＝機"},{"t":"{{个|gè}}＝個、{{几|jǐ}}＝幾、{{还|hái}}＝還、{{习|xí}}＝習、{{听|tīng}}＝聴"}]},{"h":["","同じ字でも、意味が違う"],"c":[{"e":4},{"t":"{{走|zǒu}} は「歩く」です。{{手纸|shǒu zhǐ}}＝トイレットペーパー、{{汽车|qì chē}}＝自動車。"}]}],"viz":[{"k":"map","rows":[["讠","言","{{说|shuō}}＝説　{{话|huà}}＝話"],["饣","食","{{饭|fàn}}＝飯"],["钅","金","{{钱|qián}}＝銭"],["门","門","{{问|wèn}}＝問"],["纟","糸","{{红|hóng}}＝紅"],["页","頁","{{顺|shùn}}＝順"]]}]}]
@@ -2712,7 +2866,7 @@ end
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.30-36";
+  const VER = "2026.12.30-37";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -2731,13 +2885,12 @@ end
   };
   /* ── 学ぶ言語 ──
      own＝その言語での呼び名　tts・vr・vx・vp・vn＝読み上げの声の選び方　rd＝読みの名前　sym＝読みを切り替えるボタンの字
-     min＝聞く問題に使う文の、いちばん少ない語数　col＝上の帯の色　hello・hr＝音声の確認に使う文と、その読み方
+     min＝聞く問題に使う文の、いちばん少ない語数　hello・hr＝音声の確認に使う文と、その読み方
      h1・lead・zero・first＝はじめの画面　lv0＝発音のレベルの短い名前　pv＝設定の見本　gq・vq・cw・cwn＝入力欄の例　set＝最初の設定 */
   const FILES = JSON.parse(document.getElementById("d-files").textContent);
-  const MORE = "続きの項目は、順に追加します。";
   const LANGS = {
     zh: {
-      id: "zh", name: "中国語", own: "汉语", tag: "zh-Hans", col: ["#d2382b", "#d9483a"],
+      id: "zh", name: "中国語", own: "汉语", tag: "zh-Hans",
       tts: "zh-CN", vr: /^(zh|cmn)/i, vx: /HK|yue/i, vp: /CN|Hans/i, vn: /Ting-?ting|婷婷|Xiaoxiao|晓晓|Lili|Yu-shu|Huihui|Google/i,
       rd: "ピンイン", sym: "拼", min: 3, lv0: "音",
       hello: "你好，欢迎学习汉语！", hr: "nǐ hǎo, huānyíng xuéxí Hànyǔ",
@@ -2750,26 +2903,26 @@ end
       cw: ["中国語（例：实验）", "ピンイン（任意。例：shí yàn）", "意味（例：実験）"], cwn: "ピンインは音節ごとに空白で区切ると、漢字の上に表示されます。"
     },
     en: {
-      id: "en", name: "英語", own: "English", tag: "en", col: ["#2f5fc4", "#4677da"],
+      id: "en", name: "英語", own: "English", tag: "en",
       tts: "en-US", vr: /^en[-_]US/i, vp: /./, vn: /Samantha|Ava|Allison|Aria|Jenny|Google|Zira/i,
-      rd: "発音記号", sym: "ə", min: 3, lv0: "音", part: 1,
+      rd: "発音記号", sym: "ə", min: 3, lv0: "音",
       hello: "Hello! Let's learn English.", hr: "",
-      about: "発音と、いちばん基本の言い方から",
+      about: "発音から論文・ニュースまで",
       h1: "英語は、<br>文の形から。",
-      lead: (n) => "発音と、いちばん基本の言い方から順に、" + n + "項目を入れました。短い解説と例文で学び、間隔を空けた復習で長期記憶に定着させます。" + MORE,
+      lead: (n) => "発音から、論文やニュースが読めるレベルまで、文法を" + n + "項目に整理しました。短い解説と例文で一通り学び、間隔を空けた復習で長期記憶に定着させます。単語はそのあとで増やします。",
       zero: ["はじめから順に学ぶ", "発音と、基本の言い方から始めます"],
       pv: ["I can play the guitar.", "ai kən plei ðə ɡitɑ́ːr", { g: [1], y: "私は できる 弾く その ギターを" }, "私はギターを弾けます。（「can」の例文）"],
       gq: "can、〜したことがある、比べる", vq: "英語・日本語（例：station、駅）",
       cw: ["英語（例：experiment）", "発音記号（なくてもよい）", "意味（例：実験）"], cwn: "", set: { py: 2 }
     },
     ko: {
-      id: "ko", name: "韓国語", own: "한국어", tag: "ko", col: ["#7a3fb0", "#9b5bd5"],
+      id: "ko", name: "韓国語", own: "한국어", tag: "ko",
       tts: "ko-KR", vr: /^ko/i, vp: /./, vn: /Yuna|SunHi|Google|Heami|Sora/i,
-      rd: "読み方", sym: "カ", min: 2, lv0: "字", part: 1, first: 1,
+      rd: "読み方", sym: "カ", min: 2, lv0: "字", first: 1,
       hello: "안녕하세요? 반갑습니다.", hr: "アンニョンハセヨ。パンガプスムニダ",
-      about: "ハングルの読み方と、いちばん基本の言い方から",
+      about: "ハングルからTOPIK 6級・ニュースまで",
       h1: "韓国語は、<br>文字から。",
-      lead: (n) => "ハングルの読み方と、いちばん基本の言い方から順に、" + n + "項目を入れました。短い解説と例文で学び、間隔を空けた復習で長期記憶に定着させます。" + MORE,
+      lead: (n) => "ハングルの読み方からTOPIK 6級・ニュースのレベルまで、文法を" + n + "項目に整理しました。短い解説と例文で一通り学び、間隔を空けた復習で長期記憶に定着させます。単語はそのあとで増やします。",
       zero: ["はじめてなので、文字から", "ハングルの読み方から順に学びます"],
       pv: ["저는 학생이에요.", "= 학쌩이에요", { g: [[1, 2, 5]], y: "私は 学生です" }, "私は学生です。（「〜です」の例文）"],
       gq: "은/는、〜したい、理由", vq: "韓国語・日本語（例：학교、学校）",
@@ -2811,11 +2964,16 @@ end
     } catch (e) {
       return false;
     }
+  }, del(k) {
+    try {
+      localStorage.removeItem(k);
+    } catch (e) {
+    }
   } };
   const KEY = "hanyu.v1";
   /* 記録 S：中国語の進み具合は、前の版と同じ場所（いちばん上）に置く。ほかの言語は S.x[言語] に、同じ形で置く。
      P＝いま学んでいる言語の進み具合。読みの出し方・声・1 日の量は言語ごと（P.set）、ほかの設定は共通（S.set） */
-  const DEF = () => ({ v: 1, t: 0, ep: 0, lang: "", ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, hp: 2, newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {}, x: {} });
+  const DEF = () => ({ v: 1, t: 0, ep: 0, lang: "", ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, hp: 2, cb: "", cg: "", cp: "", newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {}, x: {} });
   const DEFX = (l) => ({ ob: 0, lvl: 0, vp: 0, set: Object.assign({ py: 1, rd: 0, rate: 0.9, voice: "", newG: 3, cap: 20, newW: 10 }, LANGS[l].set), g: {}, w: {}, cw: [], dk: {}, log: {} });
   const LKEY = { py: 1, rd: 1, rate: 1, voice: 1, newG: 1, cap: 1, newW: 1 };
   const XL = ["en", "ko"];
@@ -2863,6 +3021,112 @@ end
     saveLocal();
     Carry.later();
   }
+  /* ── 色 ──
+     設定で選んだ色（cb＝上の帯とボタン、cg＝強調する文字、cp＝画面の背景。空なら最初の色）から、画面の色を決める。
+     最初の色（TONES。l＝明るい画面、d＝暗い画面）は app.css から取ってある。
+     選んだ色が地の色に近すぎて読めないときは、読める濃さまで黒か白に寄せる */
+  const TONES = {"l":{"bg":"#ffffff","ink":"#1c1a19","mute":"#6a655f","line":"#e4dfd8","soft":"#f5f2ee","main":"#d2382b","main-tx":"#d2382b","on":"#ffffff","em":"#d2382b","jade":"#0e7a62","gold":"#a86f00","t1":"#d2382b","t2":"#b46800","t3":"#1d8a3c","t4":"#1a60cc","t0":"#76716a","t5":"#7a4cc2","on-jade":"#ffffff","main-07":"#fcf1f0","main-d":"#b82c20","bad":"#d2382b","bad-08":"#fbefee","bad-11":"#fae9e8","jade-09":"#e9f3f1","jade-14":"#ddece9"},"d":{"bg":"#151312","ink":"#f3efe8","mute":"#a8a198","line":"#34302c","soft":"#1f1c1a","main":"#d9483a","main-tx":"#d9483a","on":"#ffffff","em":"#d9483a","jade":"#3fc9a3","gold":"#f0b53a","t1":"#ff7d6e","t2":"#f2a93a","t3":"#5bcb7a","t4":"#78abff","t0":"#9d978e","t5":"#b898ff","on-jade":"#06251d","main-07":"#231715","main-d":"#b82c20","bad":"#d9483a","bad-08":"#251715","bad-11":"#2b1916","jade-09":"#19231f","jade-14":"#1b2c26"}};
+  const Look = {
+    ok: (v) => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : "",
+    rgb: (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
+    hex: (a) => "#" + a.map((v) => ("0" + Math.round(v).toString(16)).slice(-2)).join(""),
+    mix(a, b, t) {
+      const y = this.rgb(b);
+      return this.hex(this.rgb(a).map((v, i) => v + (y[i] - v) * t));
+    },
+    lum(h) {
+      const a = this.rgb(h).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+      return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+    },
+    /* 明るさの差（1〜21。大きいほど読みやすい） */
+    gap(a, b) {
+      const x = this.lum(a), y = this.lum(b);
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    },
+    fit(c, p, n) {
+      const to = this.lum(p) > 0.18 ? "#000000" : "#ffffff";
+      for (let i = 0; i < 25; i++) {
+        const x = this.mix(c, to, i / 25);
+        if (this.gap(x, p) >= n) return x;
+      }
+      return to;
+    },
+    /* 明るい画面・暗い画面（th）で、最初の色から変えるもの */
+    vars(th) {
+      const T = TONES[th], cb = this.ok(S.set.cb), cg = this.ok(S.set.cg), cp = this.ok(S.set.cp), p = cp || T.bg, o = {}, W = "#ffffff", K = TONES.l.ink;
+      const alpha = (h, a) => "rgba(" + this.rgb(h).join(",") + "," + a + ")";
+      if (cp) {
+        o.bg = p;
+        o.ink = this.fit(T.ink, p, 7);
+        o.mute = this.fit(T.mute, p, 4.5);
+        o.line = this.mix(p, o.ink, 0.13);
+        o.soft = this.mix(p, o.ink, 0.045);
+        ["jade", "gold", "bad", "t0", "t1", "t2", "t3", "t4", "t5"].forEach((k) => o[k] = this.fit(T[k], p, 3.6));
+        o["on-jade"] = this.gap(W, o.jade) >= 3.6 ? W : TONES.d["on-jade"];
+        [["bad", 8, "08"], ["bad", 11, "11"], ["jade", 9, "09"], ["jade", 14, "14"]].forEach((a) => o[a[0] + "-" + a[2]] = this.mix(p, o[a[0]], a[1] / 100));
+      }
+      if (cb || cp) {
+        const m = this.fit(cb || T.main, p, 1.3), on = this.gap(W, m) >= 3 ? W : K;
+        o.main = m;
+        o["main-tx"] = this.fit(m, p, 4);
+        o["main-07"] = this.mix(p, m, 0.07);
+        o["main-d"] = this.fit(on === W ? this.mix(m, "#000000", 0.12) : m, on, 4.5);
+        o.on = on;
+        [18, 25, 70].forEach((a) => o["on-" + a] = alpha(on, a / 100));
+      }
+      if (cg || cp) o.em = this.fit(cg || T.em, p, 3.6);
+      return o;
+    },
+    /* 選んだ色を <style id="look"> に書く。次に開いたとき、アプリが動き出す前から同じ色で出せるように、別に覚えておく（shell.html の最初で読む） */
+    apply() {
+      const cp = this.ok(S.set.cp), txt = (th) => {
+        const o = this.vars(th);
+        return ":root:root:root{" + Object.keys(o).map((k) => "--" + k + ":" + o[k]).join(";") + "}";
+      };
+      const th = !cp ? "" : this.lum(cp) > 0.18 ? "l" : "d";
+      const css = th ? txt(th) : this.ok(S.set.cb) || this.ok(S.set.cg) ? txt("l") + "@media (prefers-color-scheme:dark){" + txt("d") + "}" : "";
+      let e = $("#look");
+      if (!e) {
+        e = document.createElement("style");
+        e.id = "look";
+        document.head.appendChild(e);
+      }
+      if (e.textContent !== css) e.textContent = css;
+      if (th) document.documentElement.setAttribute("data-th", th);
+      else document.documentElement.removeAttribute("data-th");
+      if (css) store.set("hanyu.look", JSON.stringify({ th, css }));
+      else store.del("hanyu.look");
+      $$("meta[name=theme-color]").forEach((m, i) => m.setAttribute("content", this.vars(th || (i ? "d" : "l")).main || TONES[i ? "d" : "l"].main));
+    },
+    /* 設定の「色」：見本の丸を押すか、自由に選ぶ */
+    base: [["", "赤"], ["#c2570c", "オレンジ"], ["#1f7d4f", "緑"], ["#2f5fc4", "青"], ["#7a3fb0", "紫"], ["#c2397a", "ピンク"], ["#3a3633", "黒"]],
+    page: [["", "端末に合わせる"], ["#ffffff", "白"], ["#fbf5e6", "クリーム"], ["#eaf5ec", "うすい緑"], ["#e8f1fb", "うすい青"], ["#fceef2", "うすいピンク"], ["#151312", "黒"]],
+    rows: [["cb", "上の帯とボタンの色"], ["cg", "強調する文字の色"], ["cp", "画面の背景の色"]],
+    html() {
+      return '<h2>色</h2><div id="cols">' + this.rows.map((x) => '<div class="cr" data-c="' + x[0] + '"><p>' + x[1] + '<span class="cn"></span></p><div class="cls">' + (x[0] === "cp" ? this.page : this.base).map((a) => '<button class="cs" data-act="col" data-c="' + x[0] + '" data-v="' + a[0] + '" aria-label="' + x[1] + "：" + a[1] + '"><i' + (a[0] ? ' style="background:' + a[0] + '"' : x[0] === "cp" ? ' class="au"' : ' class="d0"') + "></i></button>").join("") + '<label class="cs"><i class="rb"></i><input type="color" data-col="' + x[0] + '" aria-label="' + x[1] + '：自由に選ぶ"></label></div></div>').join("") + '<div class="btnrow"><button class="btn sec" data-act="col-reset">最初の色に戻す</button></div></div>';
+    },
+    /* 選んである色に印を付ける（描き直すと、色を選ぶ画面が閉じてしまうので、印だけを付け替える） */
+    mark() {
+      $$(".cr").forEach((b) => {
+        const k = b.getAttribute("data-c"), v = this.ok(S.set[k]), hit = (k === "cp" ? this.page : this.base).filter((a) => a[0] === v)[0], own = $("input[data-col]", b);
+        $(".cn", b).textContent = hit ? hit[1] : "自由に選んだ色";
+        $$(".cs", b).forEach((c) => {
+          const on = c.tagName === "BUTTON" ? c.getAttribute("data-v") === v : !hit;
+          c.classList.toggle("on", on);
+          if (c.tagName === "BUTTON") c.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        const i = $(".rb", b);
+        i.style.background = hit ? "" : v;
+        if (document.activeElement !== own) own.value = v || (k === "cp" ? TONES.l.bg : TONES.l.main);
+      });
+      $$("[data-act=col-reset]").forEach((b) => b.disabled = !this.rows.some((x) => this.ok(S.set[x[0]])));
+    },
+    put(k, v) {
+      S.set[k] = this.ok(v);
+      this.apply();
+      this.mark();
+    }
+  };
   function applySet() {
     $$(".zh.pyon").forEach((z) => z.classList.remove("pyon"));
     document.body.setAttribute("data-lang", LG.id);
@@ -2878,11 +3142,18 @@ end
       b.setAttribute("aria-label", LG.rd + "の表示を切り替える");
       b.setAttribute("lang", LG.id === "zh" ? "zh-Hans" : "ja");
     });
-    document.body.classList.toggle("nolang", !S.lang);
+    headSet();
+    Look.apply();
+    Look.mark();
+  }
+  /* 上の帯の左：学んでいる言語（押すと切り替えられる）。ホームでは、アプリの名前 */
+  function headSet() {
+    const home = !S.lang || UI.tab === "home";
+    document.body.classList.toggle("nolang", home);
     $("#lgo").textContent = LG.own;
     $("#lgo").setAttribute("lang", LG.tag);
-    $("#lgn").textContent = S.lang ? LG.name : "多言語学習";
-    $$("meta[name=theme-color]").forEach((m, i) => m.setAttribute("content", LG.col[i] || LG.col[0]));
+    $("#lgn").textContent = home ? "多言語学習" : LG.name;
+    $(".brand").setAttribute("aria-label", home ? "多言語学習" : "学ぶ言語を切り替える（いまは" + LG.name + "）");
   }
   /* ── 学習記録の引き継ぎ ──
      iPhone・iPad では、Safari・ホーム画面のアプリ・LINE などのアプリ内ブラウザーが、
@@ -2996,12 +3267,12 @@ end
       o.ep = Date.now();
       adopt(o);
       touch();
-      UI.tab = "today";
+      UI.tab = "home";
       useLang(S.lang, () => toast(cut ? "文法の学習記録を引き継ぎました。単語の記録は「設定」の引き継ぎコードで移せます" : "これまでの学習記録を引き継ぎました", 5e3));
     }
   };
   function syncHash() {
-    const h = "#" + (P.ob ? UI.tab : "today") + (Carry.on && Carry.out ? "&k=" + Carry.out : "");
+    const h = "#" + (P.ob || UI.tab === "home" ? UI.tab : "today") + (Carry.on && Carry.out ? "&k=" + Carry.out : "");
     if (location.hash === h) return;
     try {
       history.replaceState(null, "", h);
@@ -3064,7 +3335,9 @@ end
       if (!o || o.v !== 1) throw new Error("format");
       const merged = mergeIn(o);
       touch();
+      UI.tab = "home";
       useLang(S.lang || LIDS.filter((l) => hasP(progOf(l)))[0], () => {
+        syncHash();
         window.scrollTo(0, 0);
         toast(merged ? "引き継ぎました（この端末の記録と合わせました）" : "学習記録を引き継ぎました", 4e3);
       });
@@ -3174,10 +3447,13 @@ end
       if (then) then(true);
       return;
     }
-    const v = $("#view"), prev = S.lang !== l && Pack.d[S.lang] ? S.lang : "";
+    const prev = S.lang !== l && Pack.d[S.lang] ? S.lang : "";
+    UI.bad = false;
     if (!Pack.d[l]) {
       TOC = null;
-      v.innerHTML = '<p class="load">' + LANGS[l].name + "のデータを読み込んでいます…</p>";
+      UI.wait = l;
+      if (S.lang) UI.render();
+      else $("#view").innerHTML = '<div class="load"><p>' + LANGS[l].name + "のデータを読み込んでいます…</p></div>";
     }
     Pack.get(l).then(() => {
       setLang(l);
@@ -3193,8 +3469,8 @@ end
         return;
       }
       setLang(l);
-      document.body.classList.add("ob");
-      v.innerHTML = '<div class="load"><p>' + LG.name + 'のデータを読み込めませんでした。<br>通信できる所で、もう一度お試しください。</p><p style="margin-top:16px"><button class="btn pri" data-act="lang-again">もう一度読み込む</button></p></div>';
+      UI.bad = true;
+      UI.render();
       if (then) then(false);
     });
   }
@@ -3233,9 +3509,27 @@ end
   function langHTML() {
     return LIDS.map((l) => {
       const o = LANGS[l], p = progOf(l), n = Object.keys(p.g).filter((k) => p.g[k][0] > 0).length, m = Object.keys(p.w).filter((k) => p.w[k][0] > 0).length;
-      const sub = hasP(p) ? "学習済み：文法 " + n + " / " + FILES[l].n + "項目" + (m ? "・単語 " + m + "語" : "") : o.about + "（文法" + FILES[l].n + "項目・単語" + FILES[l].w + "語" + (o.part ? "。順に追加します" : "") + "）";
+      const sub = hasP(p) ? "学習済み：文法 " + n + " / " + FILES[l].n + "項目" + (m ? "・単語 " + m + "語" : "") : o.about + "（文法" + FILES[l].n + "項目・単語" + FILES[l].w + "語" + "）";
       return '<button class="choice lgc' + (l === S.lang ? " main" : "") + '" data-act="lang-to" data-l="' + l + '"' + (l === S.lang ? ' aria-current="true"' : "") + '><b>' + o.name + '<i lang="' + o.tag + '">' + o.own + "</i></b><span>" + sub + "</span></button>";
     }).join("");
+  }
+  /* 言語 l に切り替えてから、f をする（データがまだなら、届くのを待つ） */
+  function inLang(l, f) {
+    if (l === S.lang && TOC) {
+      f();
+      return;
+    }
+    const from = UI.tab;
+    TTS.stop();
+    UI.tab = "today";
+    useLang(l, (ok) => {
+      if (ok) {
+        touch();
+        f();
+      } else if (S.lang !== l) UI.show(from);
+      window.scrollTo(0, 0);
+      syncHash();
+    });
   }
   const lvOf = (id) => +id.split("-")[0];
   function loadLevel(lv) {
@@ -3287,6 +3581,18 @@ end
       t--;
     }
     return n;
+  }
+  /* 言語 l の、進み具合と今日の分。記録だけで数えるので、その言語のデータを読み込んでいなくてもよい
+     n・vn＝学んだ文法と単語の数　vt＝単語帳の語の数　rev・nw・wn＝今日の、復習・新しい文法・単語　left＝今日の残り */
+  function dayOf(l) {
+    const p = progOf(l), f = FILES[l], t = day(), lg = p.log[t] || [], box = (o) => {
+      const a = Object.keys(o).filter((k) => o[k][0] > 0);
+      return [a.length, a.filter((k) => o[k][1] <= t).length];
+    };
+    const g = box(p.g), w = box(p.w), vt = p.cw.length + Object.keys(f.d).reduce((a, k) => a + (p.dk[k] === 0 ? 0 : f.d[k]), 0);
+    const rev = Math.min(g[1], Math.max(0, p.set.cap - (lg[1] || 0))), nw = Math.max(0, Math.min(p.set.newG - (lg[0] || 0), f.n - g[0]));
+    const wn = p.vp || vt > 0 && g[0] >= f.n ? w[1] + Math.max(0, Math.min(p.set.newW - (lg[3] || 0), vt - w[0])) : 0;
+    return { n: g[0], vn: w[0], vt, rev, nw, wn, left: rev + nw + wn };
   }
   function stOf(id) {
     const e = P.g[id];
@@ -3370,7 +3676,13 @@ end
       });
       return a;
     },
+    /* 「아/어」「이다・입니다」のように、1 つの語の中で分かれているものは、/ や ・ を残す */
+    han: (w) => w.replace(/[^\uac00-\ud7a3/・]/g, "").replace(/^[/・]+|[/・]+$/g, ""),
     kana(t, w) {
+      if (/[/・]/.test(t)) {
+        const ws = this.han(w || "").split(/[/・]/);
+        return t.split(/([/・])/).map((x, i) => i % 2 ? x : this.kana(x, ws[i / 2])).join("");
+      }
       /* 頭の「.」＝前の語の終わりの子音が移ってきた印（십 일 → 시 .빌）。語の最初でも濁る音になる。
          つづり w が ㄲㄸㅃㅆㅉ で始まる語は、頭に「ッ」を付ける（까 → ッカ） */
       const h = w ? w.replace(/[^\uac00-\ud7a3]/g, "") : "";
@@ -3389,6 +3701,7 @@ end
       return out;
     },
     roma(t) {
+      if (/[/・]/.test(t)) return t.split(/([/・])/).map((x, i) => i % 2 ? x : this.roma(x)).join("");
       let out = "", f = "";
       this.cut(t).forEach(([i, v, e]) => {
         const c = this.ini.charAt(i), stop = f && "ㄱㄷㅂ".indexOf(f) >= 0;
@@ -3402,7 +3715,7 @@ end
     read(p, w) {
       const k = +P.set.rd;
       if (k === 1) return this.roma(p);
-      if (k === 2) return p === w.replace(/[^\uac00-\ud7a3]/g, "") ? "" : p.replace(".", "");
+      if (k === 2) return p === this.han(w) ? "" : p.replace(/\./g, "");
       return this.kana(p, w).replace(/ㇷ゚|ㇰ|ㇺ|ㇽ/g, (c) => "<i>" + ({ ㇰ: "ク", ㇺ: "ム", ㇽ: "ル" }[c] || "プ") + "</i>");
     },
     /* 「読み方の書き方」を変えたとき、いま画面に出ているものも直す */
@@ -3417,7 +3730,7 @@ end
   const rdOf = (r, w) => {
     if (r === "_") return ["", ""];
     if (LG.id !== "ko") return ["", r && r !== "=" ? esc(r.replace(/␣/g, " ")) : ""];
-    const h = w.replace(/[^\uac00-\ud7a3]/g, ""), p = r && r !== "=" ? r : h;
+    const h = KR.han(w), p = r && r !== "=" ? r : h;
     return [p, p ? KR.read(p, w) : ""];
   };
   /* 英語・韓国語の文。語と語は空白で区切る（空白でつながない語のまとまりは ␣）。
@@ -3427,6 +3740,10 @@ end
   const wordLen = (h) => LG.id === "zh" ? 1 : Math.max(...h.replace(/#\d+$/, "").split(" ").map((w) => LG.id === "ko" ? w.length : [...w].reduce((a, c) => a + (/[ijl.'’]/.test(c) ? .28 : /[frt-]/.test(c) ? .39 : /[mwMW]/.test(c) ? .92 : /[A-Z]/.test(c) ? .72 : .61), 0))).toFixed(1);
   const CORE = /^([^A-Za-z0-9\u00c0-\u024f\u3131-\u318e\uac00-\ud7a3$£€]*)(.*?)([^A-Za-z0-9\u00c0-\u024f\u3131-\u318e\uac00-\ud7a3%°'’]*)$/;
   const bare = (w) => CORE.exec(w)[2].toLowerCase();
+  /* 終わりの「.」までが語の、短くした書き方 */
+  const ABBR = /[a-z]\.[a-z]|^(etc|vs|al|figs?|eqs?|refs?|cf|mrs?|ms|dr|prof)$/i;
+  /* 語の前後の句読点：読みのほうが語より広くても、語から離れないように、語と同じ箱に入れる */
+  const po = (s) => s ? '<span class="po">' + esc(s) + "</span>" : "";
   function wdHTML(z, p, o = {}) {
     const toks = z.replace(/#\d+/g, "").split(" "), rs = p ? p.split(" ") : [], ys = o.y && /[^_ ~\d]/.test(o.y) ? o.y.split(" ") : null, no = (x) => x && x.length ? x[0] : x;
     const find = (a, ti) => (a || []).filter((x) => no(x) === ti)[0];
@@ -3444,14 +3761,14 @@ end
         yt = a[0] === "_" ? "" : a[0].replace(/␣/g, " ");
         out += '<span class="gw' + ((o.g || []).some((x) => no(x) >= ti && no(x) < ti + yn) ? " g" : "") + '">';
       } else if (ys) out += " "; /* 1 つの意味を付けた 2 語以上の間も、空ける */
-      const m = CORE.exec(tok), h = m[1], c = m[2], bk = o.blank != null && no(o.blank) === ti, g = find(o.g, ti), k = find(o.hlI, ti), x = bk ? o.blank : g != null ? g : k;
+      const m = CORE.exec(tok), h = m[1], dot = LG.id === "en" && m[3][0] === "." && ABBR.test(m[2]) ? 1 : 0, c = m[2] + m[3].slice(0, dot), e = m[3].slice(dot), bk = o.blank != null && no(o.blank) === ti, g = find(o.g, ti), k = find(o.hlI, ti), x = bk ? o.blank : g != null ? g : k;
       let inner = esc(c), rd = c && !bk ? rdOf(rs[ti], c) : ["", ""];
       if (x && x.length) {
         const a = Math.max(0, x[1] - h.length), b = Math.max(a, x[2] - h.length);
         inner = esc(c.slice(0, a)) + (bk ? '<span class="blank"></span>' : '<span class="' + (g != null ? "gs" : "ks") + '">' + esc(c.slice(a, b)) + "</span>") + esc(c.slice(b));
       } else if (bk) inner = '<span class="blank"></span>';
       if (bk) skip = (o.bn || 1) - 1;
-      out += '<span class="w' + (c.length > (LG.id === "ko" ? 5 : 11) ? " lw" : "") + (g === ti ? " g" : "") + (k === ti && g == null ? " k" : "") + '"' + (c && o.say !== false ? ' data-say="' + esc(c) + '"' : "") + ">" + (c || bk ? esc(h) : "") + (LG.id === "ko" ? '<span class="zc"' + (rd[0] ? ' data-r="' + rd[0] + '" data-w="' + esc(c) + '"' : "") + '><span class="rd">' + (rd[1] || "&nbsp;") + "</span>" : '<span class="zc" data-p="' + (rd[1] || " ") + '">') + (inner || esc(tok)) + "</span>" + (c ? esc(m[3]) : "") + "</span>";
+      out += '<span class="w' + (c.length > (LG.id === "ko" ? 5 : 11) ? " lw" : "") + (g === ti ? " g" : "") + (k === ti && g == null ? " k" : "") + '"' + (c && o.say !== false ? ' data-say="' + esc(c) + '"' : "") + ">" + (bk ? esc(h) : "") + (LG.id === "ko" ? '<span class="zc"' + (rd[0] ? ' data-r="' + rd[0] + '" data-w="' + esc(c) + '"' : "") + '><span class="rd">' + (rd[1] || "&nbsp;") + "</span>" : '<span class="zc" data-p="' + (rd[1] || " ") + '">') + (bk ? inner : c ? po(h) + inner + po(e) : esc(tok)) + "</span>" + (bk ? esc(e) : "") + "</span>";
       if (ys && !--yn) out += '<span class="gl">' + esc(yt) + "</span></span>";
     });
     return '<span class="zh' + (o.cls ? " " + o.cls : "") + '" lang="' + LG.tag + '">' + out + "</span>";
@@ -3878,6 +4195,7 @@ end
   const Sess = {
     steps: [],
     i: 0,
+    hit: false,
     kind: "",
     ok: 0,
     n: 0,
@@ -3887,6 +4205,7 @@ end
       this.kind = kind;
       this.steps = steps;
       this.i = 0;
+      this.hit = false;
       this.ok = 0;
       this.n = 0;
       this.missed = {};
@@ -3909,6 +4228,7 @@ end
     next() {
       if (this.kind === "place" && this.i + 1 >= this.steps.length && this.steps[this.i].t === "q") Place.after();
       this.i++;
+      this.hit = false;
       if (this.i >= this.steps.length) this.close();
       else this.render();
     },
@@ -3917,9 +4237,21 @@ end
       f.className = "s-foot" + (cls ? " " + cls : "");
       f.innerHTML = html;
     },
+    /* 上のバー：問題（と単語カード）だけで数える。解説や、終わりの画面は数えない。答えたときに進み、最後の問題に答えると満タンになる */
+    bar() {
+      let n = 0, all = 0;
+      this.steps.forEach((x, i) => {
+        /* 新しい単語は、覚えたあとにもう一度出るので 2 つ分 */
+        const w = x.t === "vnew" ? 2 : x.t === "q" || x.t === "vrev" ? 1 : 0, past = i < this.i || i === this.i && this.hit;
+        if (w && past) n++;
+        all += w && past ? 1 : w;
+      });
+      if (this.kind === "place") all = Place.count(n);
+      $("#sbar").style.width = (all ? Math.round(1e3 * n / all) / 10 : 0) + "%";
+    },
     render() {
       const st = this.steps[this.i], sb = $("#sb");
-      $("#sbar").style.width = Math.round(100 * this.i / this.steps.length) + "%";
+      this.bar();
       sb.scrollTop = 0;
       if (st.t === "exp") {
         sb.innerHTML = expHTML(PT[st.id]);
@@ -3950,7 +4282,7 @@ end
         sb.innerHTML = '<div class="donec"><p class="hint">' + (st.v === 2 ? "単語クイズ" : st.v ? "単語" : "今日の学習") + "</p>" + (this.n ? '<p class="sumn">' + this.ok + "<span> / " + this.n + "</span></p><p>問正解</p>" : '<span class="okmark">' + CHK + "</span>") + (this.newN ? '<p style="margin-top:14px">新しい文法を <b>' + this.newN + "</b> 項目学びました。</p>" : "") + '<p class="note">' + (st.v === 2 ? "間違えた単語は、明日の復習に回しました。" : st.v ? "覚えた単語は、間隔を少しずつ延ばしながら復習に出題します。" : "学んだ項目は 1日後・3日後・7日後・14日後…と間隔を延ばして出題し、長期記憶に移します。" + (due ? "今日の復習は残り" + due + "問です。" : "")) + '</p><p class="note">連続学習 ' + streak() + " 日</p>" + (saveOK ? "" : '<p class="note">この画面では学習記録を保存できませんでした。' + SAVE_HINT + "</p>") + "</div>";
         const vn = this.kind === "daily" ? V.todayN() : 0;
         const extra = st.v === 2 ? '<button class="btn sec" data-act="vquiz">もう1回</button>' : st.v ? V.total() - V.learned() > 0 ? '<button class="btn sec" data-act="vmore">さらに10語進む</button>' : "" : vn ? '<button class="btn sec" data-act="vstart">続けて単語を学ぶ</button>' : "";
-        this.foot(extra + '<button class="btn pri" data-act="next">ホームへ戻る</button>');
+        this.foot(extra + '<button class="btn pri" data-act="next">' + ({ home: "ホームへ戻る", grammar: "文法の一覧へ戻る", words: "単語の画面へ戻る" }[UI.tab] || "今日の画面へ戻る") + "</button>");
       } else if (st.t === "pres") Place.result(st);
       else if (st.t === "vnew" || st.t === "vrev") V.render(st);
     },
@@ -3986,6 +4318,8 @@ end
       } else if (st.mode === "place") {
         Place.res[st.lv] = (Place.res[st.lv] || 0) + (ok ? 1 : 0);
       } else if (st.mode === "vq") V.quizResult(st.h, ok);
+      this.hit = true;
+      this.bar();
     }
   };
   /* ボタン b を、前の位置 r から、いまの位置へすべらせる */
@@ -4367,7 +4701,12 @@ end
       return '<div class="vvs' + (v.y ? " vwide" : "") + '">' + v.c.map((c) => '<div class="vc"' + (LG.id === "zh" ? "" : ' style="flex-basis:min(100% - 8px,calc(' + Math.round(Math.max(104, vzW(c.h, 21), Math.min(230, vzW(c.ex, 20))) + 26) + 'px*var(--fz)))"') + '><div class="vhd' + (/class="gl/.test(vzHTML(c.h, v, 1)) ? " vgl" : "") + '"><b class="vh">' + vzHTML(c.h, v, 1) + "</b>" + (c.s ? '<span class="vs1">' + inlineHTML(c.s) + "</span>" : "") + "</div>" + (c.ex ? '<div class="vex">' + vzHTML(c.ex, v, 1) + "</div>" : "") + (c.j ? '<span class="vj1">' + inlineHTML(c.j) + "</span>" : "") + "</div>").join("") + "</div>";
     },
     map(v) {
-      const h = v.rows.map((r) => '<div class="vmap"><div class="vb"><b>' + vzHTML(r[0], v, 1) + '</b></div><i class="va" aria-hidden="true">' + esc(v.op || "→") + '</i><div class="vb key"><b>' + vzHTML(r[1], v, 1) + "</b></div>" + (r[2] ? '<span class="vn">' + vzHTML(r[2], v) + "</span>" : "") + "</div>").join("");
+      /* 1 つの枠の中に「A → B」と並べるときは、矢印を、語の字の高さにそろえる */
+      const cell = (t) => {
+        const a = String(t).replace(/\}\} *→ *\{\{/g, "}}\u0001{{").split("\u0001");
+        return "<b" + (a.length > 1 ? ' class="vin"' : "") + ">" + a.map((x) => vzHTML(x, v, 1)).join('<i class="va" aria-hidden="true">→</i>') + "</b>";
+      };
+      const h = v.rows.map((r) => '<div class="vmap"><div class="vb">' + cell(r[0]) + '</div><i class="va" aria-hidden="true">' + esc(v.op || "→") + '</i><div class="vb key">' + cell(r[1]) + "</div>" + (r[2] ? '<span class="vn' + (r[2].length < 10 && r[2].indexOf("{{") < 0 ? " vns" : "") + '">' + vzHTML(r[2], v) + "</span>" : "") + "</div>").join("");
       return v.rows.some((r) => r[2]) ? h : '<div class="vm2" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(' + (v.w || Math.max(158, ...v.rows.map((r) => Math.round(vzW(r[0], 20) + vzW(r[1], 20) + 56)))) + 'px*var(--fz))),1fr))">' + h + "</div>";
     },
     bar(v) {
@@ -4459,9 +4798,18 @@ end
     batch(lv) {
       return shuffle(this.pool[lv] || []).slice(0, 4).map((q) => ({ t: "q", id: q.id, q, mode: "place", lv }));
     },
+    /* いまのレベルを通り、次のレベルの問題があるか */
+    more() {
+      return (this.res[this.lv] || 0) >= 3 && !!(this.pool[this.lv + 1] && this.pool[this.lv + 1].length);
+    },
+    /* 問題の数（n＝答えた数）。続くかもしれない間は、最後のレベルまで進んだときの数で数える */
+    count(n) {
+      const st = Sess.steps, end = st[st.length - 1].t !== "q" || n >= st.length && !this.more();
+      return end ? n : Object.keys(this.pool).reduce((a, k) => a + Math.min(4, this.pool[k].length), 0);
+    },
     after() {
       const r = this.res[this.lv] || 0;
-      if (r >= 3 && this.pool[this.lv + 1] && this.pool[this.lv + 1].length) {
+      if (this.more()) {
         this.lv++;
         this.batch(this.lv).forEach((s) => Sess.steps.push(s));
       } else Sess.steps.push({ t: "pres", start: r >= 3 ? this.lv + 1 : this.lv });
@@ -4843,7 +5191,8 @@ end
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
-    { v: VER, d: "2026-12-30 04:56", c: ["英語に「TOEIC 700〜800レベル」を加えました。文法36項目と、単語1489語です。", "韓国語に「TOPIK 4級レベル」を加えました。文法32項目と、単語1347語です。", "単語カードで、「transportation」のような長い英単語が途中で折れて2行になっていたのを直しました。"] },
+    { v: VER, d: "2026-12-30 07:10", c: ["「ホーム」の画面を作りました。3つの言語の進み具合と、今日の分がひと目で分かります。アプリを開くと、最初にこの画面が出ます。", "色を、どの言語でも同じ赤にそろえました。「設定」の「色」で、上の帯とボタン・強調する文字・画面の背景の色を、それぞれ選べます。", "学習中に上に出るバーを、問題の数だけで数えるようにしました。最後の問題に答えると、いっぱいになります。", "アイコンを、3つの言語の字が入った絵に替えました。iPhoneのホーム画面では、追加し直すと新しくなります。記録を残したまま替える手順は、「設定」の「ホーム画面のアイコンを新しくする」にあります。", "英語に「論文・ニュースレベル」（文法31項目・単語1382語）、韓国語に「TOPIK 5〜6級・ニュースレベル」（文法31項目・単語1896語）を加えました。これで、英語も韓国語も、初級から上級まで文法が180項目ずつそろいました。", "韓国語の読みのカナの誤りを直しました（경찰서・옮기다 など、14語）。「아/어」のような形は、カナも「ア/オ」と分けて書くようにしました。"] },
+    { v: "2026.12.30-36", d: "2026-12-30 04:56", c: ["英語に「TOEIC 700〜800レベル」を加えました。文法36項目と、単語1489語です。", "韓国語に「TOPIK 4級レベル」を加えました。文法32項目と、単語1347語です。", "単語カードで、「transportation」のような長い英単語が途中で折れて2行になっていたのを直しました。"] },
     { v: "2026.12.30-35", d: "2026-12-30 03:32", c: ["英語に「高校・TOEIC 600レベル」を加えました。文法36項目と、単語1166語です。", "韓国語に「TOPIK 3級レベル」を加えました。文法36項目と、単語1255語です。", "英語と韓国語の例文で、読みの誤りをいくつか直しました。"] },
     { v: "2026.12.30-34", d: "2026-12-30 02:22", c: ["英語に「中2・3レベル」を加えました。文法36項目と、単語860語です。", "韓国語に「TOPIK 2級レベル」を加えました。文法36項目と、単語1003語です。", "英語と韓国語の例文で、「look at」のように2語でまとまる言葉がくっついて見えていたのを直しました。"] },
     { v: "2026.12.30-33", d: "2026-12-30 01:12", c: ["中国語に加えて、英語と韓国語も学べるようにしました。左上の「中国語 ▾」を押すと、いつでも言語を切り替えられます。これまでの中国語の記録は、そのまま残っています。", "進み具合・読みの出し方・声・1日の学習量は、言語ごとに分けて記録します。", "英語は「発音」と「中1レベル」、韓国語は「文字と発音」と「TOPIK 1級レベル」から始めました。続きの項目と単語は、順に追加します。", "アプリの名前を「多言語学習」に変えました。ホーム画面に追加してある方は、前の名前とアイコンのまま使い続けてください（アイコンを消すと、中の学習記録も消えてしまいます）。", "並べ替えの問題で、語を運んでいるとき、差し込む所の目印が行ったり来たりすることがあったのを直しました。"] },
@@ -4875,7 +5224,7 @@ end
     const li = (n) => '<li><p class="nd">' + esc(newsDate(n.d)) + '<span class="nv">版 ' + esc(n.v) + "</span></p><ul>" + n.c.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></li>";
     return '<ul class="news">' + NEWS.slice(0, 3).map(li).join("") + "</ul>" + (NEWS.length > 3 ? '<details class="restore"><summary>以前の更新</summary><ul class="news">' + NEWS.slice(3).map(li).join("") + "</ul></details>" : "");
   }
-  /* 版が変わって最初に開いたときに、今日の画面で変わった点を知らせる（閉じるまで） */
+  /* 版が変わって最初に開いたときに、ホームで変わった点を知らせる（閉じるまで） */
   function newsTip() {
     const n = NEWS[0];
     if (!n || n.v !== VER || store.get("hanyu.seen") === VER) return "";
@@ -4897,7 +5246,7 @@ end
   function vOnboard() {
     const way = (act, t, main) => '<button class="choice' + (main ? " main" : "") + '" data-act="' + act + '"><b>' + t[0] + "</b><span>" + t[1] + "</span></button>";
     const ways = [way("ob-test", ["レベル判定テストを受ける", "約3分。4択の問題に答えると、合ったレベルから始められます"], !LG.first), way("ob-zero", LG.zero, LG.first)];
-    return '<section class="hero"><h1>' + LG.h1 + '</h1><p class="fc">' + LG.lead(ORDER.length) + '</p></section><section class="pad">' + (hasData(S) || !Carry.pending ? "" : tipHTML(true)) + "<h2>どこから始めますか</h2>" + (LG.first ? ways.reverse() : ways).join("") + way("ob-pick", ["自分でレベルを選ぶ", "学習済みの範囲を飛ばします"]) + '<h2>音声の確認</h2><button class="btn sec" data-say="' + esc(LG.hello) + '">' + SPK + '音声を確認する</button><p class="note">' + LG.name + "で「" + esc(LG.hello) + "」" + (LG.hr ? "（" + LG.hr + "）" : "") + 'と聞こえれば準備完了です。聞こえない場合は、端末の消音モードと音量を確認してください。</p><p class="note">登録やログインは不要です。学習記録はこの端末の中だけに保存されます。</p></section>';
+    return '<section class="hero"><h1>' + LG.h1 + '</h1><p class="fc">' + LG.lead(ORDER.length) + '</p></section><section class="pad">' + (hasData(S) || !Carry.pending ? "" : tipHTML(true)) + "<h2>どこから始めますか</h2>" + (LG.first ? ways.reverse() : ways).join("") + way("ob-pick", ["自分でレベルを選ぶ", "学習済みの範囲を飛ばします"]) + (hasData(S) ? '<div class="btnrow"><button class="btn sec" data-act="tab" data-tab="home">ホームへ戻る</button></div>' : "") + '<h2>音声の確認</h2><button class="btn sec" data-say="' + esc(LG.hello) + '">' + SPK + '音声を確認する</button><p class="note">' + LG.name + "で「" + esc(LG.hello) + "」" + (LG.hr ? "（" + LG.hr + "）" : "") + 'と聞こえれば準備完了です。聞こえない場合は、端末の消音モードと音量を確認してください。</p><p class="note">登録やログインは不要です。学習記録はこの端末の中だけに保存されます。</p></section>';
   }
   /* 別の端末などの記録を、ここへ移す（はじめの画面にだけ出す） */
   function restoreHTML() {
@@ -4911,6 +5260,31 @@ end
   function vPick() {
     return '<section class="pad"><h2>開始するレベル</h2>' + TOC.levels.map((l) => '<button class="choice" data-act="place-ok" data-lv="' + l.lv + '"><b>' + esc(l.name) + "から</b><span>" + esc(l.sub) + "（" + l.n + "項目）</span></button>").join("") + '<p class="note">選んだレベルより下の項目は「確認待ち」として復習に少しずつ出題し、間違えた項目だけ学び直します。</p><div class="btnrow"><button class="btn sec" data-act="pick-cancel">戻る</button></div></section>';
   }
+  /* ホーム：3 つの言語の、進み具合と今日の分 */
+  const WD = "日月火水木金土";
+  function vHome() {
+    const t = day(), d = {};
+    LIDS.forEach((l) => d[l] = dayOf(l));
+    /* すすめる言語：いま学んでいる言語。今日の分が終わっていたら、ほかの言語で残っているもの */
+    const next = [S.lang].concat(LIDS.filter((l) => l !== S.lang)).filter((l) => progOf(l).ob && d[l].left)[0];
+    const menu = (x) => [x.rev && "復習" + x.rev + "問", x.nw && "新しい文法" + x.nw + "項目", x.wn && "単語" + x.wn + "語"].filter(Boolean).join("・");
+    const card = (l) => {
+      const o = LANGS[l], f = FILES[l], x = d[l], ob = progOf(l).ob;
+      return '<button class="choice hc" data-act="home-to" data-l="' + l + '"><b>' + o.name + '<i lang="' + o.tag + '">' + o.own + "</i></b>" + (ob ? '<span class="dbar"><i style="width:' + Math.round(100 * x.n / f.n) + '%"></i></span><span>文法 ' + x.n + " / " + f.n + "　単語 " + x.vn + " / " + x.vt + '</span><span class="hc-d' + (x.left ? '">今日：' + menu(x) : ' ok">今日の分は終わりました') + "</span>" : "<span>" + o.about + "（文法" + f.n + "項目・単語" + f.w + '語）</span><span class="hc-d">はじめる</span>') + "</button>";
+    };
+    const tip = tipHTML(false);
+    return '<section class="hero hm"><p class="k">' + fmtDay(t) + "（" + WD.charAt(new Date(t * 864e5).getUTCDay()) + "）</p>" + (next ? "<h1>" + LANGS[next].name + '</h1><p class="fc">' + menu(d[next]) + '</p><button class="btn onred wide" data-act="home-go" data-l="' + next + '">今日の学習を始める</button>' : LIDS.some((l) => progOf(l).ob) ? '<h1>今日の分は<br>終わりました</h1><p class="fc">もっと進めるときは、下から言語を選んでください。</p>' : "<h1>どの言語を<br>学びますか。</h1>") + '</section><section class="pad">' + newsTip() + "<h2>学ぶ言語</h2>" + LIDS.map(card).join("") + (tip ? '<div class="hm-tip">' + tip + "</div>" : "") + "<h2>この7日間の学習数</h2>" + weekHTML(LIDS) + "</section>";
+  }
+  /* この 7 日間に学んだ数（ls＝数える言語） */
+  function weekHTML(ls) {
+    const t = day(), v = [];
+    for (let d = t - 6; d <= t; d++) v.push(ls.reduce((a, l) => {
+      const e = progOf(l).log[d] || [];
+      return a + (e[0] || 0) + (e[1] || 0) + (e[3] || 0) + (e[4] || 0);
+    }, 0));
+    const mx = Math.max.apply(null, [1].concat(v));
+    return '<div class="week">' + v.map((n, i) => "<div><b>" + (n || "") + '</b><i style="height:' + Math.round(78 * n / mx) + 'px"></i><span>' + WD.charAt(new Date((t - 6 + i) * 864e5).getUTCDay()) + "</span></div>").join("") + '</div><p class="note">連続学習 ' + streak() + " 日</p>";
+  }
   function vToday() {
     const st = gStats(), t = day(), lg = P.log[t] || [0, 0, 0, 0], due = dueG();
     const rev = Math.min(due.length, Math.max(0, P.set.cap - (lg[1] || 0)));
@@ -4920,7 +5294,7 @@ end
       const ids = ORDER.filter((id) => lvOf(id) === l.lv), n = ids.filter((id) => gBox(id) > 0).length;
       return '<div class="lvb" title="' + esc(l.name) + '"><div><i style="height:' + Math.round(100 * n / Math.max(1, ids.length)) + '%"></i></div>' + (l.lv || LG.lv0) + "</div>";
     }).join("");
-    const fc = remain > 0 ? "1日" + P.set.newG + "項目のペースで、<b>" + fmtDay(t + Math.ceil(remain / P.set.newG)) + "</b>ごろに" + (LG.part ? "、いま入っている文法を学び終えます（続きは順に追加します）。" : "文法を一通り学び終えます。") : (LG.part ? "いま入っている文法を学び終えました。続きは順に追加します。" : "文法を一通り学び終えました。") + "ここからは、文法の復習を続けながら単語を増やしていきます。単語には、学んだ文法の例文が付きます。";
+    const fc = remain > 0 ? "1日" + P.set.newG + "項目のペースで、<b>" + fmtDay(t + Math.ceil(remain / P.set.newG)) + "</b>ごろに" + "文法を一通り学び終えます。" : "文法を一通り学び終えました。ここからは、文法の復習を続けながら単語を増やしていきます。単語には、学んだ文法の例文が付きます。";
     const vact = V.active(), vN = vact ? V.todayN() : 0;
     const none = !rev && !nw.length;
     let voc;
@@ -4928,18 +5302,7 @@ end
       const dn = V.dueN(), nwN = Math.max(0, vN - dn);
       voc = '<div class="task"><div class="tn' + (vN > 99 ? " s" : "") + '">' + vN + '</div><div class="tb"><b>単語</b><span>復習 ' + dn + " 語・新しい単語 " + nwN + ' 語</span></div>' + (vN || V.total() - V.learned() <= 0 ? '<button class="btn sec" data-act="vstart" ' + (vN ? "" : "disabled") + ">単語を学ぶ</button>" : '<button class="btn sec" data-act="vmore">さらに10語</button>') + "</div>";
     } else voc = '<p class="note">単語だけを学びたいときは、「単語」タブからいつでも始められます。文法を一通り学び終えると、毎日のメニューに単語が加わります。</p>';
-    let wk = "";
-    const vals = [];
-    for (let d = t - 6; d <= t; d++) {
-      const e = P.log[d] || [];
-      vals.push((e[0] || 0) + (e[1] || 0) + (e[3] || 0) + (e[4] || 0));
-    }
-    const mx = Math.max.apply(null, [1].concat(vals));
-    vals.forEach((v, i) => {
-      const wd = "日月火水木金土".charAt(new Date((t - 6 + i) * 864e5).getUTCDay());
-      wk += "<div><b>" + (v || "") + '</b><i style="height:' + Math.round(78 * v / mx) + 'px"></i><span>' + wd + "</span></div>";
-    });
-    return '<section class="hero"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="r0"/>' + (pct ? '<circle cx="50" cy="50" r="42" class="r1" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '"/>' : "") + '</svg><div class="ring-t"><span class="rt-i"><b>' + pct + '</b><span>%</span></span></div></div><div class="hero-t"><p class="k">文法の進み具合</p><p class="big"><b>' + st.learned + "</b> / " + st.total + ' 項目</p><p class="sub">定着 ' + st.solid + "・復習待ち " + due.length + (st.flag ? "・確認待ち " + st.flag : "") + "</p>" + (vact ? '<p class="sub">単語 ' + V.learned() + " / " + V.total() + " 語</p>" : "") + '</div><div class="lvbars" aria-label="レベル別の進み具合">' + lvb + '</div><p class="fc">' + fc + '</p>' + (none && vN ? '<button class="btn onred wide" data-act="vstart">今日の単語を学ぶ</button>' : '<button class="btn onred wide" data-act="daily" ' + (none ? "disabled" : "") + ">" + (none ? "今日の学習は完了しています" : "今日の学習を始める") + "</button>") + '</section><section class="pad">' + newsTip() + tipHTML(false) + '<h2>今日のメニュー</h2><div class="task"><div class="tn">' + rev + '</div><div class="tb"><b>復習</b><span>' + (due.length > rev ? "残り" + (due.length - rev) + "問は明日以降に回します" : rev ? "忘れかける頃合いで出題します" : "今日の分は終わりました") + '</span></div><button class="btn sec" data-act="review" ' + (rev ? "" : "disabled") + '>復習する</button></div><div class="task"><div class="tn">' + nw.length + '</div><div class="tb"><b>新しい文法</b><span>' + (nw.length ? '<em class="tt">' + nw.map((id) => titleHTML(TITLE[id])).join(" ／ ") + "</em>" : remain ? "今日の分は終わりました" : "すべて学習済みです") + "</span></div>" + (nw.length ? '<button class="btn sec" data-act="learn">学ぶ</button>' : remain ? '<button class="btn sec" data-act="more">もう1項目</button>' : "") + "</div>" + voc + '<h2>この7日間の学習数</h2><div class="week">' + wk + '</div><p class="note">連続学習 ' + streak() + " 日</p></section>";
+    return '<section class="hero"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="r0"/>' + (pct ? '<circle cx="50" cy="50" r="42" class="r1" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '"/>' : "") + '</svg><div class="ring-t"><span class="rt-i"><b>' + pct + '</b><span>%</span></span></div></div><div class="hero-t"><p class="k">文法の進み具合</p><p class="big"><b>' + st.learned + "</b> / " + st.total + ' 項目</p><p class="sub">定着 ' + st.solid + "・復習待ち " + due.length + (st.flag ? "・確認待ち " + st.flag : "") + "</p>" + (vact ? '<p class="sub">単語 ' + V.learned() + " / " + V.total() + " 語</p>" : "") + '</div><div class="lvbars" aria-label="レベル別の進み具合">' + lvb + '</div><p class="fc">' + fc + '</p>' + (none && vN ? '<button class="btn onred wide" data-act="vstart">今日の単語を学ぶ</button>' : '<button class="btn onred wide" data-act="daily" ' + (none ? "disabled" : "") + ">" + (none ? "今日の学習は完了しています" : "今日の学習を始める") + "</button>") + '</section><section class="pad"><h2>今日のメニュー</h2><div class="task"><div class="tn">' + rev + '</div><div class="tb"><b>復習</b><span>' + (due.length > rev ? "残り" + (due.length - rev) + "問は明日以降に回します" : rev ? "忘れかける頃合いで出題します" : "今日の分は終わりました") + '</span></div><button class="btn sec" data-act="review" ' + (rev ? "" : "disabled") + '>復習する</button></div><div class="task"><div class="tn">' + nw.length + '</div><div class="tb"><b>新しい文法</b><span>' + (nw.length ? '<em class="tt">' + nw.map((id) => titleHTML(TITLE[id])).join(" ／ ") + "</em>" : remain ? "今日の分は終わりました" : "すべて学習済みです") + "</span></div>" + (nw.length ? '<button class="btn sec" data-act="learn">学ぶ</button>' : remain ? '<button class="btn sec" data-act="more">もう1項目</button>' : "") + "</div>" + voc + "<h2>この7日間の学習数</h2>" + weekHTML([LG.id]) + "</section>";
   }
   function vGrammar() {
     const lv = UI.glv;
@@ -4965,7 +5328,7 @@ end
     for (const k in P.w) if (P.w[k][0] >= 5) solid++;
     let h = '<section class="pad"><h2>単語</h2>';
     if (!tot) h += "<p>単語帳が選ばれていません。下の「単語帳」でチェックを入れるか、自分の単語を追加してください。</p>";
-    else h += '<div class="bignum"><div><b>' + ln + "</b><span>学習済み / " + tot + " 語</span></div><div><b>" + solid + "</b><span>定着</span></div><div><b>" + dn + '</b><span>今日の復習</span></div></div><button class="btn pri wide" data-act="vstart"' + (dn + nwN ? "" : " disabled") + ">" + (dn + nwN ? "今日の単語を学ぶ（復習 " + dn + "・新しい単語 " + nwN + "）" : "今日の単語は完了しています") + '</button><div class="btnrow"><button class="btn sec" data-act="vmore"' + (left ? "" : " disabled") + '>さらに10語進む</button><button class="btn sec" data-act="vquiz"' + (ln >= 4 ? "" : " disabled") + '>クイズで確認する</button></div><p class="note">' + (g.learned < g.total || LG.part ? "単語だけを先に進めることも、文法と並行して進めることもできます。" : "文法は一通り学び終えています。ここからは単語を増やす段階です。") + "単語には、学んだ文法に当てはめた例文を添えます。例文の下のリンクから、その文法の解説を見直せます。難しい単語も、知っている文の形に入れて覚えられます。</p>";
+    else h += '<div class="bignum"><div><b>' + ln + "</b><span>学習済み / " + tot + " 語</span></div><div><b>" + solid + "</b><span>定着</span></div><div><b>" + dn + '</b><span>今日の復習</span></div></div><button class="btn pri wide" data-act="vstart"' + (dn + nwN ? "" : " disabled") + ">" + (dn + nwN ? "今日の単語を学ぶ（復習 " + dn + "・新しい単語 " + nwN + "）" : "今日の単語は完了しています") + '</button><div class="btnrow"><button class="btn sec" data-act="vmore"' + (left ? "" : " disabled") + '>さらに10語進む</button><button class="btn sec" data-act="vquiz"' + (ln >= 4 ? "" : " disabled") + '>クイズで確認する</button></div><p class="note">' + (g.learned < g.total ? "単語だけを先に進めることも、文法と並行して進めることもできます。" : "文法は一通り学び終えています。ここからは単語を増やす段階です。") + "単語には、学んだ文法に当てはめた例文を添えます。例文の下のリンクから、その文法の解説を見直せます。難しい単語も、知っている文の形に入れて覚えられます。</p>";
     h += "<h2>単語帳</h2>" + (V.decks.length ? V.decks.map((d) => {
       const n = V.deckLearned(d.k), open = UI.vdeck === d.k;
       return '<div class="deck"><label class="row"><span>' + esc(d.t) + "<small>" + n + " / " + d.n + ' 語を学習済み</small></span><input type="checkbox"' + SWT + ' data-deck="' + esc(d.k) + '" ' + (V.on(d.k) ? "checked" : "") + '></label><div class="dbar"><i style="width:' + Math.round(100 * n / Math.max(1, d.n)) + '%"></i></div><button class="lnk" data-act="vlist" data-k="' + esc(d.k) + '">' + (open ? "一覧を閉じる" : "一覧を見る") + "</button>" + (open ? V.listHTML(d.k) : "") + "</div>";
@@ -4995,7 +5358,7 @@ end
     const row = (t, c) => '<label class="row"><span>' + t + "</span>" + c + "</label>";
     const g = gStats(), remain = g.total - g.learned, zh = LG.id === "zh", nm = LG.name, pv = LG.pv;
     const voices = TTS.voices.map((v) => [v.voiceURI, v.name + "（" + v.lang + "）"]);
-    const show = '<h2>表示</h2>' + row("文字の大きさ", sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]])) + row(LG.rd, sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]])) + (LG.id === "ko" ? row("読み方の書き方", sel("rd", [[0, "カタカナ"], [1, "ローマ字"], [2, "発音どおりのハングル"]])) : "") + (zh ? row("声調を色分けする", chk("tone")) + '<p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p>' : "") + row("例文の語の下に、意味を出す", chk("gl")) + row("その項目で覚える語に、色を付ける", chk("gh")) + '<div class="pv"><p class="lab">見本</p><div class="zhl">' + tx(pv[0], pv[1], pv[2]) + '</div><p class="ja">' + pv[3] + '</p></div><p class="note">語の下の意味は、文法の解説・単語カードの例文・練習の答え合わせに付きます。</p>';
+    const show = '<h2>表示</h2>' + row("文字の大きさ", sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]])) + row(LG.rd, sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]])) + (LG.id === "ko" ? row("読み方の書き方", sel("rd", [[0, "カタカナ"], [1, "ローマ字"], [2, "発音どおりのハングル"]])) : "") + (zh ? row("声調を色分けする", chk("tone")) + '<p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p>' : "") + row("例文の語の下に、意味を出す", chk("gl")) + row("その項目で覚える語に、色を付ける", chk("gh")) + '<div class="pv"><p class="lab">見本</p><div class="zhl">' + tx(pv[0], pv[1], pv[2]) + '</div><p class="ja">' + pv[3] + '</p></div><p class="note">語の下の意味は、文法の解説・単語カードの例文・練習の答え合わせに付きます。</p>' + Look.html();
     const vnote = !TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、" + nm + "の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、" + nm + (zh ? "（簡体字）" : "") + "の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、" + nm + "の音声データを追加してください。") : "端末に入っている" + nm + "の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? (zh ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。" : "") + "振動しない場合は、「設定＞サウンドと触覚」で、システムの触覚がオンになっているか確認してください。" : "");
     const sound = "<h2>音声</h2>" + (voices.length > 1 ? row("声の種類", sel("voice", [["", "自動"]].concat(voices))) : "") + row("読み上げの速さ", sel("rate", zh || LG.id === "en" ? [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]] : [[0.7, "ゆっくり"], [0.85, "標準"], [1, "速め"]])) + row("解答後に自動で読み上げる", chk("auto")) + row("正解したときの音", sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]])) + row("正解の音の種類", sel("ds", [[1, "鈴"], [2, "鉄琴"], [3, "木琴"]])) + (Buzz.can ? row("振動", sel("hp", [[2, "ボタンを押すたび"], [1, "正解したとき"], [0, "なし"]])) : "") + row("音を出さない（読む問題に替える）", chk("qt")) + '<div class="btnrow"><button class="btn sec" data-say="' + esc(LG.hello) + '">' + SPK + '音声を確認する</button><button class="btn sec" data-act="ding">正解の音' + (Buzz.can && +S.set.hp ? "と振動" : "") + "を試す" + Buzz.tap + '</button></div><p class="note">' + vnote + "</p>";
     const pace = "<h2>1日の学習量</h2>" + row("新しい文法", sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]])) + row("復習の上限", sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]])) + row("新しい単語", sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]])) + '<p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / P.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + "</p>";
@@ -5010,9 +5373,10 @@ end
     const dev = ENV.ios ? "ios" : ENV.android ? "android" : "pc", stepsHTML = (a) => '<ol class="steps">' + a.map((x) => "<li>" + x + "</li>").join("") + "</ol>";
     const a2hs = ENV.standalone ? "" : '<h2 id="a2hs">アプリのように使う</h2><p class="note">ホーム画面などに追加すると、アプリのように1回で開けます。追加しなくても、すべての機能を使えます。</p>' + stepsHTML(HOW[dev][1]) + '<p class="note">' + HOW[dev][2] + '</p><details class="restore"><summary>ほかの端末での追加の方法</summary>' + ["ios", "android", "pc"].filter((k) => k !== dev).map((k) => "<p><b>" + HOW[k][0] + "</b></p>" + stepsHTML(HOW[k][1])).join("") + "</details>";
     const keep = ENV.standalone ? "ホーム画面のアプリとして開いています。学習記録は、この端末のこのアプリの中だけに保存されます。" + (ENV.ios ? "Safariで進めた記録はSafariの側に残っていて、下の引き継ぎコードで、このアプリへ移せます。" : "") : "学習記録は、この端末のこのブラウザーの中だけに保存されます。" + (ENV.ios ? "iPhone・iPadのSafariでは、このページを長く開かずにいると、記録が自動的に消去されることがあります（Safariの仕様で、目安は7日間です）。ホーム画面に追加したアプリでは、通常この消去は起こりません。" : "ブラウザーの閲覧データを消去すると、記録も失われます。");
-    return '<section class="pad"><h2>学ぶ言語</h2><div class="lgs">' + LIDS.map((l) => '<button class="lvc' + (l === LG.id ? " on" : "") + '" data-act="lang-to" data-l="' + l + '">' + LANGS[l].name + "</button>").join("") + '</div><p class="note">進み具合は、言語ごとに別々に記録します。' + LG.rd + "の出し方・声・1日の学習量も、言語ごとに決められます。</p>" + setHTML() + '<h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + '</div></details><h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p>いまの版：<b>' + esc(VER) + "</b>" + (Upd.newest ? "（最新）" : "") + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版が出ると、アプリを開いたときや、ほかのアプリから戻ったときに、自動で切り替わります（練習の途中では切り替えません）。学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">' + LG.name + 'の学習記録を消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p><b>中国語</b>　単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p><b>英語</b>　単語の選び方と並び順は、次の語彙表を参考にしました。The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. 発音記号は、The CMU Pronouncing Dictionary のデータを、日本の辞書でよく使われる書き方に直したものです。日本語訳と例文は、このアプリのために作りました。</p><pre>Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. The contents of this file are deemed to be source code.\n\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n\nThis work was supported in part by funding from the Defense Advanced Research Projects Agency, the Office of Naval Research and the National Science Foundation of the United States of America, and by member companies of the Carnegie Mellon Sphinx Speech Consortium. We acknowledge the contributions of many volunteers to the expansion and improvement of this dictionary.\n\nTHIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY "AS IS" AND ANY EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY NOR ITS EMPLOYEES BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre><p><b>韓国語</b>　単語の選び方は、韓国の国立国語院（국립국어원）の「한국어 학습용 어휘 목록」（韓国語学習用語彙目録）を参考にしました。読み方・日本語訳・例文は、このアプリのために作りました。</p><p>「汉语」の書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
+    const icon = ENV.ios && ENV.standalone ? '<details class="restore"><summary>ホーム画面のアイコンを新しくする</summary><p class="note">iPhone・iPadでは、アイコンの絵は、追加したときのままになります。新しい絵にするには、もう一度追加します。<b>古いアイコンを先に消すと、学習記録も消えます。</b>次の順に進めてください。</p>' + stepsHTML(["Safariでこのアプリのページを開き、共有ボタン→「ホーム画面に追加」の順に選びます（アドレスは、下の「リンクを共有する」でコピーできます）。", "<b>古い</b>アイコンから開き、この画面の「引き継ぎコードをコピー」を押します。", "<b>新しい</b>アイコンから開き、「貼り付けて引き継ぐ」を押します（「設定」か、はじめの画面のいちばん下にあります）。", "新しいほうの「ホーム」に、これまでの進み具合が出ていることを確かめます。", "古いアイコンを消します。"]) + "</details>" : "";
+    return '<section class="pad"><h2>学ぶ言語</h2><div class="lgs">' + LIDS.map((l) => '<button class="lvc' + (l === LG.id ? " on" : "") + '" data-act="lang-to" data-l="' + l + '">' + LANGS[l].name + "</button>").join("") + '</div><p class="note">進み具合は、言語ごとに別々に記録します。' + LG.rd + "の出し方・声・1日の学習量も、言語ごとに決められます。</p>" + setHTML() + '<h2>レベル</h2><div class="btnrow"><button class="btn sec" data-act="ob-test">判定テストを受け直す</button><button class="btn sec" data-act="ob-pick">開始レベルを選び直す</button></div>' + a2hs + '<h2 id="keep">学習記録の保存と引き継ぎ</h2><p>' + keep + "</p>" + (saveOK ? "" : '<p class="note"><b>現在、この画面では記録を保存できていません。</b>' + SAVE_HINT + "</p>") + '<p class="note">登録やログインは不要で、記録が外部に送信されることはありません。別の端末やブラウザーへ移すときと、念のための控えには、引き継ぎコードを使います。</p><ol class="steps"><li><b>移す元</b>（これまで使っていた端末やブラウザー）でこの画面を開き、「引き継ぎコードをコピー」を押します。</li><li><b>移す先</b>（これから使う端末やブラウザー）でこの画面を開き、「貼り付けて引き継ぐ」を押します。</li></ol><p class="note">移す先にも記録があるときは、項目ごとに新しいほうを残して1つにまとめます。</p><div class="btnrow"><button class="btn pri" data-act="bk-copy">引き継ぎコードをコピー</button><button class="btn sec" data-act="bk-paste">貼り付けて引き継ぐ</button></div><details class="restore"><summary>うまくいかないとき・別の端末へ送るとき</summary><p class="note">「コードを表示」を押すと、引き継ぎコードが下の欄に出ます。移す先では、コードをこの欄に貼り付けて「読み込む」を押します。</p><textarea class="inp" id="bk" placeholder="引き継ぎコード" aria-label="引き継ぎコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="btnrow"><button class="btn sec" data-act="bk-show">コードを表示</button><button class="btn sec" data-act="bk-load">読み込む</button>' + (navigator.share ? '<button class="btn sec" data-act="bk-share">メモなどへ送る</button>' : "") + "</div></details>" + icon + '<h2>このアプリを共有する</h2><p>リンクを受け取った人は、登録やログインなしですぐに使えます。学習記録は、それぞれの端末に別々に保存されます。</p><div class="btnrow"><button class="btn sec" data-act="share">リンクを共有する</button></div><h2>アプリの更新</h2><p>いまの版：<b>' + esc(VER) + "</b>" + (Upd.newest ? "（最新）" : "") + '</p><div class="btnrow"><button class="btn sec" data-act="app-update">最新版に更新する</button></div><p class="note">新しい版が出ると、アプリを開いたときや、ほかのアプリから戻ったときに、自動で切り替わります（練習の途中では切り替えません）。学習記録はそのまま引き継がれます。</p><h2 id="news">更新情報</h2>' + newsHTML() + '<h2>記録の消去</h2><div class="btnrow"><button class="btn sec" data-act="reset">' + LG.name + 'の学習記録を消去する</button></div><h2>このアプリについて</h2><div class="about"><p>解説・例文・練習問題は、AI（Claude）が作成したものです。ネイティブスピーカーや専門家による校閲は受けていません。誤りに気づいた場合は、このアプリを共有した人にお知らせください。</p><p>音声は、お使いの端末に入っている読み上げ機能によるものです。端末やブラウザーによって、声や読み方が異なることがあります。</p><details><summary>出典とライセンス</summary><p><b>中国語</b>　単語帳（HSK1〜4級）の収録語と並び順は、complete-hsk-vocabulary（MIT License）を参考にしました。ピンインと日本語訳は、このアプリのために付けたものです。「文法の例文の語」は、このアプリの文法の例文に出てくる語のうち、ほかの単語帳にない語を集めたものです。「HSK5級レベル」のように名前に「レベル」と付く単語帳は、その級で扱われる水準の語をこのアプリのために選んだもので、公式の語彙表と完全には一致しません。単語の例文も、このアプリのために作ったものです。</p><pre>MIT License\n\nCopyright (c) 2026 Yanis Zafirópulos\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre><p><b>英語</b>　単語の選び方と並び順は、次の語彙表を参考にしました。The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. 発音記号は、The CMU Pronouncing Dictionary のデータを、日本の辞書でよく使われる書き方に直したものです。日本語訳と例文は、このアプリのために作りました。</p><pre>Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer. The contents of this file are deemed to be source code.\n\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n\nThis work was supported in part by funding from the Defense Advanced Research Projects Agency, the Office of Naval Research and the National Science Foundation of the United States of America, and by member companies of the Carnegie Mellon Sphinx Speech Consortium. We acknowledge the contributions of many volunteers to the expansion and improvement of this dictionary.\n\nTHIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY "AS IS" AND ANY EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY NOR ITS EMPLOYEES BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre><p><b>韓国語</b>　単語の選び方は、韓国の国立国語院（국립국어원）の「한국어 학습용 어휘 목록」（韓国語学習用語彙目録）を参考にしました。読み方・日本語訳・例文は、このアプリのために作りました。</p><p>「汉语」の書体は Ma Shan Zheng（Copyright 2018 The MaShanZheng Project Authors）の一部で、SIL Open Font License 1.1（https://openfontlicense.org）のもとで利用しています。</p></details></div></section>';
   }
-  const TABS = ["today", "grammar", "words", "prefs"];
+  const TABS = ["home", "today", "grammar", "words", "prefs"];
   const UI = {
     tab: "today",
     glv: 1,
@@ -5021,6 +5385,8 @@ end
     vn: 60,
     vq: "",
     pick: false,
+    bad: false,
+    wait: "",
     show(tab) {
       if (TABS.indexOf(tab) < 0) tab = "today";
       const ch = tab !== this.tab;
@@ -5030,24 +5396,39 @@ end
       syncHash();
     },
     refresh() {
-      if (!$("#sess").hidden || !$("#lgp").hidden || !TOC) return;
+      if (!$("#sess").hidden || !$("#lgp").hidden || !TOC && this.tab !== "home") return;
       const a = document.activeElement;
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
       this.render();
     },
     render() {
-      const v = $("#view");
+      const v = $("#view"), home = this.tab === "home";
+      headSet();
       if (!S.lang) {
         document.body.classList.add("ob");
         $("#streak").hidden = true;
         v.innerHTML = vLang();
         return;
       }
-      if (!TOC) return;
-      document.body.classList.toggle("ob", !P.ob || this.pick);
+      /* 下のメニューは、始める前の画面と、データを読み込めなかったときには出さない（読み込んでいる間は、いまのまま） */
+      if (home || TOC || this.bad) document.body.classList.toggle("ob", !home && (!TOC || !P.ob || this.pick));
       const sk = streak(), ch = $("#streak");
       ch.hidden = !sk;
       ch.textContent = sk + "日連続";
+      $$(".tabs button").forEach((b) => {
+        const on = b.getAttribute("data-tab") === this.tab;
+        b.classList.toggle("on", on);
+        if (on) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      if (home) {
+        v.innerHTML = vHome();
+        return;
+      }
+      if (!TOC) {
+        v.innerHTML = '<div class="load">' + (this.bad ? "<p>" + LG.name + 'のデータを読み込めませんでした。<br>通信できる所で、もう一度お試しください。</p><p style="margin-top:16px"><button class="btn pri" data-act="lang-again">もう一度読み込む</button></p>' + (hasData(S) ? '<p style="margin-top:12px"><button class="btn sec" data-act="tab" data-tab="home">ホームへ戻る</button></p>' : "") : "<p>" + LANGS[this.wait || LG.id].name + "のデータを読み込んでいます…</p>") + "</div>";
+        return;
+      }
       if (this.pick) {
         v.innerHTML = vPick();
         return;
@@ -5057,14 +5438,9 @@ end
         return;
       }
       v.innerHTML = { today: vToday, grammar: vGrammar, words: vWords, prefs: vPrefs }[this.tab]();
-      $$(".tabs button").forEach((b) => {
-        const on = b.getAttribute("data-tab") === this.tab;
-        b.classList.toggle("on", on);
-        if (on) b.setAttribute("aria-current", "page");
-        else b.removeAttribute("aria-current");
-      });
       if (this.tab === "grammar") drawPlist();
       if (this.tab === "words") drawVres();
+      if (this.tab === "prefs") Look.mark();
     }
   };
   let toastT = 0;
@@ -5185,7 +5561,7 @@ end
       const st = $("#sess").hidden ? null : Sess.steps[Sess.i], o = this.memo(), n = o.v === this.v ? o.n : 0;
       /* 同じ版への切り替えが 2 回うまくいかなかったら、自動ではくり返さない */
       if (n > 1 && !force) return;
-      const ok = this.memo({ v: this.v, n: n + 1, back: 1, tab: UI.tab, glv: UI.glv, gq: UI.gq, vq: UI.vq, vdeck: UI.vdeck, vn: UI.vn, y: window.pageYOffset || 0, id: st && st.t === "exp" ? st.id : "" });
+      const ok = this.memo({ v: this.v, n: n + 1, back: 1, tab: UI.tab, glv: UI.glv, gq: UI.gq, vq: UI.vq, vdeck: UI.vdeck, vn: UI.vn, hm: 1, y: window.pageYOffset || 0, id: st && st.t === "exp" ? st.id : "" });
       if (!ok && !force) return;
       toast("新しい版に切り替えています…", 1e4);
       setTimeout(() => n ? this.hard() : location.reload(), 80);
@@ -5222,11 +5598,13 @@ end
       if (!o.back) return;
       const ok = this.num(VER) >= this.num(o.v);
       this.memo(ok ? { v: "" } : { v: o.v, n: o.n });
-      if (P.ob) {
+      /* ホームのなかった版（-36 まで）の最初の画面は「今日」だった。そこから切り替わったときは、いまの最初の画面であるホームを出す */
+      if (!o.hm && o.tab === "today") o.tab = "home";
+      if (P.ob || o.tab === "home" && hasData(S)) {
         for (const k of ["tab", "glv", "gq", "vq", "vdeck", "vn"]) if (typeof o[k] === typeof UI[k]) UI[k] = o[k];
-        if (TABS.indexOf(UI.tab) < 0) UI.tab = "today";
+        if (TABS.indexOf(UI.tab) < 0) UI.tab = "home";
         UI.render();
-        window.scrollTo(0, ok && UI.tab === "today" ? 0 : +o.y || 0);
+        window.scrollTo(0, ok && (UI.tab === "home" || UI.tab === "today") ? 0 : +o.y || 0);
         syncHash();
         if (o.id && ORDER.indexOf(o.id) >= 0) openPoint(o.id);
       }
@@ -5294,6 +5672,10 @@ end
     steps.push({ t: "sum" });
     Sess.open("point", steps);
   }
+  const drawSet = () => {
+    $("#stb").innerHTML = setHTML();
+    Look.mark();
+  };
   const shutSet = () => {
     $("#setp").hidden = true;
     $("#stb").innerHTML = "";
@@ -5317,8 +5699,20 @@ end
       touch();
       toast(LG.rd + "：" + ["表示しない", "常に表示", "押すと表示"][P.set.py], 1400);
     },
+    "home-to": (el) => inLang(el.getAttribute("data-l"), () => UI.show("today")),
+    "home-go": (el) => {
+      const l = el.getAttribute("data-l"), x = dayOf(l);
+      inLang(l, () => {
+        UI.show("home");
+        if (x.rev + x.nw) startDaily();
+        else V.start();
+      });
+    },
     lang: () => {
-      if (!S.lang) return;
+      if (!S.lang || UI.tab === "home") {
+        window.scrollTo(0, 0);
+        return;
+      }
       $("#lgb").innerHTML = langHTML();
       $("#lgp").hidden = false;
     },
@@ -5384,9 +5778,19 @@ end
       toast("これから1時間、音の出る問題を出しません（「設定」で戻せます）", 3200);
     },
     set: () => {
-      $("#stb").innerHTML = setHTML();
+      drawSet();
       $("#setp").hidden = false;
       $("#stb").scrollTop = 0;
+    },
+    col: (el) => {
+      Look.put(el.getAttribute("data-c"), el.getAttribute("data-v"));
+      touch();
+    },
+    "col-reset": () => {
+      Look.rows.forEach((x) => S.set[x[0]] = "");
+      Look.apply();
+      Look.mark();
+      touch();
     },
     "set-close": () => shutSet(),
     opt: (el) => Q.choose(+el.getAttribute("data-i")),
@@ -5695,7 +6099,7 @@ end
       touch();
       const sheet = !$("#setp").hidden;
       if (k === "newG" || k === "voice" || k === "hp") {
-        if (sheet) $("#stb").innerHTML = setHTML();
+        if (sheet) drawSet();
         else UI.render();
       }
       if (sheet && (k === "fz" || k === "py" || k === "rd") && !$("#sess").hidden && Q.q && Q.q.k === "o" && $("#ans")) Q.room();
@@ -5713,7 +6117,16 @@ end
       UI.render();
     }
   });
+  let colT = 0;
   document.addEventListener("input", (e) => {
+    const c = e.target.getAttribute && e.target.getAttribute("data-col");
+    if (c) {
+      /* 色を選んでいる間も、画面の色をすぐ変える。記録は、指が止まってから */
+      Look.put(c, e.target.value);
+      clearTimeout(colT);
+      colT = setTimeout(touch, 400);
+      return;
+    }
     if (e.target.id === "gq") {
       UI.gq = e.target.value;
       drawPlist();
@@ -5724,7 +6137,7 @@ end
   });
   window.addEventListener("hashchange", () => {
     const h = location.hash.slice(1).split("&")[0];
-    if (TABS.indexOf(h) >= 0 && h !== UI.tab && P.ob) UI.show(h);
+    if (TABS.indexOf(h) >= 0 && h !== UI.tab && (P.ob || h === "home" && hasData(S))) UI.show(h);
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) Ding.drop();
@@ -5755,7 +6168,9 @@ end
     TTS.init();
     Buzz.init();
     const h = location.hash.slice(1).split("&")[0];
-    UI.tab = !ENV.standalone && TABS.indexOf(h) >= 0 ? h : "today";
+    /* 最初の画面：ホーム。まだ何も始めていない人には、選んだ言語のはじめの画面 */
+    UI.tab = !ENV.standalone && TABS.indexOf(h) >= 0 ? h : "home";
+    if (UI.tab === "home" && !hasData(S)) UI.tab = "today";
     window.__hanyuStarted = 1;
     useLang(S.lang, () => {
       try {
