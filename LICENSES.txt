@@ -1,10 +1,10 @@
-汉语文法｜中国語は文法から — 第三者の著作物とライセンス
+多言語学習（中国語・英語・韓国語） — 第三者の著作物とライセンス
 ====================================================================
 
-このアプリの解説・例文・練習問題・ピンイン・日本語訳は、このアプリのために
-作成したものです。次の2点は、第三者の成果物を利用しています。
+このアプリの解説・例文・練習問題・読み方・日本語訳は、このアプリのために
+作成したものです。次の5点は、第三者の成果物を利用しています。
 
-1. 単語帳（HSK1〜4級）の収録語と並び順
+1. 中国語の単語帳（HSK1〜4級）の収録語と並び順
    complete-hsk-vocabulary（https://github.com/drkameleon/complete-hsk-vocabulary）
    を参考にしました。ライセンスは次のとおりです。
 
@@ -131,3 +131,54 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 --------------------------------------------------------------------
+
+3. 英語の単語の選び方と並び順
+   次の語彙表を参考にしました。
+   The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University
+   of Foreign Studies. Retrieved from http://www.cefr-j.org/download.html
+   （https://github.com/openlanguageprofiles/olp-en-cefrj で配布されている
+   CEFR-J Vocabulary Profile 1.5 を使いました）
+
+4. 英語の発音記号
+   The CMU Pronouncing Dictionary（https://github.com/cmusphinx/cmudict）の
+   データを、日本の辞書でよく使われる書き方に直したものです。
+   ライセンスは次のとおりです。
+
+--------------------------------------------------------------------
+Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer. The contents of this
+file are deemed to be source code.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+this list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+This work was supported in part by funding from the Defense Advanced
+Research Projects Agency, the Office of Naval Research and the National
+Science Foundation of the United States of America, and by member companies
+of the Carnegie Mellon Sphinx Speech Consortium. We acknowledge the
+contributions of many volunteers to the expansion and improvement of this
+dictionary.
+
+THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY "AS IS" AND ANY
+EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY NOR ITS EMPLOYEES
+BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+--------------------------------------------------------------------
+
+5. 韓国語の単語の選び方
+   韓国の国立国語院（국립국어원）の「한국어 학습용 어휘 목록」（韓国語学習用
+   語彙目録、https://www.korean.go.kr）を参考にしました。
+   読み方・日本語訳・例文は、このアプリのために作りました。

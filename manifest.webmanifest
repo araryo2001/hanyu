@@ -1,13 +1,13 @@
 {
- "name": "汉语文法｜中国語は文法から",
- "short_name": "汉语文法",
+ "name": "多言語学習｜中国語・英語・韓国語",
+ "short_name": "多言語学習",
  "lang": "ja",
- "description": "中国語の文法を、発音からHSK6相当まで一通り学ぶための学習アプリ。",
+ "description": "中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#ffffff",
- "theme_color": "#d2382b",
+ "theme_color": "#ffffff",
  "icons": [
   {
    "src": "icon-192.png",

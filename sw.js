@@ -1,8 +1,8 @@
-/* 汉语文法：オフラインでも起動できるように、ページ一式を端末に保存する。
+/* 多言語学習：オフラインでも起動できるように、ページ一式を端末に保存する。
    VER は、公開するたびに index.html と同じ版にする（ブラウザーは、このファイルが変わったことで新しい版に気づく）。
    ・開いたとき … 新しい版が出ていないかを先に短い時間だけ確かめ、出ていれば新しい版を、なければ保存済みのものを表示する
    ・通信できないとき・遅いとき … 保存済みのものを表示する */
-var VER='2026.12.29-32';
+var VER='2026.12.30-33';
 var CACHE='hanyu-2';
 var PAGE=new URL('./',self.location.href).href;
 var FILES=['icon-180.png','icon-192.png','manifest.webmanifest'];
@@ -17,13 +17,33 @@ function get(u,mode){
     return {t:t,v:m&&/<\/html>\s*$/.test(t)?m[1]:''};
   });
 }
+/* 学んでいる言語のデータ（en-….txt など）を先に取っておく。
+   ページだけが新しくなって、データが無いまま通信できない所で開かれることがないようにする。
+   端末に前のデータが残っている言語＝学んでいる言語 とみなす */
+var DATA=/^(zh|en|ko)-[0-9a-f]+\.txt$/;
+function last(u){return new URL(u).pathname.split('/').pop()}
+function ahead(c,t){
+  var m=/<script[^>]* id="d-files">([^<]*)</.exec(t),n;
+  try{n=m?JSON.parse(m[1]):{}}catch(e){n={}}
+  return c.keys().then(function(ks){
+    var have=ks.map(function(k){return last(k.url)}).filter(function(f){return DATA.test(f)});
+    return Promise.all(Object.keys(n).map(function(l){
+      var f=n[l].f;
+      if(!f||have.indexOf(f)>=0||!have.some(function(x){return x.indexOf(l+'-')===0}))return;
+      return fetch(PAGE+f).then(function(r){if(!r.ok)throw new Error('http');return r.text()}).then(function(x){
+        if(!/\nend\s*$/.test(x))throw new Error('cut');
+        return c.put(PAGE+f,new Response(x,{headers:{'Content-Type':'text/plain; charset=utf-8'}}));
+      });
+    }));
+  });
+}
 /* 版 v 以上のページを保存する。near のときは、ブラウザーに残っているものが使えるかを先に見る */
 function save(c,v,near){
   var far=function(){return get(PAGE+'?v='+encodeURIComponent(v),'no-store')};
   return (near?get(PAGE,'force-cache').then(function(p){return num(p.v)>=num(v)?p:far()},far):far()).then(function(p){
     if(!p.v||num(p.v)<num(v))throw new Error('page');
     var res=new Response(p.t,{headers:{'Content-Type':'text/html; charset=utf-8','X-Hanyu':p.v}});
-    return c.put(PAGE,res.clone()).then(function(){return res});
+    return ahead(c,p.t).then(function(){return c.put(PAGE,res.clone())}).then(function(){return res});
   });
 }
 /* いま公開されている版（このファイルの VER を読むだけなので、通信はわずか） */
