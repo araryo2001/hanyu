@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>多言語学習｜中国語・英語・韓国語</title>
 <meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.30-41">
+<meta name="hanyu-version" content="2026.12.30-42">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -1352,20 +1352,46 @@ textarea.inp {
   padding: 0 8px;
   white-space: nowrap;
 }
+/* 小さい画面で字を大きくしているとき、ボタンの中の字が折り返したり、はみ出したりしない大きさまで */
+.s-foot > .btn,
+.fb-btn > .btn {
+  font-size: min(calc(16px * var(--fz)), 5vw);
+}
 .s-foot > .btn + .btn {
   margin-left: 10px;
 }
+/* 「わからない」：答えるボタンより目立たせない */
+.s-foot > .btn.idk {
+  border-color: var(--line);
+  color: var(--mute);
+}
+.s-foot > .btn.idk:not(:only-child) {
+  flex: 0 1 auto;
+  padding: 0 14px;
+}
+/* 答え合わせ：長い答えは、答えの所（.fb-b）だけが動く。「次へ」は、いつも見えている */
 .s-foot.fb {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-top: 4px solid var(--jade);
   background: var(--jade-09);
   max-width: none;
+}
+.s-foot.fb.na {
+  border-color: var(--mute);
+  background: var(--soft);
+}
+.na .fb-h {
+  color: var(--ink);
 }
 .s-foot.fb.ng {
   border-color: var(--bad);
   background: var(--bad-08);
 }
 .s-foot.fb > * {
+  flex: none;
+  width: 100%;
   max-width: 688px;
   margin-left: auto;
   margin-right: auto;
@@ -1389,6 +1415,19 @@ textarea.inp {
 }
 .fb-say > * + * {
   margin-left: 8px;
+}
+/* 左右の余白の分だけ、広く取っておく（語の両わきのすき間がはみ出して、横に動いてしまわないように） */
+.s-foot.fb > .fb-b {
+  flex: 0 1 auto;
+  align-self: center;
+  width: calc(100% + 32px);
+  max-width: 720px;
+  margin-left: -16px;
+  margin-right: -16px;
+  padding: 0 16px;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .fb-b .zhl {
   font-size: calc(22px * var(--fz));
@@ -1670,8 +1709,33 @@ body.dragging {
   display: inline-block;
   max-width: 100%;
 }
+.ch,
+.task .tb .tt .ch {
+  display: inline-block;
+  max-width: 100%;
+}
+/* 一覧：上に形、下に意味。まだ学んでいない項目には、印を付けない */
+.plist .tm,
+.plist .ts {
+  display: block;
+}
+.plist .tm {
+  font-weight: 600;
+}
+.plist .ts {
+  margin-top: 2px;
+  font-size: calc(14px * var(--fz));
+  color: var(--mute);
+}
+.plist .st.s0 {
+  display: none;
+}
 .tt {
+  display: block;
   font-style: normal;
+}
+.tt + .tt {
+  margin-top: 6px;
 }
 .task .tb .tt .tp {
   display: inline;
@@ -2313,6 +2377,9 @@ body[data-tone="1"] .vtone .n {
   font-size: calc(22px * var(--fz));
   margin: 14px 0 6px;
 }
+.donec > .btn {
+  margin: 20px 0 8px;
+}
 .okmark {
   width: 84px;
   height: 84px;
@@ -2458,8 +2525,34 @@ body[data-tone="1"] .vtone .n {
 .sch + #wmain {
   padding-top: 20px;
 }
-#wmain > h2:first-child {
+#wmain > h2:first-child,
+#wmain > .seg:first-child {
   margin-top: 0;
+}
+/* 「単語｜熟語・表現」の切り替え */
+.seg {
+  display: flex;
+  margin: 12px 0 14px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--soft);
+}
+.seg > button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-weight: 700;
+  font-size: calc(15px * var(--fz));
+  color: var(--mute);
+  white-space: nowrap;
+}
+.seg > button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0, 0, 0, .12);
 }
 /* 単語帳の一覧と、そこから開くページ */
 .bks button {
@@ -3074,7 +3167,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.30-41';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.30-42';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -3093,7 +3186,7 @@ body[data-gh="0"] .ghn {
 })();
 
 </script>
-<script type="application/json" id="d-files">{"zh":{"n":180,"w":5126,"d":{"hsk1":181,"hsk2":206,"hsk3":357,"hsk4":646,"a5":1368,"a6":2368}},"en":{"n":180,"w":10110,"d":{"e5":818,"e4":576,"e3":666,"e25":897,"e25p":660,"e2":1859,"e15":2201,"e1":2194,"t6":1262,"t8":1270,"t9":1414,"i6":1907,"i7":2161,"f8":1895,"f10":2346},"m":[[128,1442],[1,817],[20544,814],[10784,558],[21568,548],[2,437],[32,379],[544,372],[4,369],[20608,348],[10512,295],[64,274],[10504,263],[8,263],[260,236],[10272,207],[1088,203],[1152,195],[21632,185],[264,163],[10248,135],[16,128],[21536,127],[258,123],[10256,113],[10304,100],[20512,96],[576,95],[272,93],[16384,92],[10816,85],[1024,77],[16448,48],[512,45],[10500,44],[520,38],[1056,34],[2592,27],[16512,23],[20480,22],[17472,14],[10244,12],[8736,12],[8224,11],[16416,11],[5184,11],[17440,10],[10498,9],[10760,8],[2312,7],[528,7],[10768,7],[8456,6],[8464,6],[2320,6],[2080,5],[2568,4],[8200,4],[8256,4],[2306,3],[2576,3],[10242,2],[8194,2],[2052,2],[11016,2],[8712,2],[2056,2],[5152,2],[288,2],[257,1],[2308,1],[8196,1],[516,1],[16400,1],[8208,1],[31264,1],[11040,1],[3104,1],[7200,1],[29728,1],[10528,1],[1600,1],[2624,1],[28736,1],[30784,1],[4160,1],[17408,1],[21504,1],[5120,1],[17536,1]],"f":"en-44eefcbc55.txt"},"ko":{"n":180,"w":6124,"d":{"a1":623,"a2":1003,"a3":1255,"a4":1347,"a5":1896},"f":"ko-cfc5a5a6e2.txt"}}</script>
+<script type="application/json" id="d-files">{"zh":{"n":180,"w":5126,"d":{"hsk1":181,"hsk2":206,"hsk3":357,"hsk4":646,"a5":1368,"a6":2368}},"en":{"n":131,"w":10936,"d":{"e5":852,"e4":629,"e3":752,"e25":959,"e25p":680,"e2":2070,"e15":2448,"e1":2307,"t6":1357,"t8":1367,"t9":1482,"i6":2034,"i7":2292,"f8":2022,"f10":2477},"gone":{"3-10":"","3-19":"","4-05":"4-06","4-09":"","4-11":"3-30","4-12":"","4-14":"","4-15":"","4-16":"","4-17":"","4-19":"","4-21":"","4-22":"","4-23":"","4-24":"","4-25":"","4-26":"","4-27":"","4-28":"","4-31":"","4-32":"","4-33":"","4-36":"","5-01":"","5-02":"","5-03":"","5-04":"","5-05":"4-40","5-06":"4-38","5-07":"4-37","5-08":"3-21","5-09":"","5-10":"","5-11":"","5-12":"","5-13":"","5-14":"","5-15":"","5-16":"","5-17":"","5-18":"","5-19":"","5-20":"","5-21":"","5-22":"4-40","5-23":"4-39","5-24":"3-20","5-25":"4-02","5-26":"","5-27":"","5-28":"4-34","5-29":"","5-30":"","5-31":""},"m":[[128,1518],[20544,876],[1,851],[21568,586],[10784,579],[2,471],[32,451],[544,448],[4,404],[64,400],[20608,376],[10512,297],[10504,281],[8,280],[260,264],[10272,249],[1088,224],[1152,201],[21632,188],[264,180],[10248,145],[258,140],[16,133],[21536,127],[10256,122],[10304,100],[272,97],[20512,96],[576,95],[16384,92],[10816,85],[1024,77],[10500,52],[16448,48],[512,45],[520,38],[1056,34],[10244,27],[2592,27],[16512,23],[20480,22],[17472,14],[8736,12],[8224,11],[16416,11],[5184,11],[10498,10],[17440,10],[10760,8],[2312,7],[528,7],[10768,7],[8456,6],[8464,6],[2320,6],[2080,5],[2568,4],[8200,4],[8256,4],[2306,3],[10242,3],[2576,3],[8194,2],[2052,2],[11016,2],[8712,2],[2056,2],[5152,2],[288,2],[257,1],[2308,1],[8196,1],[516,1],[16400,1],[8208,1],[31264,1],[11040,1],[3104,1],[7200,1],[29728,1],[10528,1],[1600,1],[2624,1],[28736,1],[30784,1],[4160,1],[17408,1],[21504,1],[5120,1],[17536,1]],"f":"en-1584b0a50f.txt"},"ko":{"n":180,"w":6124,"d":{"a1":623,"a2":1003,"a3":1255,"a4":1347,"a5":1896},"f":"ko-cfc5a5a6e2.txt"}}</script>
 <script type="text/plain" id="d-zh">
 decks	[{"k":"hsk1","t":"HSK1級レベル","n":181},{"k":"hsk2","t":"HSK2級レベル","n":206},{"k":"hsk3","t":"HSK3級レベル","n":357},{"k":"hsk4","t":"HSK4級レベル","n":646},{"k":"a5","t":"HSK5級レベル","n":1368},{"k":"a6","t":"HSK6級レベル","n":2368}]
 g0	[{"id":"0-01","t":"声調（音の高さの動き）","ex":[["妈， 麻， 马， 骂。","mā má mǎ mà","mā・má・mǎ・mà：お母さん・麻・馬・叱る","","お母さん 麻 馬 しかる"],["汤， 糖， 躺， 烫。","tāng táng tǎng tàng","tāng・táng・tǎng・tàng：スープ・砂糖・横になる・熱い","","スープ 砂糖 横になる 熱い"],["妈妈","mā ma","お母さん（2音節目は軽声）","","お母さん"],["你 好！","nǐ hǎo","こんにちは","","あなた よい"]],"q":[{"k":"t","z":"妈","p":"mā"},{"k":"t","z":"骂","p":"mà"},{"k":"t","z":"糖","p":"táng"},{"k":"t","z":"马","p":"mǎ"},{"k":"m","q":"第3声の基本的な発音はどれですか。","o":["低く抑える","高く平らに保つ","高い所から一気に下げる"]},{"k":"t","z":"烫","p":"tàng"}],"xf":[[],[],[],[]],"k":"中国語は、音の高さの動き（声調）が違うと、別の語になります。","u":[{"h":["","4つの声調"],"c":[{"v":0},{"t":"第1声は高いまま。第2声は「えっ？」と上げる。第3声は低く抑える。第4声は「まあ！」と言い切るように下げる。"},{"e":0},{"e":1}]},{"h":["","短く軽い音（軽声）"],"c":[{"e":2},{"t":"高さの印がない音です。前の音に軽く添えます。"}]},{"h":["","ピンイン（漢字の上のローマ字）"],"c":[{"e":3},{"t":"読み方を表します。ā á ǎ à の印が、高さの動きです。「設定」で、声調ごとに色を付けられます。"}]}],"viz":[{"k":"tone"}]},{"id":"0-02","t":"日本語にない母音（e・ü・u・i）","ex":[["喝 茶","hē chá","お茶を飲む（e と a）","","飲む お茶"],["我 饿 了。","wǒ è le","お腹がすきました（o と e）","","私 おなかがすく になった"],["女儿 去 学校。","nǚ ér qù xué xiào","娘は学校へ行く（ü の音：nǚ・qù・xué）","","娘 行く 学校"],["四 十 四","sì shí sì","44（si と shi の i）","","4 10 4"],["五 本 书。","wǔ běn shū","5冊の本（wǔ・shū）","","5 冊 本"]],"q":[{"k":"m","au":"去","q":"聞こえた発音はどれですか。","o":["qù","chù","qì"]},{"k":"m","au":"饿","q":"聞こえた発音はどれですか。","o":["è","ài","òu"]},{"k":"m","q":"「緑」を表す {{绿|lǜ}} のピンインはどれですか。","o":["lǜ","lù","liù"]},{"k":"m","q":"ピンイン xue の u は、実際にはどの母音ですか。","o":["ü","u","o"]}],"xf":[[],[],[],[],[]],"k":"口の形に気をつける母音は、e・ü・u と、zhi・si などの i です。","u":[{"h":["","e は「エ」ではない"],"c":[{"e":0},{"e":1},{"t":"口を半開きにして、喉の奥で「オ」と「ウ」の間の音を出します。"},{"t":"ie・üe・ei の e だけは「エ」に近い音です（{{谢谢|xiè xie}}・{{学|xué}}）。"}]},{"h":["","ü は「ウ」の口で「イ」"],"c":[{"e":2},{"t":"j・q・x・y の後ろでは、点を省いて u と書きます（{{去|qù}}・{{鱼|yú}}）。"}]},{"h":["","u は唇を突き出す「ウ」"],"c":[{"e":4},{"t":"日本語の「ウ」より、唇を強く丸めます。"}]},{"h":["","zhi・shi・si の i は「イ」ではない"],"c":[{"e":3},{"t":"zh・ch・sh・r・z・c・s の口の形のまま出す、あいまいな音です（{{是|shì}}・{{四|sì}}）。"}]}]},{"id":"0-03","t":"息を強く出す音・抑える音","ex":[["爸爸 怕 狗。","bà ba pà gǒu","父は犬を怖がる（b と p）","","父 怖がる 犬"],["大 兔子","dà tù zi","大きなウサギ（d と t）","","大きい ウサギ"],["哥哥 喝 可乐。","gē ge hē kě lè","兄はコーラを飲む（g と k）","","兄 飲む コーラ"],["七 只 鸡","qī zhī jī","7羽のニワトリ（q と j）","","7 羽 ニワトリ"]],"q":[{"k":"m","au":"兔子","q":"聞こえた発音はどれですか。","o":["tùzi","dùzi","kùzi"]},{"k":"m","au":"跑","q":"聞こえた発音はどれですか。","o":["pǎo","bǎo","mǎo"]},{"k":"m","q":"息を強く出す音の組はどれですか。","o":["p・t・k・q・ch・c","b・d・g・j・zh・z","m・n・l・r"]},{"k":"m","au":"菜","q":"聞こえた発音はどれですか。","o":["cài","zài","sài"]}],"xf":[[],[],[],[]],"k":"中国語は「濁るかどうか」ではなく、「息を強く出すかどうか」で音を分けます。","u":[{"c":[{"v":0}]},{"h":["","息を抑える音（b・d・g…）"],"c":[{"e":0},{"e":1},{"t":"濁った音ではありません。そっと出す「パ・タ・カ」に近い音です。"}]},{"h":["","息を強く出す音（p・t・k…）"],"c":[{"e":2},{"e":3},{"t":"口の前の紙が揺れるくらい、息を出します。{{八|bā}} と {{怕|pà}}、{{大|dà}} と {{他|tā}} を聞き比べてください。"}]}],"viz":[{"k":"vs","c":[{"h":"b d g j zh z","s":"息を抑える","j":"紙は揺れない。濁らせず、そっと「パ・タ・カ」"},{"h":"p t k q ch c","s":"息を強く出す","j":"紙が揺れる。破裂させるように「パッ・タッ・カッ」"}]}]},{"id":"0-04","t":"「ジ・チ・シ」に聞こえる3組の音","ex":[["我 是 日本人。","wǒ shì rì běn rén","私は日本人です（sh・r）","","私 です 日本人"],["请 进， 请 坐。","qǐng jìn qǐng zuò","どうぞ入って、座ってください（q・j・z）","","どうぞ 入る どうぞ 座る"],["四 是 四， 十 是 十。","sì shì sì shí shì shí","4は4、10は10（s と sh）","","4 です 4 10 です 10"],["吃 饭， 喝 水。","chī fàn hē shuǐ","ご飯を食べ、水を飲む（ch・sh）","","食べる ご飯 飲む 水"]],"q":[{"k":"m","au":"知道","q":"聞こえた発音はどれですか。","o":["zhīdào","jīdào","zīdào"]},{"k":"m","au":"西","q":"聞こえた発音はどれですか。","o":["xī","shī","sī"]},{"k":"m","au":"热","q":"聞こえた発音はどれですか。","o":["rè","lè","yè"]},{"k":"m","q":"舌先をそり上げて出す音の組はどれですか。","o":["zh・ch・sh・r","j・q・x","z・c・s"]}],"xf":[[],[],[],[]],"k":"日本語の「ジ・チ・シ」に聞こえる音が、舌の位置で3つの組に分かれます。","u":[{"h":["","zh・ch・sh・r（舌先を上にそらす）"],"c":[{"e":0},{"e":3},{"t":"「ジ・チ・シ」よりこもった音です。r は巻き舌ではなく、sh の口の形のまま声を出します（{{热|rè}}・{{人|rén}}）。"}]},{"h":["","j・q・x（舌先は下の歯の裏）"],"c":[{"e":1},{"t":"日本語の「ジ・チ・シ」に近い音です。"}]},{"h":["","z・c・s（舌先は上の歯の裏）"],"c":[{"e":2},{"t":"「ツ・ス」の仲間です。zi・ci・si は「ズー・ツー・スー」に近く聞こえます。"}]}]},{"id":"0-05","t":"2つの「ン」と、つづりの決まり","ex":[["饭， 放。","fàn fàng","fàn・fàng：ご飯・置く","","ご飯 置く"],["今天 很 冷。","jīn tiān hěn lěng","今日は寒い（jīn・tiān・hěn・lěng）","","今日 (とても) 寒い"],["我 想 看 电影。","wǒ xiǎng kàn diàn yǐng","映画が見たい（xiǎng・kàn・diàn・yǐng）","","私 したい 見る 映画"],["六 月 九 号","liù yuè jiǔ hào","6月9日（liù・yuè・jiǔ）","","6 月 9 日"]],"q":[{"k":"m","au":"放","q":"聞こえた発音はどれですか。","o":["fàng","fàn","fèn"]},{"k":"m","au":"新","q":"聞こえた発音はどれですか。","o":["xīn","xīng","xiān"]},{"k":"m","q":"{{天|tiān}} のピンイン tiān の読み方に近いのはどれですか。","o":["ティエン","ティアン","テン"]},{"k":"m","q":"{{六|liù}} のピンイン liù は、もとはどの母音の組み合わせですか。","o":["i ＋ ou","i ＋ u","ü ＋ u"]}],"xf":[[],[],[],[]],"k":"日本語の「ン」は、中国語では -n と -ng の2つに分かれます。","u":[{"h":["","-n と -ng"],"c":[{"v":0},{"e":0},{"e":1},{"e":2},{"t":"日本の漢字の音が「ン」で終わる字は -n、「ウ・イ」で終わる字は -ng が多いです（{{山|shān}} サン、{{上|shàng}} ジョウ）。"}]},{"h":["","つづりの決まり"],"c":[{"e":3},{"t":"iu・ui・un は、iou・uei・uen を縮めた書き方です（{{六|liù}}・{{对|duì}}・{{春|chūn}}）。"},{"t":"ian は「イエン」と読みます（{{天|tiān}}）。"},{"t":"i・u・ü で始まる音は、y・w を使って書きます（{{一|yī}}・{{五|wǔ}}・{{月|yuè}}）。"}]}],"viz":[{"k":"vs","c":[{"h":"-n","s":"舌先を上の歯茎につけて止める","ex":"{{饭|fàn}}（ご飯）","j":"「案内」のン"},{"h":"-ng","s":"舌先はつけず、鼻へ抜く","ex":"{{放|fàng}}（置く）","j":"「案外」のン"}]}]},{"id":"0-06","t":"声調が変わるとき（第3声・不・一）","ex":[["你 好， 很 高兴 认识 你。","nǐ hǎo hěn gāo xìng rèn shi nǐ","こんにちは、お会いできてうれしいです","","あなた よい (とても) うれしい 知り合う あなた"],["我 不 是 老师， 我 不 喝 酒。","wǒ bú shì lǎo shī wǒ bù hē jiǔ","私は先生ではありません。お酒は飲みません","","私 ではない~2 先生 私 ない 飲む 酒"],["一 个 人， 一 天， 第一 次","yí gè rén yì tiān dì yī cì","1人・1日・1回目","","1 人の 人 1 日 1番目の 回"],["我们 在 哪儿 吃 饭？","wǒ men zài nǎ r chī fàn","私たちはどこでご飯を食べますか","","私たち で どこ 食べる ご飯"]],"q":[{"k":"m","q":"{{不是|bú shì}} の「不」は実際には第何声で発音しますか。","o":["第2声（bú）","第4声（bù）","軽声（bu）"]},{"k":"m","q":"{{一 天|yì tiān}} の「一」は実際には第何声で発音しますか。","o":["第4声（yì）","第1声（yī）","第2声（yí）"]},{"k":"m","q":"{{你 好|nǐ hǎo}} の「你」は実際には第何声で発音しますか。","o":["第2声","第3声","第4声"]},{"k":"m","q":"{{一 个|yí gè}} の「一」は実際には第何声で発音しますか。","o":["第2声（yí）","第4声（yì）","第1声（yī）"]}],"xf":[[],[1,5],[0,3,5],[0,2]],"k":"声調は、後ろに続く音によって変わることがあります。","u":[{"c":[{"v":0}]},{"h":["","第3声が2つ続くと、前が第2声に"],"c":[{"e":0},{"t":"書き方は変えません。発音だけを変えます。"}]},{"h":["{{不|bù}} と {{一|yī}} は、後ろの音で変わる",""],"c":[{"e":1},{"e":2},{"t":"このアプリでは、実際に発音する声調で書いてあります。"}]},{"h":["","軽い音と、舌をそらす r"],"c":[{"e":3},{"t":"{{妈妈|mā ma}} の2つ目は短く軽い音、{{哪儿|nǎ r}} の最後は舌をそらす音です。"}]}],"viz":[{"k":"map","rows":[["第3声＋第3声","第2声＋第3声","{{你 好|nǐ hǎo}} は ní hǎo と発音"],["{{不|bù}} ＋ 第4声","bú","{{不 是|bú shì}}・{{不 去|bú qù}}"],["{{一|yī}} ＋ 第4声","yí","{{一 个|yí gè}}"],["{{一|yī}} ＋ 第1・2・3声","yì","{{一 天|yì tiān}}・{{一 年|yì nián}}・{{一起|yì qǐ}}"]],"y":{"你 好":"あなた よい","不 是":"ではない~2","不 去":"ない 行く","一 个":"1 個","一 天":"1 日","一 年":"1 年","一起":"一緒に"}}]},{"id":"0-07","t":"簡体字の見分け方","ex":[["我 买 书。","wǒ mǎi shū","私は本を買います（買・書）","","私 買う 本"],["他 说 汉语。","tā shuō hàn yǔ","彼は中国語を話します（説・漢語）","","彼 話す 中国語"],["这 是 电话。","zhè shì diàn huà","これは電話です（這・電話）","","これ です 電話"],["开 门， 关 门。","kāi mén guān mén","ドアを開ける、ドアを閉める（開・関・門）","","開ける ドア 閉める ドア"],["我 走 路 去 学校。","wǒ zǒu lù qù xué xiào","私は歩いて学校に行きます。","","私 歩く~2 行く 学校"]],"q":[{"k":"m","q":"{{书|shū}} に対応する日本の漢字はどれですか。","o":["書","事","車"]},{"k":"m","q":"{{买|mǎi}} に対応する日本の漢字はどれですか。","o":["買","売","頭"]},{"k":"m","q":"{{说话|shuō huà}} を日本の漢字で書くとどうなりますか。","o":["説話","読語","設計"]},{"k":"m","q":"中国語の {{走|zǒu}} の意味はどれですか。","o":["歩く","走る","去る"]}],"xf":[[],[],[],[],[]],"k":"簡体字は、日本の漢字と形が違っても、略し方に決まりがあります。","u":[{"h":["","字の一部が決まった形になる"],"c":[{"v":0},{"e":1},{"e":3}]},{"h":["","字の全体が変わる"],"c":[{"e":0},{"e":2},{"t":"{{东|dōng}}＝東、{{卖|mài}}＝売、{{头|tóu}}＝頭、{{长|cháng}}＝長、{{开|kāi}}＝開、{{关|guān}}＝関、{{机|jī}}＝機"},{"t":"{{个|gè}}＝個、{{几|jǐ}}＝幾、{{还|hái}}＝還、{{习|xí}}＝習、{{听|tīng}}＝聴"}]},{"h":["","同じ字でも、意味が違う"],"c":[{"e":4},{"t":"{{走|zǒu}} は「歩く」です。{{手纸|shǒu zhǐ}}＝トイレットペーパー、{{汽车|qì chē}}＝自動車。"}]}],"viz":[{"k":"map","rows":[["讠","言","{{说|shuō}}＝説　{{话|huà}}＝話"],["饣","食","{{饭|fàn}}＝飯"],["钅","金","{{钱|qián}}＝銭"],["门","門","{{问|wèn}}＝問"],["纟","糸","{{红|hóng}}＝紅"],["页","頁","{{顺|shùn}}＝順"]]}]}]
@@ -3116,7 +3209,7 @@ end
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.30-41";
+  const VER = "2026.12.30-42";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -3157,9 +3250,9 @@ end
       tts: "en-US", vr: /^en[-_]US/i, vp: /./, vn: /Samantha|Ava|Allison|Aria|Jenny|Google|Zira/i,
       rd: "発音記号", abc: "ABC順", min: 3, lv0: "音",
       hello: "Hello! Let's learn English.", hr: "",
-      about: "発音から英検1級・TOEIC 900まで",
+      about: "発音から英検1級・TOEIC 900の単語まで",
       h1: "英語は、<br>文の形から。",
-      lead: (n) => "発音から、英検準1級・TOEIC 900のレベルまで、文法を" + n + "項目に整理しました。短い解説と例文で一通り学び、間隔を空けた復習で長期記憶に定着させます。単語は、英検・TOEIC・IELTS・TOEFLの単語帳で増やします。",
+      lead: (n) => "発音と、文を読み書きする基礎の形を、" + n + "項目に整理しました。短い解説と例文で一通り学び、間隔を空けた復習で長期記憶に定着させます。単語と熟語は、英検・TOEIC・IELTS・TOEFLの単語帳で増やします。",
       zero: ["はじめから順に学ぶ", "発音と、基本の言い方から始めます"],
       pv: ["I can play the guitar.", "ai kən plei ðə ɡitɑ́ːr", { g: [1], y: "私は できる 弾く その ギターを" }, "私はギターを弾けます。（「can」の例文）"],
       gq: "can、〜したことがある、比べる", vq: "英語・意味",
@@ -3223,21 +3316,32 @@ end
   const KEY = "hanyu.v1";
   /* 記録 S：中国語の進み具合は、前の版と同じ場所（いちばん上）に置く。ほかの言語は S.x[言語] に、同じ形で置く。
      P＝いま学んでいる言語の進み具合。読みの出し方・声・1 日の量は言語ごと（P.set）、ほかの設定は共通（S.set） */
-  const DEF = () => ({ v: 1, t: 0, ep: 0, lang: "", ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, hp: 2, cb: "", cg: "", cp: "", newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {}, x: {} });
-  const DEFX = (l) => ({ ob: 0, lvl: 0, vp: 0, set: Object.assign({ py: 1, rd: 0, rate: 0.9, voice: "", newG: 3, cap: 20, newW: 10 }, LANGS[l].set), g: {}, w: {}, cw: [], dk: {}, log: {} });
+  const DEF = () => ({ v: 1, t: 0, ep: 0, lang: "", ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, hp: 2, cb: "", cg: "", cp: "", newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {}, ms: {}, x: {} });
+  const DEFX = (l) => ({ ob: 0, lvl: 0, vp: 0, set: Object.assign({ py: 1, rd: 0, rate: 0.9, voice: "", newG: 3, cap: 20, newW: 10 }, LANGS[l].set), g: {}, w: {}, cw: [], dk: {}, log: {}, ms: {} });
   const LKEY = { py: 1, rd: 1, rate: 1, voice: 1, newG: 1, cap: 1, newW: 1 };
   const XL = ["en", "ko"];
   let S = DEF(), P = S, saveOK = true;
   const setOf = (k) => LKEY[k] ? P.set : S.set;
   const progOf = (l) => l === "zh" ? S : S.x[l];
   const tidy = (p) => {
-    for (const k of ["g", "w", "dk", "log"]) if (!p[k] || typeof p[k] !== "object") p[k] = {};
+    for (const k of ["g", "w", "dk", "log", "ms"]) if (!p[k] || typeof p[k] !== "object") p[k] = {};
     if (!Array.isArray(p.cw)) p.cw = [];
     return p;
   };
   /* 版 -39 で、英語の単語帳を試験ごとに分け直した。前の版で「出題しない」にした単語帳がある人は、中身が近い新しい単語帳に引き継ぐ。
      増えた単語帳（0 の行）には、外した語も入っているので、その人には外した状態で渡す（あとから自分で選べる） */
   const OLDBK = { a1: ["e5"], a2: ["e4", "e3"], a3: ["e25", "e25p"], a4: ["e2"], a5: ["e15"], 0: ["e1", "t6", "t8", "t9", "i6", "i7", "f8", "f10"] };
+  /* 版 -42 で、文法の項目をまとめ直した。なくした項目（FILES[言語].gone＝{前の番号: まとめた先}）の記録は、そのまま残しておく。
+     まとめた先にまだ記録がなければ、そこへ写す */
+  function carryG(l) {
+    const g = progOf(l).g, x = FILES[l].gone || {};
+    for (const a in x) if (x[a] && g[a] && g[a][0] > 0 && !g[x[a]]) g[x[a]] = g[a].slice();
+  }
+  /* 言語 l で学んだ文法の番号（なくした項目は数えない） */
+  const gDone = (l) => {
+    const g = progOf(l).g, x = FILES[l].gone || {};
+    return Object.keys(g).filter((k) => g[k][0] > 0 && !(k in x));
+  };
   function adopt(o) {
     S = Object.assign(DEF(), o);
     S.set = Object.assign(DEF().set, o.set || {});
@@ -3258,6 +3362,7 @@ end
     });
     /* 言語の指定がない記録は、中国語だけだったころのもの */
     if (!LANGS[S.lang]) S.lang = hasP(S) ? "zh" : "";
+    LIDS.forEach(carryG);
     P = progOf(S.lang || "zh");
   }
   function loadLocal() {
@@ -3480,7 +3585,7 @@ end
         return;
       }
       const slim = (d) => Object.assign({}, S, d, { x: XL.reduce((a, l) => (hasP(S.x[l]) && (a[l] = Object.assign({}, S.x[l], d)), a), {}) });
-      const tries = [slim({}), slim({ log: {} }), Object.assign(slim({ log: {}, w: {} }), { cut: 1 })];
+      const tries = [slim({}), slim({ log: {}, ms: {} }), Object.assign(slim({ log: {}, ms: {}, w: {} }), { cut: 1 })];
       const step = (i) => i >= tries.length ? Promise.resolve("") : this.pack(tries[i]).then((t) => t.length <= 16e3 ? t : step(i + 1));
       step(0).then((t) => {
         if (n !== this.seq) return;
@@ -3574,12 +3679,14 @@ end
           for (let i = 0; i < 5; i++) a[i] = Math.max(a[i] || 0, b[i] || 0);
         }
       }
+      if (q.ms && typeof q.ms === "object") for (const k in q.ms) if (Array.isArray(q.ms[k]) && !p.ms[k]) p.ms[k] = q.ms[k];
       if (q.vp) p.vp = 1;
       if (q.ob) p.ob = 1;
       if ((q.lvl || 0) > (p.lvl || 0)) p.lvl = q.lvl;
     };
     join(S, o);
     if (o.x && typeof o.x === "object") XL.forEach((l) => o.x[l] && typeof o.x[l] === "object" && join(S.x[l], o.x[l]));
+    LIDS.forEach(carryG);
     S.ep = Date.now();
     return true;
   }
@@ -3686,7 +3793,8 @@ end
       return Promise.all(LIDS.filter((l) => n[l] && n[l].f && (l === S.lang || hasP(progOf(l)))).map((l) => this.file(n[l].f)));
     }
   };
-  let TOC = null, ORDER = [], TITLE = {}, KEYS = {}, LVMAP = {}, MAXLV = 0;
+  /* NO＝画面に出す番号（レベルの中の何番目か）。中の番号は、なくした項目の分が抜けていて、続いていない */
+  let TOC = null, ORDER = [], TITLE = {}, KEYS = {}, NO = {}, LVMAP = {}, MAXLV = 0;
   let PT = {}, LVD = {}, DC = {};
   function getJSON(k) {
     if (DC[k]) return DC[k];
@@ -3740,6 +3848,7 @@ end
     DC = {};
     TITLE = {};
     KEYS = {};
+    NO = {};
     LVMAP = {};
     MAXLV = 0;
     ORDER = [];
@@ -3747,6 +3856,12 @@ end
     if (Pack.d[l]) {
       TOC = getJSON("toc");
       ORDER = TOC.pts.map((p) => p[0]);
+      const c = {};
+      ORDER.forEach((id) => {
+        const l = lvOf(id);
+        c[l] = (c[l] || 0) + 1;
+        NO[id] = l + "-" + (c[l] < 10 ? "0" : "") + c[l];
+      });
       TOC.pts.forEach((p) => {
         TITLE[p[0]] = p[1];
         KEYS[p[0]] = p[2] || "";
@@ -3756,7 +3871,7 @@ end
         if (x.lv > MAXLV) MAXLV = x.lv;
       });
     }
-    Object.assign(UI, { glv: P.ob && P.lvl > 1 && P.lvl <= MAXLV ? P.lvl : LVMAP[1] ? 1 : 0, gq: "", vq: "", wb: "", wi: "", wp: 0, pick: false });
+    Object.assign(UI, { glv: P.ob && P.lvl > 1 && MAXLV ? Math.min(P.lvl, MAXLV) : LVMAP[1] ? 1 : 0, gq: "", vq: "", wb: "", wk: "0", wi: "", wp: 0, pick: false });
     Place.pool = null;
     V.init();
     TTS.pick();
@@ -3765,7 +3880,7 @@ end
   /* 言語を選ぶボタン：3 つの言語と、それぞれの進み具合 */
   function langHTML() {
     return LIDS.map((l) => {
-      const o = LANGS[l], p = progOf(l), n = Object.keys(p.g).filter((k) => p.g[k][0] > 0).length, m = Object.keys(p.w).filter((k) => p.w[k][0] > 0).length;
+      const o = LANGS[l], p = progOf(l), n = gDone(l).length, m = Object.keys(p.w).filter((k) => p.w[k][0] > 0).length;
       const sub = hasP(p) ? "学習済み：文法 " + n + " / " + FILES[l].n + "項目" + (m ? "・単語 " + m + "語" : "") : o.about + "（文法" + FILES[l].n + "項目・単語" + FILES[l].w + "語" + "）";
       return '<button class="choice lgc' + (l === S.lang ? " main" : "") + '" data-act="lang-to" data-l="' + l + '"' + (l === S.lang ? ' aria-current="true"' : "") + '><b>' + o.name + '<i lang="' + o.tag + '">' + o.own + "</i></b><span>" + sub + "</span></button>";
     }).join("");
@@ -3849,11 +3964,8 @@ end
     return f.m.reduce((a, x) => x[0] & on ? a + x[1] : a, 0);
   }
   function dayOf(l) {
-    const p = progOf(l), f = FILES[l], t = day(), lg = p.log[t] || [], box = (o) => {
-      const a = Object.keys(o).filter((k) => o[k][0] > 0);
-      return [a.length, a.filter((k) => o[k][1] <= t).length];
-    };
-    const g = box(p.g), w = box(p.w), on = p.cw.length + onN(l), off = Object.keys(f.d).some((k) => p.dk[k] === 0);
+    const p = progOf(l), f = FILES[l], t = day(), lg = p.log[t] || [], box = (o, a) => [a.length, a.filter((k) => o[k][1] <= t).length];
+    const g = box(p.g, gDone(l)), w = box(p.w, Object.keys(p.w).filter((k) => p.w[k][0] > 0)), on = p.cw.length + onN(l), off = Object.keys(f.d).some((k) => p.dk[k] === 0);
     if (off && l === S.lang && V.seq.length) V.rest();
     const rest = off && p.rw != null ? p.rw : Math.max(off && on ? p.set.newW : 0, on - w[0]), vt = off ? w[0] + rest : on;
     const rev = Math.min(g[1], Math.max(0, p.set.cap - (lg[1] || 0))), nw = Math.max(0, Math.min(p.set.newG - (lg[0] || 0), f.n - g[0]));
@@ -4171,7 +4283,8 @@ end
   function autoL(p, ei) {
     const lv = lvOf(p.id), cands = p.ex.map((e2, i) => i).filter((i) => p.ex[i][0].split(" ").length >= LG.min);
     if (!cands.length) return null;
-    const e = p.ex[ei == null ? cands[rnd(cands.length)] : ei];
+    if (ei == null) ei = cands[rnd(cands.length)];
+    const e = p.ex[ei];
     const others = [];
     for (const q of LVD[lv] || []) if (q.id !== p.id) for (const x of q.ex) others.push(x[2]);
     const own = p.ex.map((x) => x[2]).filter((j) => j !== e[2]);
@@ -4182,13 +4295,14 @@ end
       if (j !== e[2] && d.indexOf(j) < 0) d.push(j);
     }
     if (d.length < 2) return null;
-    return { k: "L", z: e[0], p: e[1], j: e[2], y: e[4], o: [e[2]].concat(d) };
+    return { k: "L", ei, z: e[0], p: e[1], j: e[2], y: e[4], o: [e[2]].concat(d) };
   }
-  function autoT(p) {
-    const c = p.ex.filter((e2) => e2[0].split(" ").length >= LG.min);
+  function autoT(p, ei) {
+    const c = p.ex.map((e2, i) => i).filter((i) => p.ex[i][0].split(" ").length >= LG.min);
     if (!c.length) return null;
-    const e = c[rnd(c.length)];
-    return { k: "T", z: e[0], p: e[1], j: e[2], y: e[4] };
+    if (ei == null) ei = c[rnd(c.length)];
+    const e = p.ex[ei];
+    return { k: "T", ei, z: e[0], p: e[1], j: e[2], y: e[4] };
   }
   /* 音声がオフか。オフの間は、読み上げも正解の音も出さず、聞く問題は読む問題に替える */
   const quiet = () => !!S.set.qt;
@@ -4465,6 +4579,68 @@ end
     st.push({ t: "done", id: p.id });
     return st;
   }
+  /* ── 間違えた問題 ──
+     P.ms＝{問題の名前: [日, 間違えた回数]}。間違えたとき、「わからない」「言えなかった」「忘れた」を押したときに入れ、
+     次からの回で正しく答えられたら外す。
+     名前：文法＝「項目:問題の番号」「項目:L例文の番号」（聞く問題）「項目:T例文の番号」（言う問題）、単語＝「w:語」 */
+  const Miss = {
+    MAX: 300,
+    one: 20,
+    w: 0,
+    key(st) {
+      if (st.mk || st.h) return st.mk || "w:" + st.h;
+      const q = st.q, p = PT[st.id], n = p ? p.q.indexOf(q) : -1;
+      return n >= 0 ? st.id + ":" + n : q.ei != null ? st.id + ":" + q.k + q.ei : "";
+    },
+    /* 答えた結果を書き込む。この回で一度でも間違えたものは、このあと正しく答えても、次の回まで残す */
+    mark(k, ok) {
+      if (!k) return;
+      if (!ok) {
+        const n = (P.ms[k] || [])[1] || 0;
+        delete P.ms[k];
+        P.ms[k] = [day(), n + 1];
+        Sess.bad[k] = 1;
+        const a = Object.keys(P.ms);
+        if (a.length > this.MAX) a.sort((x, y) => P.ms[x][0] - P.ms[y][0]).slice(0, a.length - this.MAX).forEach((x) => delete P.ms[x]);
+      } else if (P.ms[k] && !Sess.bad[k]) delete P.ms[k];
+      else return;
+      touch();
+    },
+    word: (k) => k.slice(0, 2) === "w:",
+    /* いまの間違えた問題（古い順）。w＝1 なら単語だけ */
+    list(w) {
+      return Object.keys(P.ms).filter((k) => this.word(k) || !w && TITLE[k.split(":")[0]]).sort((a, b) => P.ms[a][0] - P.ms[b][0]);
+    },
+    make(k, audio) {
+      const i = k.indexOf(":"), a = k.slice(0, i), b = k.slice(i + 1), n = +b.replace(/\D/g, "");
+      if (this.word(k)) {
+        const m = V.W[b] && V.makeQ(b, audio);
+        return m && { t: "q", id: m.id, q: m.q, mode: "redo", h: b, mk: k };
+      }
+      const p = PT[a];
+      return p && { t: "q", id: a, q: (b[0] === "L" ? p.ex[n] && autoL(p, n) : b[0] === "T" ? p.ex[n] && autoT(p, n) : p.q[n]) || pickQ(p), mode: "redo", mk: k };
+    },
+    /* 解き直す（一度に 20 問まで）。ks＝問題の名前（なければ、たまっているもの全部） */
+    start(ks, w) {
+      const a = (ks || this.list(w)).slice(0, this.one);
+      this.w = w ? 1 : 0;
+      try {
+        if (a.some(this.word)) V.load();
+        ensure(a.filter((k) => !this.word(k)).map((k) => k.split(":")[0]));
+      } catch (e) {
+        toast("データを読み込めませんでした");
+        return;
+      }
+      V.EX = {};
+      const steps = a.map((k) => this.make(k, TTS.sup && !TTS.noVoice) || delete P.ms[k] && null).filter(Boolean);
+      if (!steps.length) {
+        toast("間違えた問題はありません");
+        return;
+      }
+      steps.push({ t: "sum", v: 3 });
+      Sess.open("redo", steps);
+    }
+  };
   const Sess = {
     steps: [],
     i: 0,
@@ -4473,6 +4649,8 @@ end
     ok: 0,
     n: 0,
     missed: {},
+    /* bad＝この回で間違えた問題の名前（Miss.key） */
+    bad: {},
     newN: 0,
     open(kind, steps) {
       this.kind = kind;
@@ -4482,6 +4660,7 @@ end
       this.ok = 0;
       this.n = 0;
       this.missed = {};
+      this.bad = {};
       this.newN = 0;
       $("#sess").hidden = false;
       $("#app").hidden = true;
@@ -4551,10 +4730,10 @@ end
         const more = this.steps.slice(this.i + 1).some((x) => x.t === "exp");
         this.foot('<button class="btn pri" data-act="next">' + (more ? "次の項目へ" : "続ける") + "</button>");
       } else if (st.t === "sum") {
-        const due = dueG().length;
-        sb.innerHTML = '<div class="donec"><p class="hint">' + (st.v === 2 ? "単語クイズ" : st.v ? "単語" : "今日の学習") + "</p>" + (this.n ? '<p class="sumn">' + this.ok + "<span> / " + this.n + "</span></p><p>問正解</p>" : '<span class="okmark">' + CHK + "</span>") + (this.newN ? '<p style="margin-top:14px">新しい文法を <b>' + this.newN + "</b> 項目学びました。</p>" : "") + '<p class="note">' + (st.v === 2 ? "間違えた単語は、明日の復習に回しました。" : st.v ? "覚えた単語は、間隔を少しずつ延ばしながら復習に出題します。" : "学んだ項目は 1日後・3日後・7日後・14日後…と間隔を延ばして出題し、長期記憶に移します。" + (due ? "今日の復習は残り" + due + "問です。" : "")) + '</p><p class="note">連続学習 ' + streak() + " 日</p>" + (saveOK ? "" : '<p class="note">この画面では学習記録を保存できませんでした。' + SAVE_HINT + "</p>") + "</div>";
+        const due = dueG().length, bad = Object.keys(this.bad), ms = st.v === 3 ? Miss.list(Miss.w).length : 0, mt = "間違えた" + (Miss.w ? "単語" : "問題") + "は、";
+        sb.innerHTML = '<div class="donec"><p class="hint">' + (st.v === 3 ? "間違えた問題" : st.v === 2 ? "単語クイズ" : st.v ? "単語" : "今日の学習") + "</p>" + (this.n ? '<p class="sumn">' + this.ok + "<span> / " + this.n + "</span></p><p>問正解</p>" : '<span class="okmark">' + CHK + "</span>") + (this.newN ? '<p style="margin-top:14px">新しい文法を <b>' + this.newN + "</b> 項目学びました。</p>" : "") + '<p class="note">' + (st.v === 3 ? mt + (ms ? "あと" + ms + (Miss.w ? "語" : "問") + "あります。" : "すべて解き直しました。") : st.v === 2 ? "間違えた単語は、明日の復習に回しました。" : st.v ? "覚えた単語は、間隔を少しずつ延ばしながら復習に出題します。" : "学んだ項目は 1日後・3日後・7日後・14日後…と間隔を延ばして出題し、長期記憶に移します。" + (due ? "今日の復習は残り" + due + "問です。" : "")) + "</p>" + (st.v !== 3 && bad.length ? '<button class="btn sec" data-act="redo" data-s="1">間違えた' + bad.length + (st.v ? "語" : "問") + "を解き直す</button>" : "") + '<p class="note">連続学習 ' + streak() + " 日</p>" + (saveOK ? "" : '<p class="note">この画面では学習記録を保存できませんでした。' + SAVE_HINT + "</p>") + "</div>";
         const vn = this.kind === "daily" ? V.todayN() : 0;
-        const extra = st.v === 2 ? '<button class="btn sec" data-act="vquiz">もう1回</button>' : st.v ? V.left(V.from) ? '<button class="btn sec" data-act="vmore" data-k="' + esc(V.from) + '">さらに10語進む</button>' : "" : vn ? '<button class="btn sec" data-act="vstart">続けて単語を学ぶ</button>' : "";
+        const extra = st.v === 3 ? ms ? '<button class="btn sec" data-act="redo"' + (Miss.w ? ' data-w="1"' : "") + ">続けて解き直す</button>" : "" : st.v === 2 ? '<button class="btn sec" data-act="vquiz">もう1回</button>' : st.v ? V.left(V.from) ? '<button class="btn sec" data-act="vmore" data-k="' + esc(V.from) + '">さらに10' + (/\/1$/.test(V.from) ? "個" : "語") + "進む</button>" : "" : vn ? '<button class="btn sec" data-act="vstart">続けて単語を学ぶ</button>' : "";
         this.foot(extra + '<button class="btn pri" data-act="next">' + ({ home: "ホームへ戻る", grammar: "文法の一覧へ戻る", words: UI.wb ? "単語帳へ戻る" : "単語の画面へ戻る" }[UI.tab] || "今日の画面へ戻る") + "</button>");
       } else if (st.t === "pres") Place.result(st);
       else if (st.t === "vnew" || st.t === "vrev") V.render(st);
@@ -4562,7 +4741,12 @@ end
     result(st, ok) {
       this.n++;
       if (ok) this.ok++;
-      if (st.mode === "review") {
+      if (st.mode !== "place") Miss.mark(Miss.key(st), ok);
+      if (st.mode === "redo") {
+        logAdd(4);
+        touch();
+        if (!ok && !st.re) this.steps.splice(this.steps.length - 1, 0, Object.assign({}, st, { re: 1 }));
+      } else if (st.mode === "review") {
         const e = P.g[st.id], t = day();
         if (e && e[0] > 0) {
           if (e[3] && !ok) P.g[st.id] = [0, 0, t, 0];
@@ -4674,7 +4858,8 @@ end
         foot = '<button class="btn pri" data-act="reveal">答えを見る</button>';
       }
       $("#sb").innerHTML = h;
-      if (au && !mute) foot = '<button class="btn sec" data-act="mute">音を使わない問題にする</button>';
+      if (au && !mute) foot = '<button class="btn sec" data-act="mute">音なしで解く</button>';
+      if (q.k !== "T" && st.mode !== "place") foot = '<button class="btn sec idk" data-act="idk">わからない</button>' + foot;
       Sess.foot(foot);
       if (q.k === "o") {
         this.drawTiles();
@@ -4796,6 +4981,16 @@ end
       });
       this.finish(ok);
     },
+    /* 「わからない」：正しい答えを見せて、できなかった問題として数える */
+    idk() {
+      if (this.done) return;
+      const r = this.right();
+      $$("#sb .opt").forEach((b) => {
+        b.disabled = true;
+        if (+b.getAttribute("data-i") === r) b.classList.add("ok");
+      });
+      this.finish(false, true);
+    },
     reveal() {
       $("#rev").hidden = false;
       autoSay(plain(this.q.z));
@@ -4807,7 +5002,7 @@ end
       Sess.result(this.st, ok);
       Sess.next();
     },
-    finish(ok) {
+    finish(ok, idk) {
       this.done = true;
       const q = this.q, st = this.st, rang = ok && Ding.play();
       if (ok) Buzz.play();
@@ -4829,7 +5024,7 @@ end
       }
       if (q.x) b += '<div class="x">' + numHTML(q.x) + "</div>";
       const peek = st.mode !== "place" && PT[st.id] ? '<button class="btn sec" data-act="peek" data-id="' + st.id + '">解説を見る</button>' : "";
-      Sess.foot('<div class="fb-h">' + (ok ? "正解です" : "不正解です") + (say ? '<span class="fb-say">' + sayBtns(say) + "</span>" : "") + '</div><div class="fb-b">' + b + '</div><div class="fb-btn">' + (ok ? "" : peek) + '<button class="btn ' + (ok ? "jade" : "pri") + '" data-act="next">次へ</button></div>', "fb" + (ok ? "" : " ng"));
+      Sess.foot('<div class="fb-h">' + (ok ? "正解です" : idk ? "答え" : "不正解です") + (say ? '<span class="fb-say">' + sayBtns(say) + "</span>" : "") + '</div><div class="fb-b">' + b + '</div><div class="fb-btn">' + (ok ? "" : peek) + '<button class="btn ' + (ok ? "jade" : "pri") + '" data-act="next">次へ</button></div>', "fb" + (ok ? "" : idk ? " na" : " ng"));
       if (say && (q.k !== "L" || this.mute)) {
         if (rang) setTimeout(() => {
           /* その間に次の問題へ進んだり、閉じたりしたときは読まない */
@@ -4943,8 +5138,14 @@ end
       if (+S.set.hp === 2 && !ENV.ios && Buzz.can) Buzz.pulse(12);
     }
   };
-  /* 題名：（…）はひとまとまりにして、少し小さくする */
-  const titleHTML = (t) => esc(t).replace(/（[^）]*）/g, '<span class="tp">$&</span>').replace(/[・／]/g, "$&<wbr>");
+  /* 題名：区切り（・ や / ）ごとに、まとまりのまま折り返す。（…）は意味なので、少し小さくする。
+     two＝一覧用：形と意味を 2 段に分け、（）は付けない */
+  const chunks = (t) => (t.match(/[^・／]*?(?: \/ |[・／]|$)/g) || [t]).filter(Boolean).map((m) => '<span class="ch">' + esc(m.replace(/ $/, "")) + "</span>" + (/ $/.test(m) ? " " : "")).join("");
+  const titleHTML = (t, two) => {
+    const m = /^(.+?)（([^（）]+)）$/.exec(t);
+    if (!m) return two ? '<span class="tm">' + chunks(t) + "</span>" : chunks(t);
+    return two ? '<span class="tm">' + chunks(m[1]) + '</span><span class="ts">' + chunks(m[2]) + "</span>" : chunks(m[1]) + '<span class="tp">' + chunks("（" + m[2] + "）") + "</span>";
+  };
   /* 訳の長さを数えるための、記号を取り除いた文字列 */
   const plainJa = (t) => String(t || "").replace(/\{\{([^|}]+)\|[^}]*\}\}/g, "$1").replace(/[ *]/g, "");
   /* 図の中の中国語：例文と同じく、字の上にピンイン、語の下に意味を付ける（v.y＝{語句: 語ごとの意味}）。
@@ -5051,7 +5252,7 @@ end
       end();
       return '<section class="u">' + (u.h ? '<h3 class="uh">' + (num ? '<i class="un">' + ++n + "</i>" : "") + '<span class="ub">' + (u.h[0] ? '<span class="uz">' + inlineHTML(u.h[0]) + "</span>" : "") + (u.h[1] ? '<span class="uj">' + inlineHTML(u.h[1]) + "</span>" : "") + "</span></h3>" : "") + out + "</section>";
     }).join("");
-    return '<article class="exp"><p class="crumb">' + esc(L.name) + "・" + p.id + "</p><h2>" + titleHTML(p.t) + "</h2>" + (p.k ? '<p class="lead">' + inlineHTML(p.k) + "</p>" : "") + body + V.gxHTML(p.id) + "</article>";
+    return '<article class="exp"><p class="crumb">' + esc(L.name) + "・" + (NO[p.id] || p.id) + "</p><h2>" + titleHTML(p.t) + "</h2>" + (p.k ? '<p class="lead">' + inlineHTML(p.k) + "</p>" : "") + body + V.gxHTML(p.id) + "</article>";
   }
   const Place = {
     lv: 1,
@@ -5111,7 +5312,13 @@ end
     UI.pick = false;
     touch();
   }
+  /* 熟語・表現は、語の行の r[11] が 1。単語とは別の一覧にして、画面の上で切り替える（UI.wk＝"0" 単語、"1" 熟語・表現）。
+     一覧の名前（k）は「単語帳の記号/0」「単語帳の記号/1」。V.PH＝熟語・表現の印がある言語か */
   const V = {
+    PH: 0,
+    pk: (k) => V.PH && k && k !== "+" && k !== "?" ? k + "/" + UI.wk : k,
+    /* 数えるときの言い方 */
+    u: () => V.PH && UI.wk === "1" ? "個" : "語",
     decks: [],
     data: {},
     W: {},
@@ -5152,11 +5359,13 @@ end
       /* BK＝自分の単語と同じ語が単語帳にもあるとき、その単語帳の行（例文を使う）　LV＝中国語の語の級（1〜6） */
       this.BK = {};
       this.LV = {};
+      this.PH = 0;
       const got = {}, add = (r, on, lv) => {
         const h = r[0], w = this.W[h];
         if (!w) {
           this.W[h] = r;
           this.seq.push(h);
+          if (r[11]) this.PH = 1;
         } else if (r[3] && !w[3] && !this.BK[h]) this.BK[h] = r;
         if (lv && !this.LV[h]) this.LV[h] = lv;
         if (on && !got[h]) {
@@ -5206,10 +5415,10 @@ end
       const lg = P.log[day()] || [];
       return this.dueN() + Math.max(0, Math.min(P.set.newW - (lg[3] || 0), this.rest()));
     },
-    deckLearned(k) {
-      let n = 0;
-      for (const r of this.data[k] || []) if (P.w[r[0]] && P.w[r[0]][0] > 0) n++;
-      return n;
+    /* 単語帳 k の [学んだ数, 全部の数]。画面で選んでいるほう（単語か、熟語・表現）だけを数える。all＝両方 */
+    cnt(k, all) {
+      const a = (this.data[k] || []).filter((r) => all || !this.PH || !!r[11] === (UI.wk === "1"));
+      return [a.filter((r) => !this.isNew(r[0])).length, a.length];
     },
     stW(h) {
       const e = P.w[h];
@@ -5240,7 +5449,7 @@ end
     /* 単語帳の名前。small＝一覧の中に小さく書く、短い名前 */
     title(k, small) {
       const d = this.decks.filter((d) => d.k === k)[0] || {};
-      return k === "+" ? "自分の単語" : k === "*" ? "すべての単語" : small && d.s || (d.x ? d.x + " " : "") + (d.t || "");
+      return k === "+" ? "自分の単語" : k === "*" ? this.PH ? "すべての単語・熟語" : "すべての単語" : small && d.s || (d.x ? d.x + " " : "") + (d.t || "");
     },
     /* 試験の名前（英語）。「単語」の画面では、選んだ試験（P.set.wx）の単語帳だけを並べる */
     exams() {
@@ -5281,10 +5490,10 @@ end
       return r[1] ? r[1].split(" ").map((s) => this.norm(s) + toneOf(s)).join(" ") : "~" + r[0];
     },
     /* ページ k に出す語。ふつうは出題する順。ini（頭文字）があるときと「すべての単語」は、辞書と同じ順 */
-    list(k, ini) {
-      const id = k + "/" + (ini || "");
+    list(pk, ini) {
+      const id = pk + "|" + (ini || ""), [k, kd] = pk.split("/");
       if (this.LS[id]) return this.LS[id];
-      let a = this.all().filter((e) => (k === "*" ? !e.dup : e.k === k) && (!ini || this.ini(e.r) === ini));
+      let a = this.all().filter((e) => (k === "*" ? !e.dup : e.k === k) && (!kd || !!e.r[11] === (kd === "1")) && (!ini || this.ini(e.r) === ini));
       if (k === "+") a.reverse();
       if (ini || k === "*") {
         a.forEach((e) => {
@@ -5481,13 +5690,18 @@ end
       const a = x.hi[0], t = x.hi.length === 1 && plain(x.e[0]).split(" ")[a.length ? a[0] : a];
       return t && (a.length ? t.slice(a[1], a[2]) : CORE.exec(t)[2]).toLowerCase() === plain(h).toLowerCase() ? a : -1;
     },
+    /* 例文 x の中で、熟語 h の語が、そのままの形で続けて出てくる所 [最初の場所, 語の数]。なければ null */
+    span(x, h) {
+      const w = plain(h).toLowerCase().split(" "), a = x.hi;
+      return w.length > 1 && a.length === w.length && a.every((v, i) => v === a[0] + i && x.toks[v] === w[i]) ? [a[0], w.length] : null;
+    },
     makeQ(h, audio) {
-      const r = this.W[h], x = this.exOf(h), bi = x ? this.hole(x, h) : -1, idx = this.seq.indexOf(h), end = (w) => LG.id === "ko" && (w.charCodeAt(w.length - 1) - 0xac00) % 28 > 0;
+      const r = this.W[h], x = this.exOf(h), bi = x ? this.hole(x, h) : -1, ph = !!r[11], sp = ph && x && this.span(x, h), idx = this.seq.indexOf(h), end = (w) => LG.id === "ko" && (w.charCodeAt(w.length - 1) - 0xac00) % 28 > 0;
       /* 字が同じ別の語（저「私」と 저「あの」）は、同時に選択肢に出さない。聞く問題では、音が同じ語（son と sun、他 と 她）も出さない */
       const snd = (x) => LG.id === "ko" ? KR.roma(rdOf(x[1], plain(x[0]))[0]) : x[1] || plain(x[0]);
       const kinds = ["vm", "vr"];
       if (audio) kinds.push("L");
-      if (bi !== -1) kinds.push("c", "c");
+      if (bi !== -1 || sp) kinds.push("c", "c");
       const k = kinds[rnd(kinds.length)], twin = (x) => plain(x[0]) === plain(r[0]) || k === "L" && snd(x) === snd(r);
       /* 意味が重なる語（big と large など）も出さない。字や音が同じ別の語の意味（저 なら「あの」も）とも比べる */
       const ms = (x) => x[2].replace(/（[^）]*）/g, "").split(/[・、]/), zh = LG.id === "zh";
@@ -5500,17 +5714,17 @@ end
           const seen = {}, once = (v) => !seen[v] && (seen[v] = 1);
           /* 同じ訳の語・同じ字の語が2つ並ばないようにする */
           /* r[9]＝語の種類（英語・韓国語）。同じ種類の語から選ぶ */
-          c = shuffle(this.seq.slice(lo, lo + span * 2).filter((w) => w !== h && this.W[w][2] !== r[2] && !same(this.W[w]) && !twin(this.W[w]) && (!r[9] || this.W[w][9] === r[9] || span > 600) && f(w))).filter((w) => once(this.W[w][2]) && once("#" + plain(w)));
+          c = shuffle(this.seq.slice(lo, lo + span * 2).filter((w) => w !== h && !!this.W[w][11] === ph && this.W[w][2] !== r[2] && !same(this.W[w]) && !twin(this.W[w]) && (!r[9] || this.W[w][9] === r[9] || span > 600) && f(w))).filter((w) => once(this.W[w][2]) && once("#" + plain(w)));
         }
         return c.slice(0, 3).map((w) => this.W[w]);
       };
       if (k === "c") {
-        const e = x.e, d = near((w) => (LG.id === "ko" ? !x.toks.some((t) => t.indexOf(plain(w)) === 0) && end(plain(w)) === end(plain(h)) : x.toks.indexOf(w) < 0) && Math.abs(w.length - h.length) <= (LG.id === "zh" ? 1 : 4) && (LG.id === "zh" || w.indexOf(" ") < 0));
+        const e = x.e, st = " " + x.toks.join(" ") + " ", d = sp ? near((w) => Math.abs(w.length - h.length) <= 14 && st.indexOf(" " + plain(w).toLowerCase() + " ") < 0) : near((w) => (LG.id === "ko" ? !x.toks.some((t) => t.indexOf(plain(w)) === 0) && end(plain(w)) === end(plain(h)) : x.toks.indexOf(w) < 0) && Math.abs(w.length - h.length) <= (LG.id === "zh" ? 1 : 4) && (LG.id === "zh" || w.indexOf(" ") < 0));
         try {
           ensure([x.id]);
         } catch (er) {
         }
-        if (d.length === 3) return { id: x.id, q: { k: "c", z: e[0], p: e[1], b: bi, j: e[2], f: x.g, y: e[4], o: [[r[0], r[1]]].concat(d.map((w) => [w[0], w[1]])) } };
+        if (d.length === 3) return { id: x.id, q: { k: "c", z: e[0], p: e[1], b: sp ? sp[0] : bi, bn: sp ? sp[1] : 1, j: e[2], f: x.g, y: e[4], o: [[r[0], r[1]]].concat(d.map((w) => [w[0], w[1]])) } };
       }
       const d = near(() => true);
       if (k === "L") return { id: "", q: { k: "L", z: r[0], p: r[1], j: r[2], o: [r[2]].concat(d.map((w) => w[2])) } };
@@ -5556,6 +5770,8 @@ end
       let b = e[0];
       Sess.n++;
       if (r > 0) Sess.ok++;
+      /* 新しく覚えたばかりの語は、この回の中でもう一度出るので、間違えた問題には入れない */
+      if (r !== 1 && !st.fresh) Miss.mark("w:" + h, r === 2);
       if (st.fresh) {
         if (r === 0) Sess.steps.splice(Sess.steps.length - 1, 0, { t: "vrev", h, fresh: 1 });
       } else {
@@ -5586,7 +5802,8 @@ end
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
-    { v: VER, d: "2026-12-30 12:45", c: ["英検準1級の2,315語にも、級に合った長めの例文を付けました。TOEIC・IELTS・TOEFLの単語帳でも、同じ語なら同じ例文が開きます。"] },
+    { v: VER, d: "2026-12-30 14:05", c: ["英語の文法を、基礎だけにしぼりました（180項目 → 131項目）。似た項目は1つにまとめ、題名も、どの文にも使える形に直しました。論文やニュースの言い回しは、単語帳の「熟語・表現」に移しました。これまでの記録は、そのまま残っています。", "英語の単語帳に「熟語・表現」を加えました（1,585個）。熟語・イディオム・決まった言い方です。単語帳の上のボタンで「単語」と切り替えます。毎日の新しい単語にも、少しずつ混ざって出ます。", "「今日」の画面に「間違えた問題」を加えました。間違えた問題だけを、あとでまとめて解き直せます。次の回で正しく答えると、一覧から外れます。", "問題に「わからない」ボタンを付けました。押すと答えが出て、その問題は「間違えた問題」に入ります。", "文法の一覧を、形と意味の2段に分けて見やすくしました。また、文字を大きくした小さい画面で「次へ」が画面の外に出ていたのを直しました。"] },
+    { v: "2026.12.30-41", d: "2026-12-30 12:45", c: ["英検準1級の2,315語にも、級に合った長めの例文を付けました。TOEIC・IELTS・TOEFLの単語帳でも、同じ語なら同じ例文が開きます。"] },
     { v: "2026.12.30-40", d: "2026-12-30 12:20", c: ["英検1級の2,194語に、級に合った長めの例文（平均13語）を付けました。単語帳の一覧で語を押すと開きます。語ごとの意味・訳・音声も付いています。", "読み方が2つある語（tears・record・close など）の発音記号に誤りがあったのを直しました。"] },
     { v: "2026.12.30-39", d: "2026-12-30 10:54", c: ["英語の単語帳を、試験ごとに分けました。英検（5級〜1級）・TOEIC（600〜900点）・IELTS・TOEFLの、合わせて15冊です。単語は、5,460語から10,110語に増えました。", "同じ語は、どれか1つの単語帳で覚えれば、ほかの単語帳でも「学習済み」になります。これまでに覚えた単語の記録も、そのまま残っています。", "単語帳の一覧で語を押すと、その語を使った例文が、語ごとの意味・訳・音声つきで開くようにしました。中国語・英語・韓国語のどれでも使えます。", "中国語の466語に、その語の級に合った例文を加えました。", "英語の文法のレベルの名前を、試験の級に合わせました。「論文・ニュースレベル」は「英検準1級・TOEIC 900レベル」に変わりました。", "英語の発音記号の誤りを直し、書き方をそろえました。"] },
     { v: "2026.12.30-38", d: "2026-12-30 08:51", c: ["「単語」の単語帳を、1冊ずつ別のページに分けました。一覧は20語ずつです。「次へ」で進み、まん中の数字を押すと、見たいページへ直接移れます。", "単語を、頭文字（A・B・C、ㄱ・ㄴ・ㄷなど）でも引けるようにしました。「すべての単語」には、全部の単語が辞書と同じ順に並んでいます。", "中国語の「文法の例文の語」と「研究・仕事」の598語を、HSK1〜6級の単語帳に振り分けました。単語帳は、級ごとの6冊だけになりました。学習の記録はそのままです。", "単語をさがす欄を、「単語」のいちばん上に移しました。ぴったり合う語から順に出ます。韓国語は、「ハッキョ」のようなカタカナの読みでもさがせます。", "単語帳のページにある「10語学ぶ」で、その単語帳の語だけを進められるようにしました。", "「ホーム」のボタンを、画面の左上に移しました。", "右上のボタンを、音声のオン・オフに替えました。オフの間は音が出ず、聞く問題は読む問題に替わります。ピンインなどの読み方は、「設定」で変えられます。"] },
@@ -5696,12 +5913,13 @@ end
     const fc = remain > 0 ? "1日" + P.set.newG + "項目のペースで、<b>" + fmtDay(t + Math.ceil(remain / P.set.newG)) + "</b>ごろに" + "文法を一通り学び終えます。" : "文法を一通り学び終えました。ここからは、文法の復習を続けながら単語を増やしていきます。単語には、学んだ文法の例文が付きます。";
     const vact = V.active(), vN = vact ? V.todayN() : 0;
     const none = !rev && !nw.length;
-    let voc;
+    const ms = Miss.list(), mw = ms.filter(Miss.word).length;
+    let voc = "", tip = "";
     if (vact) {
       const dn = V.dueN(), nwN = Math.max(0, vN - dn);
       voc = '<div class="task"><div class="tn' + (vN > 99 ? " s" : "") + '">' + vN + '</div><div class="tb"><b>単語</b><span>復習 ' + dn + " 語・新しい単語 " + nwN + ' 語</span></div>' + (vN || V.rest() <= 0 ? '<button class="btn sec" data-act="vstart" ' + (vN ? "" : "disabled") + ">単語を学ぶ</button>" : '<button class="btn sec" data-act="vmore">さらに10語</button>') + "</div>";
-    } else voc = '<p class="note">単語だけを学びたいときは、「単語」タブからいつでも始められます。文法を一通り学び終えると、毎日のメニューに単語が加わります。</p>';
-    return '<section class="hero"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="r0"/>' + (pct ? '<circle cx="50" cy="50" r="42" class="r1" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '"/>' : "") + '</svg><div class="ring-t"><span class="rt-i"><b>' + pct + '</b><span>%</span></span></div></div><div class="hero-t"><p class="k">文法の進み具合</p><p class="big"><b>' + st.learned + "</b> / " + st.total + ' 項目</p><p class="sub">定着 ' + st.solid + "・復習待ち " + due.length + (st.flag ? "・確認待ち " + st.flag : "") + "</p>" + (vact ? '<p class="sub">単語 ' + V.learned() + " / " + (V.learned() + V.rest()) + " 語</p>" : "") + '</div><div class="lvbars" aria-label="レベル別の進み具合">' + lvb + '</div><p class="fc">' + fc + '</p>' + (none && vN ? '<button class="btn onred wide" data-act="vstart">今日の単語を学ぶ</button>' : '<button class="btn onred wide" data-act="daily" ' + (none ? "disabled" : "") + ">" + (none ? "今日の学習は完了しています" : "今日の学習を始める") + "</button>") + '</section><section class="pad"><h2>今日のメニュー</h2><div class="task"><div class="tn">' + rev + '</div><div class="tb"><b>復習</b><span>' + (due.length > rev ? "残り" + (due.length - rev) + "問は明日以降に回します" : rev ? "忘れかける頃合いで出題します" : "今日の分は終わりました") + '</span></div><button class="btn sec" data-act="review" ' + (rev ? "" : "disabled") + '>復習する</button></div><div class="task"><div class="tn">' + nw.length + '</div><div class="tb"><b>新しい文法</b><span>' + (nw.length ? '<em class="tt">' + nw.map((id) => titleHTML(TITLE[id])).join(" ／ ") + "</em>" : remain ? "今日の分は終わりました" : "すべて学習済みです") + "</span></div>" + (nw.length ? '<button class="btn sec" data-act="learn">学ぶ</button>' : remain ? '<button class="btn sec" data-act="more">もう1項目</button>' : "") + "</div>" + voc + "<h2>この7日間の学習数</h2>" + weekHTML([LG.id]) + "</section>";
+    } else tip = '<p class="note">単語だけを学びたいときは、「単語」タブからいつでも始められます。文法を一通り学び終えると、毎日のメニューに単語が加わります。</p>';
+    return '<section class="hero"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="r0"/>' + (pct ? '<circle cx="50" cy="50" r="42" class="r1" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '"/>' : "") + '</svg><div class="ring-t"><span class="rt-i"><b>' + pct + '</b><span>%</span></span></div></div><div class="hero-t"><p class="k">文法の進み具合</p><p class="big"><b>' + st.learned + "</b> / " + st.total + ' 項目</p><p class="sub">定着 ' + st.solid + "・復習待ち " + due.length + (st.flag ? "・確認待ち " + st.flag : "") + "</p>" + (vact ? '<p class="sub">単語 ' + V.learned() + " / " + (V.learned() + V.rest()) + " 語</p>" : "") + '</div><div class="lvbars" aria-label="レベル別の進み具合">' + lvb + '</div><p class="fc">' + fc + '</p>' + (none && vN ? '<button class="btn onred wide" data-act="vstart">今日の単語を学ぶ</button>' : '<button class="btn onred wide" data-act="daily" ' + (none ? "disabled" : "") + ">" + (none ? "今日の学習は完了しています" : "今日の学習を始める") + "</button>") + '</section><section class="pad"><h2>今日のメニュー</h2><div class="task"><div class="tn">' + rev + '</div><div class="tb"><b>復習</b><span>' + (due.length > rev ? "残り" + (due.length - rev) + "問は明日以降に回します" : rev ? "忘れかける頃合いで出題します" : "今日の分は終わりました") + '</span></div><button class="btn sec" data-act="review" ' + (rev ? "" : "disabled") + '>復習する</button></div><div class="task"><div class="tn">' + nw.length + '</div><div class="tb"><b>新しい文法</b><span>' + (nw.length ? nw.map((id) => '<em class="tt">' + titleHTML(TITLE[id]) + "</em>").join("") : remain ? "今日の分は終わりました" : "すべて学習済みです") + "</span></div>" + (nw.length ? '<button class="btn sec" data-act="learn">学ぶ</button>' : remain ? '<button class="btn sec" data-act="more">もう1項目</button>' : "") + "</div>" + voc + '<div class="task"><div class="tn' + (ms.length > 99 ? " s" : "") + '">' + ms.length + '</div><div class="tb"><b>間違えた問題</b><span>' + (ms.length ? [ms.length - mw && "文法 " + (ms.length - mw) + "問", mw && "単語 " + mw + "語"].filter(Boolean).join("・") : "間違えた問題と「わからない」を押した問題が、ここに入ります") + '</span></div><button class="btn sec" data-act="redo"' + (ms.length ? "" : " disabled") + ">解き直す</button></div>" + tip + "<h2>この7日間の学習数</h2>" + weekHTML([LG.id]) + "</section>";
   }
   function vGrammar() {
     const lv = UI.glv;
@@ -5713,7 +5931,7 @@ end
     $("#lvsub").textContent = q ? "「" + q + "」を含む項目：" + ids.length + "件" : L.name + "：" + L.sub + "（" + L.n + "項目）";
     $("#plist").innerHTML = ids.map((id) => {
       const s = stOf(id);
-      return '<li><button data-act="open-pt" data-id="' + id + '"><span class="no">' + (q ? id : id.split("-")[1]) + '</span><span class="ti">' + titleHTML(TITLE[id]) + '</span><span class="st ' + s[1] + '">' + s[0] + "</span></button></li>";
+      return '<li><button data-act="open-pt" data-id="' + id + '"><span class="no">' + (q ? NO[id] : NO[id].split("-")[1]) + '</span><span class="ti">' + titleHTML(TITLE[id], 1) + '</span><span class="st ' + s[1] + '">' + s[0] + "</span></button></li>";
     }).join("") || '<li class="note">該当する項目がありません。</li>';
   }
   /* ── 単語の画面と、そこから開くページ ──
@@ -5781,7 +5999,7 @@ end
       V.load();
     } catch (e) {
     }
-    const k = UI.wb, n = k && k !== "?" ? V.list(k).length : 0;
+    const k = UI.wb, n = k && k !== "?" ? V.list(V.pk(k)).length : 0;
     const find = '<div class="sch"><input class="inp" id="vq" type="search" enterkeyhint="search" placeholder="' + (k && k !== "*" ? "この単語帳からさがす" : LG.vq + "でさがす") + '" value="' + esc(UI.vq) + '" aria-label="単語をさがす" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="sx" data-act="vq-x" aria-label="入力した字を消す"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
     const back = '<button class="back" data-act="wb-x">' + CHV(-1) + "単語帳</button>";
     return '<section class="pad">' + (!k ? find : back + "<h2>" + (k === "?" ? "新しい単語を出す単語帳" : esc(V.title(k))) + "</h2>" + (k === "?" || k === "+" && n <= PAGE ? "" : find)) + '<div id="wmain">' + (!k ? wordTop() : k === "?" ? wordPick() : wordBook(k, n)) + '</div><div id="wlist"></div></section>';
@@ -5789,17 +6007,25 @@ end
   /* 単語帳の一覧の 1 行 */
   const bkLine = (k, t, a, b, off) => '<li><button data-act="wb" data-k="' + esc(k) + '"><span class="bt">' + esc(t) + (off ? "<small>出題しない</small>" : "") + '</span><span class="bn">' + (a == null ? b : a + " / " + b) + "</span>" + CHV(1) + (a == null ? "" : dbar(a, b)) + "</button></li>";
   /* 単語帳の行。試験ごとに分かれている言語（英語）では、試験 x のものだけ */
-  const bkLines = (x) => V.decks.filter((d) => !x || d.x === x).map((d) => bkLine(d.k, d.t, V.deckLearned(d.k), d.n, !V.on(d.k))).join("");
+  const bkLines = (x) => V.decks.filter((d) => !x || d.x === x).map((d) => {
+    const c = V.cnt(d.k);
+    return bkLine(d.k, d.t, c[0], c[1], !V.on(d.k));
+  }).join("");
+  /* 「単語｜熟語・表現」の切り替え */
+  const kindSeg = () => V.PH ? '<div class="seg">' + ["単語", "熟語・表現"].map((t, i) => '<button data-act="wk" data-v="' + i + '" aria-pressed="' + (UI.wk === String(i)) + '">' + t + "</button>").join("") + "</div>" : "";
+  /* 単語帳のほかの行：すべての語、自分の単語、出題する単語帳 */
+  const bkRest = () => bkLine("*", (V.PH && UI.wk === "1" ? "すべての熟語・表現（" : "すべての単語（") + LG.abc + "）", null, (V.PH ? V.seq.filter((h) => !!V.W[h][11] === (UI.wk === "1")) : V.seq).length + V.u()) + bkLine("+", "自分の単語", null, P.cw.length + "語") + bkLine("?", "出題する単語帳を選ぶ", null, V.decks.filter((d) => V.on(d.k)).length + " / " + V.decks.length);
   /* 単語の画面：今日の分と、単語帳の一覧 */
   function wordTop() {
     const xs = V.exams(), xn = V.exam(), lg = P.log[day()] || [], ln = V.learned(), dn = V.dueN(), left = V.rest(), nwN = Math.max(0, Math.min(P.set.newW - (lg[3] || 0), left)), g = gStats();
+    const mw = Miss.list(1).length;
     let solid = 0;
     for (const h in P.w) if (P.w[h][0] >= 5) solid++;
-    return "<h2>単語</h2>" + (ln + left ? '<div class="bignum"><div><b>' + ln + "</b><span>学習済み / " + (ln + left) + " 語</span></div><div><b>" + solid + "</b><span>定着</span></div><div><b>" + dn + '</b><span>今日の復習</span></div></div><button class="btn pri wide" data-act="vstart"' + (dn + nwN ? "" : " disabled") + ">" + (dn + nwN ? "今日の単語を学ぶ（復習 " + dn + "・新しい単語 " + nwN + "）" : "今日の単語は完了しています") + '</button><div class="btnrow"><button class="btn sec" data-act="vmore"' + (left ? "" : " disabled") + '>さらに10語進む</button><button class="btn sec" data-act="vquiz"' + (ln >= 4 ? "" : " disabled") + '>クイズで確認する</button></div><p class="note">' + (g.learned < g.total ? "単語だけを先に進めることも、文法と並行して進めることもできます。" : "文法は一通り学び終えています。ここからは単語を増やす段階です。") + "</p>" : "<p>新しい単語を出す単語帳が、選ばれていません。下の「出題する単語帳を選ぶ」で選んでください。</p>") + '<h2>単語帳</h2>' + (xs.length ? '<div class="scroll bkx">' + xs.map((x) => '<button class="lvc' + (x === xn ? " on" : "") + '" data-act="wb-e" data-x="' + esc(x) + '" aria-pressed="' + (x === xn) + '">' + esc(x) + "</button>").join("") + "</div>" : "") + '<ul class="bks" id="bkl">' + bkLines(xn) + '</ul><ul class="bks' + (xs.length ? " bk2" : "") + '">' + bkLine("*", "すべての単語（" + LG.abc + "）", null, V.seq.length + "語") + bkLine("+", "自分の単語", null, P.cw.length + "語") + bkLine("?", "出題する単語帳を選ぶ", null, V.decks.filter((d) => V.on(d.k)).length + " / " + V.decks.length) + '</ul><p class="note">' + (xs.length ? "同じ語は、どれか1つの単語帳で覚えれば、ほかの単語帳でも「学習済み」になります。語は、各試験のレベルに合わせて選んだもので、公式の単語帳ではありません。" : "毎日の新しい単語は、上にある単語帳から順に出します。") + "</p>";
+    return "<h2>単語" + (V.PH ? "・熟語" : "") + "</h2>" + (ln + left ? '<div class="bignum"><div><b>' + ln + "</b><span>学習済み / " + (ln + left) + " 語</span></div><div><b>" + solid + "</b><span>定着</span></div><div><b>" + dn + '</b><span>今日の復習</span></div></div><button class="btn pri wide" data-act="vstart"' + (dn + nwN ? "" : " disabled") + ">" + (dn + nwN ? "今日の単語を学ぶ（復習 " + dn + "・新しい単語 " + nwN + "）" : "今日の単語は完了しています") + '</button><div class="btnrow"><button class="btn sec" data-act="vmore"' + (left ? "" : " disabled") + '>さらに10語進む</button><button class="btn sec" data-act="vquiz"' + (ln >= 4 ? "" : " disabled") + '>クイズで確認する</button>' + (mw ? '<button class="btn sec" data-act="redo" data-w="1">間違えた単語を解き直す（' + mw + "）</button>" : "") + '</div><p class="note">' + (g.learned < g.total ? "単語だけを先に進めることも、文法と並行して進めることもできます。" : "文法は一通り学び終えています。ここからは単語を増やす段階です。") + "</p>" : "<p>新しい単語を出す単語帳が、選ばれていません。下の「出題する単語帳を選ぶ」で選んでください。</p>") + '<h2>単語帳</h2>' + kindSeg() + (xs.length ? '<div class="scroll bkx">' + xs.map((x) => '<button class="lvc' + (x === xn ? " on" : "") + '" data-act="wb-e" data-x="' + esc(x) + '" aria-pressed="' + (x === xn) + '">' + esc(x) + "</button>").join("") + "</div>" : "") + '<ul class="bks" id="bkl">' + bkLines(xn) + '</ul><ul class="bks' + (xs.length ? " bk2" : "") + '" id="bkr">' + bkRest() + '</ul><p class="note">' + (xs.length ? "同じ語は、どれか1つの単語帳で覚えれば、ほかの単語帳でも「学習済み」になります。語は、各試験のレベルに合わせて選んだもので、公式の単語帳ではありません。" : "毎日の新しい単語は、上にある単語帳から順に出します。") + "</p>";
   }
   /* 出題する単語帳を選ぶ */
   function wordPick() {
-    const xs = V.exams(), row = (d) => '<label class="row"><span>' + esc(d.t) + "<small>" + V.deckLearned(d.k) + " / " + d.n + ' 語を学習済み</small></span><input type="checkbox"' + SWT + ' data-deck="' + esc(d.k) + '" ' + (V.on(d.k) ? "checked" : "") + "></label>";
+    const xs = V.exams(), row = (d) => '<label class="row"><span>' + esc(d.t) + "<small>" + V.cnt(d.k, 1)[0] + " / " + d.n + ' 語を学習済み</small></span><input type="checkbox"' + SWT + ' data-deck="' + esc(d.k) + '" ' + (V.on(d.k) ? "checked" : "") + "></label>";
     return '<p class="note">チェックした単語帳から、上にあるものを優先して、毎日の新しい単語を出します。外しても、学習の記録は消えません。学んだ単語の復習も続きます。</p>' + (xs.length ? xs.map((x) => {
       const a = V.decks.filter((d) => d.x === x), on = a.some((d) => V.on(d.k));
       return '<div class="bkh bkp"><h3>' + esc(x) + '</h3><button class="btn sec sm" data-act="dk-all" data-x="' + esc(x) + '" data-v="' + (on ? 0 : 1) + '">' + (on ? "すべて外す" : "すべて選ぶ") + "</button></div>" + a.map(row).join("");
@@ -5807,9 +6033,9 @@ end
   }
   /* 1 つの単語帳のページ：進み具合、その単語帳だけを学ぶボタン、頭文字（一覧は drawWords が書く） */
   function wordBook(k, n) {
-    const un = k === "*" ? 0 : V.left(k);
+    const pk = V.pk(k), u = V.u(), un = k === "*" ? 0 : V.left(pk);
     const form = k !== "+" ? "" : '<input class="inp" id="cwh" lang="' + LG.tag + '" placeholder="' + LG.cw[0] + '" autocomplete="off" autocapitalize="off">' + (LG.cw[1] ? '<input class="inp" id="cwp" placeholder="' + LG.cw[1] + '" autocomplete="off" autocapitalize="off">' : "") + '<input class="inp" id="cwj" placeholder="' + LG.cw[2] + '" autocomplete="off"><div class="btnrow"><button class="btn sec" data-act="cw-add">追加する</button></div><p class="note">追加した単語は、単語帳より先に出題します。' + LG.cwn + "</p>";
-    return form + (k === "*" || !n ? "" : '<div class="bkh"><div><p><b>' + (n - un) + "</b> / " + n + " 語を学習済み</p>" + dbar(n - un, n) + "</div>" + (un ? '<button class="btn sec sm" data-act="vmore" data-k="' + esc(k) + '">' + Math.min(10, un) + "語学ぶ</button>" : "") + "</div>") + (n > PAGE ? '<div class="scroll ixs">' + [""].concat(V.inis(k)).map((c) => '<button class="lvc" data-act="wb-i" data-i="' + c + '">' + (c || "すべて") + "</button>").join("") + "</div>" : "");
+    return form + (k === "+" ? "" : kindSeg()) + (k === "*" || !n ? "" : '<div class="bkh"><div><p><b>' + (n - un) + "</b> / " + n + " " + u + "を学習済み</p>" + dbar(n - un, n) + "</div>" + (un ? '<button class="btn sec sm" data-act="vmore" data-k="' + esc(pk) + '">' + Math.min(10, un) + u + "学ぶ</button>" : "") + "</div>") + (n > PAGE ? '<div class="scroll ixs">' + [""].concat(V.inis(pk)).map((c) => '<button class="lvc" data-act="wb-i" data-i="' + c + '">' + (c || "すべて") + "</button>").join("") + "</div>" : "");
   }
   /* 一覧（#wlist）：さがす字があれば見つかった語、なければ開いている単語帳の語を、20 語ずつ */
   function drawWords() {
@@ -5826,16 +6052,16 @@ end
       box.innerHTML = "";
       return;
     }
-    const one = k && k !== "*", a = raw ? V.find(raw, one ? k : "") : V.list(k, UI.wi), n = a.length, np = Math.max(1, Math.ceil(n / PAGE)), abc = !raw && (UI.wi || k === "*");
+    const one = k && k !== "*", a = raw ? V.find(raw, one ? k : "") : V.list(V.pk(k), UI.wi), n = a.length, np = Math.max(1, Math.ceil(n / PAGE)), abc = !raw && (UI.wi || k === "*");
     const more = raw && one ? V.find(raw).filter((e) => !a.some((b) => b.r[0] === e.r[0])).length : 0;
     UI.wp = Math.max(0, Math.min(UI.wp, np - 1));
     const at = UI.wp * PAGE, part = a.slice(at, at + PAGE);
     /* ページの名前：辞書と同じ順のときは、最初と最後の語。ほかは、何語目か */
     const name = (e) => LG.id === "zh" ? e.r[1].replace(/ /g, "") || e.r[0] : plain(e.r[0]);
-    const lab = (i) => abc ? name(a[i * PAGE]) + " 〜 " + name(a[Math.min(n, (i + 1) * PAGE) - 1]) : i * PAGE + 1 + "〜" + Math.min(n, (i + 1) * PAGE) + (raw ? "件目" : "語目");
+    const lab = (i) => abc ? name(a[i * PAGE]) + " 〜 " + name(a[Math.min(n, (i + 1) * PAGE) - 1]) : i * PAGE + 1 + "〜" + Math.min(n, (i + 1) * PAGE) + (raw ? "件目" : (k === "+" ? "語" : V.u()) + "目");
     const pg = np < 2 ? "" : '<div class="pgr"><button class="btn sec" data-act="wb-p" data-p="' + (UI.wp - 1) + '"' + (UI.wp ? "" : " disabled") + ">" + CHV(-1) + '前へ</button><label class="pgs">' + (UI.wp + 1) + " / " + np + CHV(0) + '<select data-wp aria-label="ページを選ぶ">' + a.filter((_, i) => i % PAGE === 0).map((_, i) => '<option value="' + i + '"' + (i === UI.wp ? " selected" : "") + ">" + (i + 1) + "ページ　" + esc(lab(i)) + "</option>").join("") + '</select></label><button class="btn sec" data-act="wb-p" data-p="' + (UI.wp + 1) + '"' + (UI.wp < np - 1 ? "" : " disabled") + ">次へ" + CHV(1) + "</button></div>";
     const head = raw ? "「" + esc(raw) + "」" : UI.wi ? UI.wi === "ほか" ? "ほかの語" : "「" + UI.wi + "」で始まる語" : k === "*" ? LG.abc : k === "+" ? "新しく追加した順" : "出題する順";
-    box.innerHTML = (n || raw ? '<p class="lvsub" role="status">' + head + "　" + (np > 1 ? at + 1 + "〜" + (at + part.length) + " / " : "") + n + (raw ? "件" : "語") + "</p>" : "") + (more ? '<button class="lnk" data-act="vq-all">ほかの単語帳に、あと' + more + "件あります</button>" : "") + pg + '<ul class="wl" data-l="' + LG.id + '">' + part.map((e) => V.rowHTML(e.r, one ? "" : V.title(e.k, 1), k === "+" ? P.cw.indexOf(e.r) : null)).join("") + "</ul>" + pg;
+    box.innerHTML = (n || raw ? '<p class="lvsub" role="status">' + head + "　" + (np > 1 ? at + 1 + "〜" + (at + part.length) + " / " : "") + n + (raw ? "件" : k === "+" ? "語" : V.u()) + "</p>" : "") + (more ? '<button class="lnk" data-act="vq-all">ほかの単語帳に、あと' + more + "件あります</button>" : "") + pg + '<ul class="wl" data-l="' + LG.id + '">' + part.map((e) => V.rowHTML(e.r, one ? "" : V.title(e.k, 1), k === "+" ? P.cw.indexOf(e.r) : null)).join("") + "</ul>" + pg;
   }
   /* 横に並んだ選択肢（レベル・頭文字）で、選んだものが見える位置まで動かしておく */
   function seeOn() {
@@ -5875,6 +6101,7 @@ end
     glv: 1,
     gq: "",
     vq: "",
+    wk: "0",
     wb: "",
     wi: "",
     wp: 0,
@@ -6056,7 +6283,7 @@ end
       const st = $("#sess").hidden ? null : Sess.steps[Sess.i], o = this.memo(), n = o.v === this.v ? o.n : 0;
       /* 同じ版への切り替えが 2 回うまくいかなかったら、自動ではくり返さない */
       if (n > 1 && !force) return;
-      const ok = this.memo({ v: this.v, n: n + 1, back: 1, tab: UI.tab, glv: UI.glv, gq: UI.gq, vq: UI.vq, wb: UI.wb, wi: UI.wi, wp: UI.wp, hm: 1, y: window.pageYOffset || 0, id: st && st.t === "exp" ? st.id : "" });
+      const ok = this.memo({ v: this.v, n: n + 1, back: 1, tab: UI.tab, glv: UI.glv, gq: UI.gq, vq: UI.vq, wb: UI.wb, wk: UI.wk, wi: UI.wi, wp: UI.wp, hm: 1, y: window.pageYOffset || 0, id: st && st.t === "exp" ? st.id : "" });
       if (!ok && !force) return;
       toast("新しい版に切り替えています…", 1e4);
       setTimeout(() => n ? this.hard() : location.reload(), 80);
@@ -6098,7 +6325,9 @@ end
       /* 単語帳が 1 つの画面に並んでいた版（-37 まで）の「単語」から切り替わったときは、いちばん上を出す */
       if (o.tab === "words" && o.wb == null) o.y = 0;
       if (P.ob || o.tab === "home" && hasData(S)) {
-        for (const k of ["tab", "glv", "gq", "vq", "wb", "wi", "wp"]) if (typeof o[k] === typeof UI[k]) UI[k] = o[k];
+        for (const k of ["tab", "glv", "gq", "vq", "wb", "wk", "wi", "wp"]) if (typeof o[k] === typeof UI[k]) UI[k] = o[k];
+        /* 見ていたレベルが、新しい版にはないとき */
+        if (MAXLV && UI.glv > MAXLV) UI.glv = MAXLV;
         if (TABS.indexOf(UI.tab) < 0) UI.tab = "home";
         /* 見ていた単語帳が、新しい版にはないとき（-39 で分け直した英語など）は、単語の画面のいちばん上を出す */
         if (UI.wb && !Book.has(UI.wb)) {
@@ -6315,6 +6544,9 @@ end
     unslot: (el) => Q.unslot(+el.getAttribute("data-k")),
     gap: () => Q.gap(),
     check: () => Q.check(),
+    idk: () => Q.idk(),
+    /* 間違えた問題を解き直す。data-s＝いま終わった回の分だけ　data-w＝単語だけ */
+    redo: (el) => Miss.start(el.getAttribute("data-s") ? Object.keys(Sess.bad) : null, el.getAttribute("data-w")),
     reveal: () => Q.reveal(),
     rate: (el) => Q.rate(el.getAttribute("data-ok") === "1"),
     peek: (el) => {
@@ -6354,6 +6586,21 @@ end
       V.start("more", el.getAttribute("data-k"));
     },
     vquiz: () => V.quiz(),
+    /* 単語と、熟語・表現を切り替える。単語の画面では、数だけを書き直す（押したボタンの場所が動かないように） */
+    wk: (el) => {
+      Object.assign(UI, { wk: el.getAttribute("data-v"), wi: "", wp: 0 });
+      if (UI.wb) {
+        const y = window.pageYOffset || 0;
+        UI.render();
+        window.scrollTo(0, y);
+        return;
+      }
+      const s = $("#view > .pad");
+      s.style.minHeight = s.offsetHeight + "px";
+      $("#bkl").innerHTML = bkLines(V.exam());
+      $("#bkr").innerHTML = bkRest();
+      $$("[data-act=wk]").forEach((b) => b.setAttribute("aria-pressed", b === el));
+    },
     wb: (el) => Book.open(el.getAttribute("data-k")),
     "wb-x": () => Book.close(),
     /* 一覧の語を押したとき：その行の下に例文を開く。もう一度押すと閉じる。ほかの行と、押した行の字は動かさない */
@@ -6538,7 +6785,7 @@ end
     reset: (el) => {
       if (el.getAttribute("data-sure")) {
         /* いまの言語の進み具合だけを消す（設定と、ほかの言語の記録は残す） */
-        Object.assign(P, { ob: 0, lvl: 0, vp: 0, g: {}, w: {}, cw: [], dk: {}, log: {} });
+        Object.assign(P, { ob: 0, lvl: 0, vp: 0, g: {}, w: {}, cw: [], dk: {}, log: {}, ms: {} });
         delete P.rw;
         Book.set("");
         S.ep = Date.now();
