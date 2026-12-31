@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>多言語学習｜中国語・英語・韓国語</title>
 <meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.31-47">
+<meta name="hanyu-version" content="2026.12.31-48">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -3243,7 +3243,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.31-47';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.31-48';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -3284,7 +3284,7 @@ end
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.31-47";
+  const VER = "2026.12.31-48";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -3399,7 +3399,7 @@ end
   const KEY = "hanyu.v1";
   /* 記録 S：中国語の進み具合は、前の版と同じ場所（いちばん上）に置く。ほかの言語は S.x[言語] に、同じ形で置く。
      P＝いま学んでいる言語の進み具合。読みの出し方・声・1 日の量は言語ごと（P.set）、ほかの設定は共通（S.set） */
-  const DEF = () => ({ v: 1, t: 0, ep: 0, lang: "", ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, vb: 1, hp: 2, cb: "", cg: "", cp: "", newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {}, ms: {}, x: {} });
+  const DEF = () => ({ v: 1, t: 0, ep: 0, lang: "", ob: 0, lvl: 0, vp: 0, set: { py: 1, tone: 0, tv: 1, gh: 1, gl: 1, fz: 1, rate: 0.9, voice: "", auto: 1, qt: 0, dv: 2, ds: 1, sm: 1, vb: 1, hp: 2, cb: "", cg: "", cp: "", newG: 3, cap: 20, newW: 10 }, g: {}, w: {}, cw: [], dk: {}, log: {}, ms: {}, x: {} });
   const DEFX = (l) => ({ ob: 0, lvl: 0, vp: 0, set: Object.assign({ py: 1, rd: 0, rate: 0.9, voice: "", newG: 3, cap: 20, newW: 10 }, LANGS[l].set), g: {}, w: {}, cw: [], dk: {}, log: {}, ms: {} });
   const LKEY = { py: 1, rd: 1, rate: 1, voice: 1, newG: 1, cap: 1, newW: 1 };
   const XL = ["en", "ko"];
@@ -3440,6 +3440,8 @@ end
       const p = x[l] && typeof x[l] === "object" ? x[l] : {}, d = DEFX(l);
       S.x[l] = tidy(Object.assign(DEFX(l), p));
       S.x[l].set = Object.assign(d.set, p.set || {});
+      /* 版 -48 で、韓国語の読み方の書き方から「発音どおりのハングル」（2）をなくした。選んでいた人は、カタカナにする */
+      if (+S.x[l].set.rd > 1) S.x[l].set.rd = 0;
       const dk = S.x[l].dk;
       if (l === "en" && Object.keys(OLDBK).some((k) => dk[k] === 0)) Object.keys(OLDBK).forEach((k) => OLDBK[k].forEach((n) => dk[n] == null && (dk[n] = +k === 0 || dk[k] === 0 ? 0 : 1)));
     });
@@ -4278,9 +4280,7 @@ end
     },
     /* p＝発音どおりのハングル、w＝つづり。返すのは HTML。止める音（ㇰ・ㇺ・ㇽ・ㇷ゚）は、小さい字で書く */
     read(p, w) {
-      const k = +P.set.rd;
-      if (k === 1) return this.roma(p);
-      if (k === 2) return p === this.han(w) ? "" : p.replace(/\./g, "");
+      if (+P.set.rd === 1) return this.roma(p);
       return this.kana(p, w).replace(/ㇷ゚|ㇰ|ㇺ|ㇽ/g, (c) => "<i>" + ({ ㇰ: "ク", ㇺ: "ム", ㇽ: "ル" }[c] || "プ") + "</i>");
     },
     /* 「読み方の書き方」を変えたとき、いま画面に出ているものも直す */
@@ -4601,71 +4601,139 @@ end
       }
       return this.b[id];
     },
+    /* iPhone・iPad：正解の音は、そのままでは消音モードのときに鳴らない（読み上げの声は鳴る）。sm＝消音モードでも鳴らす。
+       そのかわり、ほかのアプリの音楽は止まる。ほかの端末には、この区別がない（iOS 16.4 より前は、選べない） */
+    get ses() {
+      return ENV.ios && navigator.audioSession || null;
+    },
     ctx() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try {
-        const c = this.c;
-        /* 動いているはずなのに時計が進んでいないとき（ほかのアプリから戻ったあとなど）は、作り直す */
-        if (c && (c.state === "closed" || c.state === "running" && Date.now() - this.at > 300 && c.currentTime === this.ct)) this.drop();
-        if (!this.c) this.c = new AC();
-        this.at = Date.now();
+        const c = this.c, on = c && c.state === "running", ms = Date.now() - this.at;
+        /* 鳴らせなくなっているものは、作り直す：動いているはずなのに時計が進んでいない（ほかのアプリから戻ったあとなど）、止められたまま、頼んでも動き出さない */
+        if (c && (on ? ms > 300 && c.currentTime === this.ct : ms > 2e3 || c.state !== "suspended")) this.drop();
+        if (!this.c) {
+          const s = this.ses, k = +S.set.sm ? "playback" : "auto";
+          try {
+            if (s && s.type !== k) s.type = k;
+          } catch (e) {
+          }
+          this.c = new AC();
+          this.at = Date.now();
+        } else if (on) this.at = Date.now();
         this.ct = this.c.currentTime;
         return this.c;
       } catch (e) {
         return null;
       }
     },
+    vol() {
+      return !quiet() && [0, .4, 1, 1.8][+S.set.dv] || 0;
+    },
+    /* 音を出せるようになったら f を呼ぶ */
+    wake(c, f) {
+      const go = () => {
+        if (this.c === c) f();
+      };
+      if (c.state === "running") go();
+      else c.resume().then(go).catch(() => {
+      });
+    },
     /* 学習を始めたとき（指で押した処理の中）に、すぐ鳴らせるように準備しておく */
     warm() {
-      const c = +S.set.dv && !quiet() && this.ctx();
+      const c = this.vol() && this.ctx();
       if (!c) return;
-      if (c.state !== "running") c.resume().catch(() => {
-      });
+      try {
+        this.wake(c, () => {
+        });
+      } catch (e) {
+      }
       setTimeout(() => this.sound(c), 80);
     },
-    /* 学習していない間は止めておく */
-    rest() {
+    /* 学習していない間は片付けておく */
+    rest(ms) {
       clearTimeout(this.tm);
       this.tm = setTimeout(() => {
-        if (this.c && this.c.state === "running" && $("#sess").hidden) this.c.suspend();
-      }, 2e3);
+        if ($("#sess").hidden) this.drop();
+      }, ms || this.R);
     },
+    R: 8e3,
     drop() {
       const c = this.c;
-      this.c = null;
-      if (c && c.state !== "closed") c.close().catch(() => {
-      });
-    },
-    /* 鳴らしたら、読み上げを始めるまでの時間（ミリ秒）を返す。鳴らさないときは 0 */
-    play() {
-      const v = [0, .4, 1, 1.8][+S.set.dv] || 0, c = v && !quiet() ? this.ctx() : null;
-      if (!c) return 0;
-      const t0 = Date.now(), go = () => {
-        /* 端末が音を出せるようになるまで時間がかかったときは、遅れて鳴らさない */
-        if (Date.now() - t0 > 600 || this.c !== c) return;
-        const s = c.createBufferSource(), g = c.createGain();
-        s.buffer = this.sound(c);
-        g.gain.value = v;
-        s.connect(g);
-        g.connect(c.destination);
-        if (this.g) this.g.gain.setTargetAtTime(0, c.currentTime, .03);
-        this.g = g;
-        s.onended = () => {
-          g.disconnect();
-          if (this.g === g) this.g = null;
-        };
-        s.start();
-        this.rest();
-      };
+      this.c = this.g = null;
       try {
-        if (c.state === "running") go();
-        else c.resume().then(go).catch(() => {
+        if (c && c.state !== "closed") c.close().catch(() => {
+        });
+      } catch (e) {
+      }
+    },
+    ring(c, v) {
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = this.sound(c);
+      g.gain.value = v;
+      s.connect(g);
+      g.connect(c.destination);
+      if (this.g) this.g.gain.setTargetAtTime(0, c.currentTime, .03);
+      this.g = g;
+      s.onended = () => {
+        g.disconnect();
+        if (this.g === g) this.g = null;
+      };
+      s.start();
+      this.rest();
+    },
+    /* 正解したとき。鳴らしたら、読み上げを始めるまでの時間（ミリ秒）を返す。鳴らさないときは 0 */
+    play() {
+      const v = this.vol(), c = v && this.ctx();
+      if (!c) return 0;
+      const t0 = Date.now();
+      try {
+        this.wake(c, () => {
+          /* 端末が音を出せるようになるまで時間がかかったときは、遅れて鳴らさない */
+          if (Date.now() - t0 <= 600) this.ring(c, v);
         });
       } catch (e) {
         return 0;
       }
       return this.K[this.kind()].say;
+    },
+    /* 「試す」を押したとき：準備に時間がかかっても、鳴らせるまで待つ。鳴らしても時計が進んでいなければ、1 回だけ作り直して鳴らす。
+       3 秒たっても鳴らせなければ、だまっていないで知らせる */
+    no: 0,
+    ng: 0,
+    test() {
+      const v = this.vol(), no = ++this.no, mine = () => no === this.no;
+      if (!v) return;
+      TTS.stop();
+      let ok = false;
+      const run = (again) => {
+        const c = this.ctx();
+        if (!c) return;
+        try {
+          this.wake(c, () => {
+            if (!mine()) return;
+            this.ring(c, v);
+            const at = c.currentTime;
+            setTimeout(() => {
+              if (!mine()) return;
+              ok = c.currentTime > at;
+              if (ok) this.ng = 0;
+              else if (again) {
+                this.drop();
+                run(false);
+              }
+            }, 700);
+          });
+        } catch (e) {
+        }
+      };
+      run(true);
+      setTimeout(() => {
+        if (ok || !mine()) return;
+        this.drop();
+        toast(this.ng++ ? "音を出せません。アプリを一度終了して、開き直してください" : "音を出せませんでした。もう一度押してください", 3200);
+      }, 3e3);
     }
   };
   /* 振動。S.set.hp：0 なし・1 正解したとき・2 ボタンを押すたび。使えない端末では何も起こらない */
@@ -6006,7 +6074,8 @@ end
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
-    { v: VER, d: "2026-12-31 09:03", c: ["設定の「例文の語の下に、意味を出す」をオフにしたとき、例文を、普通の文と同じ間隔で書くようにしました（中国語は、語の間を空けずに続けて書きます）。オンのときは、これまでどおり、語ごとに区切って意味を付けます。"] },
+    { v: VER, d: "2026-12-31 10:57", c: ["iPhone・iPadで、消音モードのときも、正解の音が鳴るようにしました。「設定」の「音声」で切り替えられます。オンのときは、ほかのアプリの音楽が止まります。", "正解の音が、まれに鳴らなくなることがあるのを直しました。「正解の音と振動を試す」で鳴らせないときは、画面でお知らせします。", "韓国語の「読み方の書き方」から、「発音どおりのハングル」をなくしました（つづりとほとんど同じになるため）。選んでいた人は、カタカナになります。"] },
+    { v: "2026.12.31-47", d: "2026-12-31 09:03", c: ["設定の「例文の語の下に、意味を出す」をオフにしたとき、例文を、普通の文と同じ間隔で書くようにしました（中国語は、語の間を空けずに続けて書きます）。オンのときは、これまでどおり、語ごとに区切って意味を付けます。"] },
     { v: "2026.12.31-46", d: "2026-12-31 02:51", c: ["韓国語のTOPIK 4級と5〜6級の単語（3,247語）に、級に合った長めの例文（2,186文）を付けました。「単語」の一覧で語を押すと開きます。読み・語ごとの意味・訳・音声も付いています。", "英語の例文で、数字（200・1990など）の位置が少し上へずれていたのを直しました。発音記号を「常に表示」にしているときは、数字にも発音記号が付きます。", "韓国語の「엄격하다」「지점」「신고」など14語の、読み（発音）の誤りを直しました。"] },
     { v: "2026.12.31-45", d: "2026-12-31 00:05", c: ["中国語のHSK5級・6級の単語（3,611語）に、級に合った長めの例文（2,431文・平均16字）を付けました。「単語」の一覧で語を押すと開きます。ピンイン・語ごとの意味・訳・音声も付いています。", "「看不懂」「睡不着」のような「〜できない」の「不」のピンインを、実際の読み方に合わせて、軽く読む形（bu）にそろえました。"] },
     { v: "2026.12.30-44", d: "2026-12-30 16:30", c: ["英検2級・準2級プラス・準2級の語（合わせて3,542語）にも、級に合った長めの例文を付けました。単語帳の一覧で語を押すと開きます。TOEIC・IELTS・TOEFLの単語帳でも、同じ語なら同じ例文が開きます。", "文法の題名のうち、1つの例文のままだったものを、どの文にも使える形に直しました（「something to drink」→「something to 〜」など、3つの言語で11項目）。", "英語の「熟語・表現」で、似た言い方が続けて出ないように、順番を混ぜました。"] },
@@ -6286,9 +6355,9 @@ end
     const row = (t, c) => '<label class="row"><span>' + t + "</span>" + c + "</label>";
     const g = gStats(), remain = g.total - g.learned, zh = LG.id === "zh", nm = LG.name, pv = LG.pv;
     const voices = TTS.voices.map((v) => [v.voiceURI, v.name + "（" + v.lang + "）"]);
-    const show = '<h2>表示</h2>' + row("文字の大きさ", sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]])) + row(LG.rd, sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]])) + (LG.id === "ko" ? row("読み方の書き方", sel("rd", [[0, "カタカナ"], [1, "ローマ字"], [2, "発音どおりのハングル"]])) : "") + (zh ? row("声調を色分けする", chk("tone")) + '<p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p>' : "") + row("例文の語の下に、意味を出す", chk("gl")) + row("その項目で覚える語に、色を付ける", chk("gh")) + '<div class="pv"><p class="lab">見本</p><div class="zhl">' + tx(pv[0], pv[1], pv[2]) + '</div><p class="ja">' + pv[3] + '</p></div><p class="note">意味を出すと、例文を語ごとに区切って、その下に意味を書きます（文法の解説・単語カードの例文・練習の答え合わせ）。出さないときは、普通の文と同じ間隔で書きます。</p>' + Look.html();
-    const vnote = !TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、" + nm + "の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、" + nm + (zh ? "（簡体字）" : "") + "の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、" + nm + "の音声データを追加してください。") : "端末に入っている" + nm + "の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? (zh ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。" : "") + "振動しない場合は、「設定＞サウンドと触覚」で、システムの触覚がオンになっているか確認してください。" : "");
-    const sound = "<h2>音声</h2>" + row("音声を出す", chk("snd")) + '<p class="note">右上のボタンでも切り替えられます。オフの間は、聞く問題を読む問題に替えます。</p>' + (voices.length > 1 ? row("声の種類", sel("voice", [["", "自動"]].concat(voices))) : "") + row("読み上げの速さ", sel("rate", zh || LG.id === "en" ? [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]] : [[0.7, "ゆっくり"], [0.85, "標準"], [1, "速め"]])) + row("解答後に自動で読み上げる", chk("auto")) + row("正解したときの音", sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]])) + row("正解の音の種類", sel("ds", [[1, "鈴"], [2, "鉄琴"], [3, "木琴"]])) + (Buzz.can ? row("振動", sel("hp", [[2, "ボタンを押すたび"], [1, "正解したとき"], [0, "なし"]])) : "") + '<div class="btnrow"><button class="btn sec" data-say="' + esc(LG.hello) + '">' + SPK + '音声を確認する</button><button class="btn sec" data-act="ding">正解の音' + (Buzz.can && +S.set.hp ? "と振動" : "") + "を試す" + Buzz.tap + '</button></div><p class="note">' + vnote + "</p>";
+    const show = '<h2>表示</h2>' + row("文字の大きさ", sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]])) + row(LG.rd, sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]])) + (LG.id === "ko" ? row("読み方の書き方", sel("rd", [[0, "カタカナ"], [1, "ローマ字"]])) : "") + (zh ? row("声調を色分けする", chk("tone")) + '<p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p>' : "") + row("例文の語の下に、意味を出す", chk("gl")) + row("その項目で覚える語に、色を付ける", chk("gh")) + '<div class="pv"><p class="lab">見本</p><div class="zhl">' + tx(pv[0], pv[1], pv[2]) + '</div><p class="ja">' + pv[3] + '</p></div><p class="note">意味を出すと、例文を語ごとに区切って、その下に意味を書きます（文法の解説・単語カードの例文・練習の答え合わせ）。出さないときは、普通の文と同じ間隔で書きます。</p>' + Look.html();
+    const vnote = !TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、" + nm + "の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、" + nm + (zh ? "（簡体字）" : "") + "の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、" + nm + "の音声データを追加してください。") : "端末に入っている" + nm + "の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios && !Ding.ses ? "正解の音は、消音モードのときは鳴りません。" : "") + (ENV.ios ? (zh ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。" : "") + "振動しない場合は、「設定＞サウンドと触覚」で、システムの触覚がオンになっているか確認してください。" : "");
+    const sound = "<h2>音声</h2>" + row("音声を出す", chk("snd")) + '<p class="note">右上のボタンでも切り替えられます。オフの間は、聞く問題を読む問題に替えます。</p>' + (voices.length > 1 ? row("声の種類", sel("voice", [["", "自動"]].concat(voices))) : "") + row("読み上げの速さ", sel("rate", zh || LG.id === "en" ? [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]] : [[0.7, "ゆっくり"], [0.85, "標準"], [1, "速め"]])) + row("解答後に自動で読み上げる", chk("auto")) + row("正解したときの音", sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]])) + row("正解の音の種類", sel("ds", [[1, "鈴"], [2, "鉄琴"], [3, "木琴"]])) + (Ding.ses ? row("消音モードでも正解の音を鳴らす", chk("sm")) + '<p class="note">オンのときは、ほかのアプリで流している音楽が止まります。</p>' : "") + (Buzz.can ? row("振動", sel("hp", [[2, "ボタンを押すたび"], [1, "正解したとき"], [0, "なし"]])) : "") + '<div class="btnrow"><button class="btn sec" data-say="' + esc(LG.hello) + '">' + SPK + '音声を確認する</button><button class="btn sec" data-act="ding">正解の音' + (Buzz.can && +S.set.hp ? "と振動" : "") + "を試す" + Buzz.tap + '</button></div><p class="note">' + vnote + "</p>";
     const pace = "<h2>1日の学習量</h2>" + row("新しい文法", sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]])) + row("復習の上限", sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]])) + row("新しい単語", sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]])) + '<p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / P.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + "</p>";
     return show + sound + pace;
   }
@@ -6718,7 +6787,7 @@ end
     ding: () => {
       if (quiet()) toast(MUTED);
       else if (!+S.set.dv) toast("正解の音は「なし」になっています");
-      Ding.play();
+      else Ding.test();
       Buzz.play();
     },
     mute: () => {
@@ -7033,6 +7102,12 @@ end
   });
   document.addEventListener("touchstart", () => {
   }, false);
+  /* 音の大きさ・種類を選ぶ欄に触れたら、音の準備をしておく（iPhone では、選んだときには準備を始められない） */
+  document.addEventListener("click", (e) => {
+    if (!up(e.target, "[data-set=dv],[data-set=ds]")) return;
+    Ding.warm();
+    Ding.rest(6e4);
+  }, true);
   const doAct = (a) => {
     const f = !a.disabled && ACT[a.getAttribute("data-act")];
     if (f) f(a);
@@ -7108,7 +7183,8 @@ end
       }
       setOf(k)[k] = el.type === "checkbox" ? el.checked ? 1 : 0 : k === "voice" ? el.value : +el.value;
       if (k === "voice") TTS.pick();
-      if (k === "dv" || k === "ds") Ding.play();
+      if (k === "sm") Ding.drop();
+      if (k === "dv" || k === "ds" || k === "sm") Ding.play();
       if (k === "hp") {
         S.set.vb = +S.set.hp ? 1 : 0;
         Buzz.sync();
@@ -7156,8 +7232,10 @@ end
     if (TABS.indexOf(h) >= 0 && h !== UI.tab && (P.ob || h === "home" && hasData(S))) UI.show(h);
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) Ding.drop();
-    else UI.refresh();
+    if (document.hidden) {
+      Ding.no++;
+      Ding.drop();
+    } else UI.refresh();
   });
   /* 語の字が、この端末で本当に横に並ぶかを、画面に出さずに組んで測る。並ばないときは、別の並べ方に切り替える */
   function layCheck() {
