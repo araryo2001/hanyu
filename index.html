@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>多言語学習｜中国語・英語・韓国語</title>
 <meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード。登録不要。">
-<meta name="hanyu-version" content="2026.12.31-46">
+<meta name="hanyu-version" content="2026.12.31-47">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -329,6 +329,62 @@ body[data-py="2"] .zh:not(.rev):not(.pyon) .zc::before,
 body[data-py="2"] .zh:not(.rev) .nu .zc::before {
   content: "\a0";
 }
+/* 語ごとの意味を出さないときは、普通の文と同じ間隔で書く（.ft＝2 語以上の文。中国語は 2 字以上）。
+   読みは、字の間隔に響かないように、上に重ねて置く。だから、出しても隠しても、文の形は変わらない。
+   --x＝となりの読みとぶつからないように、読みを左右へずらす量。--a＝それでも足りない文で、文全体の間を均等に広げる量。
+   --w＝読みが語よりずっと長いときの、語の箱の幅（どれも app.js の Fit が決める） */
+.sp {
+  display: none;
+}
+body[data-gl="0"] .zh.ft {
+  word-spacing: var(--a, 0em);
+}
+body[data-gl="0"] .zh.ft .sp {
+  display: inline;
+}
+body[data-gl="0"] .zh.ft .gw {
+  display: inline;
+  vertical-align: baseline;
+  margin: 0;
+  word-spacing: inherit;
+}
+body[data-gl="0"] .zh.ft .w {
+  margin: 0;
+}
+body[data-gl="0"] .zh.ft .zc {
+  position: relative;
+  min-width: var(--w, 0);
+  padding-top: .66em;
+}
+/* 漢字（.t0〜.t4）は、ピンインの長さに関係なく、どの字も同じ幅にする */
+body[data-gl="0"] .zh.ft .zc[class*=" t"] {
+  width: calc(1.12em + var(--a, 0em));
+}
+body[data-gl="0"] .zh.ft .zc::before,
+body[data-gl="0"] .zh.ft .zc > .rd {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 0;
+  transform: translateX(-50%) translateX(var(--x, 0em));
+}
+body[data-gl="0"] .zh.ft .zc[class*=" t"]::before {
+  font-size: .52em;
+}
+body[data-gl="0"][data-py="2"] .zh.ft:not(.rev) .nu .zc {
+  min-width: 0;
+}
+/* 読みを出さないとき */
+body[data-gl="0"][data-py="0"] .zh.ft:not(.rev) {
+  word-spacing: 0;
+}
+body[data-gl="0"][data-py="0"] .zh.ft:not(.rev) .zc {
+  min-width: 0;
+  padding-top: 0;
+}
+body[data-gl="0"][data-py="0"] .zh.ft:not(.rev) .zc[class*=" t"] {
+  width: 1em;
+}
 /* 語ごとの意味：例文の語の下に、小さく書く */
 .gw {
   display: inline-block;
@@ -403,6 +459,12 @@ body[data-gl="0"] .gl {
 .opt .zh {
   display: block;
   margin-right: -.4em;
+}
+body[data-gl="0"] .zhl,
+body[data-gl="0"] .qz,
+body[data-gl="0"] .opt .zh.ft,
+body[data-gl="0"] .vz .zh.ft {
+  margin-right: 0;
 }
 /* 語の字が横に並ばないブラウザーのための、別の並べ方（起動したときに layCheck が実際に測って決める） */
 body.wf .w:not(.lw) {
@@ -1332,6 +1394,7 @@ textarea.inp {
 }
 .s-body {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 8px 16px 24px;
   width: 100%;
@@ -1430,6 +1493,7 @@ textarea.inp {
   margin-right: -16px;
   padding: 0 16px;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -1938,6 +2002,10 @@ body[data-py="2"] .vz:active {
 }
 .vz .gw {
   margin-bottom: .25em;
+}
+/* 意味を出さないときは .gw に下の空きがないので、代わりにここで空ける（図の枠の高さを、同じにするため） */
+body[data-gl="0"] .vz .zh.ft {
+  padding-bottom: .25em;
 }
 .vz {
   margin-bottom: -.25em;
@@ -3175,7 +3243,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.31-46';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2026.12.31-47';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -3216,7 +3284,7 @@ end
 <script>
 (function() {
   "use strict";
-  const VER = "2026.12.31-46";
+  const VER = "2026.12.31-47";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -4004,15 +4072,108 @@ end
   }
   /* 読み上げや比べるときに使う、ふつうの書き方の文字列。#2 は、つづりが同じ別の語を分けるための印 */
   const plain = (z) => LG.id === "zh" ? z.replace(/[ +]/g, "") : z.replace(/#\d+/g, "").replace(/ *… */g, " ").trim();
-  /* 漢字 1 字と、その上のピンイン */
-  const zcHTML = (ch, s) => '<span class="zc t' + toneOf(s) + '" data-p="' + esc(s) + '">' + ch + "</span>";
+  /* 「例文の語の下に、意味を出す」がオフのとき（app.css の .ft）は、普通の文と同じ間隔で書く。読みは、字の間隔に響かないように上に重ねて置く。
+     となりの読みとぶつかる所だけ、読みを左右へ少しずらす（--x）。ずらしても足りない文は、文全体の字の間（英語・韓国語は語の間）を、均等に少し広げる（--a）。
+     読みが語よりずっと長いときだけは、語の箱を広げる（--w）。
+     W＝字（英語・韓国語は語）ごとの [幅, 読みの幅, 何番目の語か, 英語の数字か]。幅は、字の大きさを 1 とする。漢字の幅は 0 と書く（1.12 に --a を足した幅になる） */
+  const Fit = {
+    F: {
+      zh: ['24px "PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei","Heiti SC",sans-serif', '500 13px -apple-system,"SF Pro Text","Segoe UI",Roboto,"Noto Sans",Arial,sans-serif', .52, .08, .16],
+      en: ['24px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif', '500 13px -apple-system,"SF Pro Text","Segoe UI",Roboto,"Noto Sans",Arial,sans-serif', .56, .15, .15],
+      ko: ['24px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif', '500 13px -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif', .52, .2, .2]
+    },
+    m: {},
+    w(t, f) {
+      const k = f + t;
+      if (this.m[k] == null) {
+        try {
+          const c = this.c || (this.c = document.createElement("canvas").getContext("2d"));
+          c.font = f;
+          this.m[k] = c.measureText(t).width / parseFloat(/[\d.]+(?=px)/.exec(f)[0]);
+        } catch (e) {
+          this.m[k] = 0;
+        }
+      }
+      return this.m[k];
+    },
+    main(t, l) {
+      return this.w(t, this.F[l][0]);
+    },
+    /* 読みの幅。小さい字（<i>）は .76 倍 */
+    read(t, l) {
+      return t ? String(t).split(/<\/?i>/).reduce((a, s, i) => a + this.w(s, this.F[l][1]) * (i % 2 ? .76 : 1), 0) * this.F[l][2] : 0;
+    },
+    /* L＝[[字の中心, 読みの幅, 何番目の語か, W での番号], …]。読みどうしの間を空けたうえで、字の真上からのずれがいちばん小さくなる所に置く。返すのは、ずらす量 */
+    place(L, end, f) {
+      const n = L.length, D = [0], B = [], out = [];
+      if (!n) return out;
+      for (let i = 1; i < n; i++) D[i] = D[i - 1] + (L[i - 1][1] + L[i][1]) / 2 + (L[i][2] === L[i - 1][2] ? f[3] : f[4]);
+      L.forEach((l, i) => {
+        B.push([l[0] - D[i], 1]);
+        while (B.length > 1 && B[B.length - 2][0] > B[B.length - 1][0]) {
+          const b = B.pop(), a = B[B.length - 1];
+          a[0] = (a[0] * a[1] + b[0] * b[1]) / (a[1] + b[1]);
+          a[1] += b[1];
+        }
+      });
+      /* 文の最初と最後の読みは、文の端から大きくはみ出させない */
+      let lo = L[0][1] / 2 - .35, hi = end + .35 - L[n - 1][1] / 2 - D[n - 1], i = 0;
+      if (lo > hi) lo = hi = (lo + hi) / 2;
+      B.forEach(([q, k]) => {
+        for (; k > 0; k--, i++) out.push([L[i][3], Math.max(lo, Math.min(hi, q)) + D[i] - L[i][0]]);
+      });
+      return out;
+    },
+    calc(W, l) {
+      const f = this.F[l], zh = l === "zh", sp = zh ? 0 : this.main(" ", l), step = zh ? .04 : .07, lim = zh ? .28 : .45, out = .62 / Math.max(1, +S.set.fz || 1), x = {}, wd = {}, put = (i, k, v) => x[i] = (x[i] ? x[i] + ";" : "") + k + ":" + v.toFixed(2) + "em";
+      let a = 0, P;
+      /* 読みが語の左右にはみ出してよいのは、.5 字まで（英語の数字は .3 字まで）。out＝ずらした分も合わせて、画面の端（余白 16px）から出ない長さ */
+      W.forEach((e, i) => {
+        const n = e[0] && e[1] - 2 * Math.min(out, e[3] ? .3 : .5);
+        if (n > e[0]) put(i, "--w", wd[i] = n);
+      });
+      for (;;) {
+        const L = [];
+        let at = 0;
+        W.forEach((e, i) => {
+          const w = wd[i] || e[0] || (zh ? 1.12 + a : 0);
+          if (e[1]) L.push([at + w / 2, e[1], e[2], i, Math.max(0, (e[1] - w) / 2)]);
+          at += w + (zh ? 0 : sp + a);
+        });
+        P = this.place(L, at - (zh ? 0 : sp + a), f);
+        if (a > step * (zh ? 3.5 : 2.5) || !P.some((p, i) => Math.abs(p[1]) > lim || Math.abs(p[1]) + L[i][4] > out)) break;
+        a += step;
+      }
+      P.forEach((p) => {
+        if (Math.abs(p[1]) >= .02) put(p[0], "--x", p[1] / f[2]);
+      });
+      return [a ? a.toFixed(2) + "em" : "", x];
+    },
+    /* 作った文 h（読みを付けた字には、\u0001番号\u0001 の印が付いている）に、並べ方を書き込む。on＝普通の文の間隔で書く文か（並べ替えの札などは書かない） */
+    html(h, W, on, cls, lang) {
+      const r = on ? this.calc(W, lang.slice(0, 2)) : null;
+      return '<span class="zh' + (cls ? " " + cls : "") + (r ? " ft" : "") + '" lang="' + lang + '"' + (r && r[0] ? ' style="--a:' + r[0] + '"' : "") + ">" + h.replace(/\u0001(\d+)\u0001/g, (m, i) => r && r[1][i] ? ' style="' + r[1][i] + '"' : "") + "</span>";
+    },
+    /* 韓国語の「読み方の書き方」を変えたとき、いま画面に出ている文を並べ直す */
+    again(z) {
+      const c = $$(".zc", z), v = this.calc(c.map((e, i) => {
+        const r = e.querySelector(".rd");
+        return [this.main(e.textContent.slice(r ? r.textContent.length : 0), "ko"), r ? this.read(r.innerHTML.replace(/&nbsp;/g, ""), "ko") : 0, i];
+      }), "ko");
+      z.style.setProperty("--a", v[0] || "0em");
+      c.forEach((e, i) => e.setAttribute("style", v[1][i] || ""));
+    }
+  };
+  /* 漢字 1 字と、その上のピンイン。at＝Fit に渡す番号 */
+  const zcHTML = (ch, s, at) => '<span class="zc t' + toneOf(s) + '" data-p="' + esc(s) + '"\u0001' + at + '\u0001>' + ch + "</span>";
   function zhHTML(z, p, o = {}) {
     const syl = p ? p.split(" ") : [];
     const toks = z.split(" ");
     /* o.y＝語ごとの意味（空白区切り。「開ける~2」は、2 語まとめて 1 つの意味。「_」は書かない） */
-    const ys = o.y ? o.y.split(" ") : null;
+    const ys = o.y ? o.y.split(" ") : null, W = [];
     let k = 0, yi = 0, yn = 0, yt = "", yq = "", out = "";
     toks.forEach((tok, ti) => {
+      const w0 = W.length;
       if (ys && !yn) {
         const a = (ys[yi++] || "_").split("~");
         yn = +a[1] || 1;
@@ -4025,15 +4186,21 @@ end
         if (HAN.test(ch)) {
           const s = syl[k++] || "";
           han += ch;
-          inner += zcHTML(ch, s);
+          inner += zcHTML(ch, s, W.length);
+          W.push([0, Fit.read(s, "zh"), ti]);
         } else {
           inner += esc(ch);
           pn += esc(ch);
+          W.push([Fit.main(ch, "zh") || .01, 0, ti]);
         }
       }
       /* 「…」だけの語も、ピンインの行の高さを空けて、字の高さをそろえる */
       if (ys && !han) inner = '<span class="zc" data-p=" ">' + inner + "</span>";
       /* o.bn＝空欄にする語の数（2 語以上をまとめて 1 つの空欄にするとき）。残りの語は、後ろの句読点だけを書く */
+      if (o.blank === ti || o.bn > 1 && ti > o.blank && ti < o.blank + o.bn) {
+        W.length = w0;
+        W.push([(o.blank === ti ? 2.8 : 0) + pn.length || .01, 0, ti]);
+      }
       if (o.bn > 1 && ti > o.blank && ti < o.blank + o.bn) {
         out = out.replace(/<\/span>$/, pn + "</span>");
         return;
@@ -4047,7 +4214,7 @@ end
         out += '<span class="gl' + (pc ? " p" + Math.min(2, pc) : "") + yq + '">' + esc(yt) + "</span></span>";
       }
     });
-    return '<span class="zh' + (o.cls ? " " + o.cls : "") + '" lang="zh-Hans">' + out + "</span>";
+    return Fit.html(out, W, o.fit !== false && W.length > 1, o.cls, "zh-Hans");
   }
   /* ハングルの読み：発音どおりのハングル（音の変化は、データを作るときに反映してある）を、カタカナ・ローマ字に直す。
      小さい字（ㇰ・ㇺ・ㇽ・ㇷ゚・ッ）は、母音を付けずに止める音 */
@@ -4122,6 +4289,7 @@ end
         const r = e.querySelector(".rd");
         if (r) r.innerHTML = this.read(e.getAttribute("data-r"), e.getAttribute("data-w")) || "&nbsp;";
       });
+      $$('.zh.ft[lang="ko"]').forEach((z) => Fit.again(z));
     }
   };
   /* 語の上に書く読み：[韓国語の発音どおりのハングル, 画面に出す字]。「_」は書かない、「=」と空はつづりのまま */
@@ -4144,7 +4312,7 @@ end
   /* 読みのない語も、読みの行の高さを空けて（改行しない空白 \u00a0）、字の高さをほかの語とそろえる */
   const po = (s) => s ? '<span class="po">' + esc(s) + "</span>" : "";
   function wdHTML(z, p, o = {}) {
-    const toks = z.replace(/#\d+/g, "").split(" "), rs = p ? p.split(" ") : [], ys = o.y && /[^_ ~\d]/.test(o.y) ? o.y.split(" ") : null, no = (x) => x && x.length ? x[0] : x;
+    const toks = z.replace(/#\d+/g, "").split(" "), rs = p ? p.split(" ") : [], ys = o.y && /[^_ ~\d]/.test(o.y) ? o.y.split(" ") : null, no = (x) => x && x.length ? x[0] : x, W = [], l = LG.id;
     const find = (a, ti) => (a || []).filter((x) => no(x) === ti)[0];
     let yi = 0, yn = 0, yt = "", out = "", skip = 0;
     toks.forEach((tok, ti) => {
@@ -4154,6 +4322,8 @@ end
         if (!skip) out = out.replace(/<\/span>$/, esc(CORE.exec(tok)[3]) + "</span>");
         return;
       }
+      /* 普通の文の間隔で書くときの、語と語の間の空白（ほかのときは出さない。app.css の .sp） */
+      if (ti && !(ys && yn)) out += '<span class="sp"> </span>';
       if (ys && !yn) {
         const a = (ys[yi++] || "_").split("~");
         yn = +a[1] || 1;
@@ -4167,10 +4337,11 @@ end
         inner = esc(c.slice(0, a)) + (bk ? '<span class="blank"></span>' : '<span class="' + (g != null ? "gs" : "ks") + '">' + esc(c.slice(a, b)) + "</span>") + esc(c.slice(b));
       } else if (bk) inner = '<span class="blank"></span>';
       if (bk) skip = (o.bn || 1) - 1;
-      out += '<span class="w' + (c.length > (LG.id === "ko" ? 5 : 11) ? " lw" : "") + (LG.id === "en" && /^\d/.test(c) ? " nu" : "") + (g === ti ? " g" : "") + (k === ti && g == null ? " k" : "") + '"' + (LG.id === "en" && c.length > 11 ? ' style="--n:' + tok.length + '"' : "") + (c && o.say !== false ? ' data-say="' + esc(LG.say && /[(/]/.test(tok) ? LG.say(tok) : c) + '"' : "") + ">" + (bk ? esc(h) : "") + (LG.id === "ko" ? '<span class="zc"' + (rd[0] ? ' data-r="' + rd[0] + '" data-w="' + esc(c) + '"' : "") + '><span class="rd">' + (rd[1] || "&nbsp;") + "</span>" : '<span class="zc" data-p="' + (rd[1] || (p ? "\u00a0" : " ")) + '">') + (bk ? inner : c ? po(h) + inner + po(e) : esc(tok)) + "</span>" + (bk ? esc(e) : "") + "</span>";
+      W.push([(bk ? 2.8 : 0) + Fit.main(bk ? h + e + (x.length ? c : "") : tok, l) || .01, Fit.read(rd[1], l), ti, l === "en" && /^\d/.test(c)]);
+      out += '<span class="w' + (c.length > (LG.id === "ko" ? 5 : 11) ? " lw" : "") + (LG.id === "en" && /^\d/.test(c) ? " nu" : "") + (g === ti ? " g" : "") + (k === ti && g == null ? " k" : "") + '"' + (LG.id === "en" && c.length > 11 ? ' style="--n:' + tok.length + '"' : "") + (c && o.say !== false ? ' data-say="' + esc(LG.say && /[(/]/.test(tok) ? LG.say(tok) : c) + '"' : "") + ">" + (bk ? esc(h) : "") + (LG.id === "ko" ? '<span class="zc"' + (rd[0] ? ' data-r="' + rd[0] + '" data-w="' + esc(c) + '"' : "") + '\u0001' + (W.length - 1) + '\u0001><span class="rd">' + (rd[1] || "&nbsp;") + "</span>" : '<span class="zc" data-p="' + (rd[1] || (p ? "\u00a0" : " ")) + '"\u0001' + (W.length - 1) + '\u0001>') + (bk ? inner : c ? po(h) + inner + po(e) : esc(tok)) + "</span>" + (bk ? esc(e) : "") + "</span>";
       if (ys && !--yn) out += '<span class="gl">' + esc(yt) + "</span></span>";
     });
-    return '<span class="zh' + (o.cls ? " " + o.cls : "") + '" lang="' + LG.tag + '">' + out + "</span>";
+    return Fit.html(out, W, o.fit !== false && W.length > 1, o.cls, LG.tag);
   }
   const tx = (z, p, o) => LG.id === "zh" ? zhHTML(z, p, o) : wdHTML(z, p, o);
   /* 文の中に出す語句 {{語句|読み}} を読み上げるときの字 */
@@ -4895,7 +5066,7 @@ end
     },
     /* sel：置いた語の番号を、並んでいる順に入れたもの。-1 は「空き」（次に選んだ語が入る所） */
     drawTiles() {
-      const t = (i) => tx(this.tiles[i].z, this.tiles[i].p, { say: false });
+      const t = (i) => tx(this.tiles[i].z, this.tiles[i].p, { say: false, fit: false });
       const n = this.sel.filter((i) => i >= 0).length, all = n === this.tiles.length;
       if (all) this.sel = this.sel.filter((i) => i >= 0);
       while (this.sel.length && this.sel[this.sel.length - 1] < 0) this.sel.pop();
@@ -5835,7 +6006,8 @@ end
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
-    { v: VER, d: "2026-12-31 01:11", c: ["韓国語のTOPIK 4級と5〜6級の単語（3,247語）に、級に合った長めの例文（2,186文）を付けました。「単語」の一覧で語を押すと開きます。読み・語ごとの意味・訳・音声も付いています。", "英語の例文で、数字（200・1990など）の位置が少し上へずれていたのを直しました。発音記号を「常に表示」にしているときは、数字にも発音記号が付きます。", "韓国語の「엄격하다」「지점」「신고」など14語の、読み（発音）の誤りを直しました。"] },
+    { v: VER, d: "2026-12-31 09:03", c: ["設定の「例文の語の下に、意味を出す」をオフにしたとき、例文を、普通の文と同じ間隔で書くようにしました（中国語は、語の間を空けずに続けて書きます）。オンのときは、これまでどおり、語ごとに区切って意味を付けます。"] },
+    { v: "2026.12.31-46", d: "2026-12-31 02:51", c: ["韓国語のTOPIK 4級と5〜6級の単語（3,247語）に、級に合った長めの例文（2,186文）を付けました。「単語」の一覧で語を押すと開きます。読み・語ごとの意味・訳・音声も付いています。", "英語の例文で、数字（200・1990など）の位置が少し上へずれていたのを直しました。発音記号を「常に表示」にしているときは、数字にも発音記号が付きます。", "韓国語の「엄격하다」「지점」「신고」など14語の、読み（発音）の誤りを直しました。"] },
     { v: "2026.12.31-45", d: "2026-12-31 00:05", c: ["中国語のHSK5級・6級の単語（3,611語）に、級に合った長めの例文（2,431文・平均16字）を付けました。「単語」の一覧で語を押すと開きます。ピンイン・語ごとの意味・訳・音声も付いています。", "「看不懂」「睡不着」のような「〜できない」の「不」のピンインを、実際の読み方に合わせて、軽く読む形（bu）にそろえました。"] },
     { v: "2026.12.30-44", d: "2026-12-30 16:30", c: ["英検2級・準2級プラス・準2級の語（合わせて3,542語）にも、級に合った長めの例文を付けました。単語帳の一覧で語を押すと開きます。TOEIC・IELTS・TOEFLの単語帳でも、同じ語なら同じ例文が開きます。", "文法の題名のうち、1つの例文のままだったものを、どの文にも使える形に直しました（「something to drink」→「something to 〜」など、3つの言語で11項目）。", "英語の「熟語・表現」で、似た言い方が続けて出ないように、順番を混ぜました。"] },
     { v: "2026.12.30-43", d: "2026-12-30 15:00", c: ["中国語と韓国語の文法も、基礎だけにしぼりました（中国語 180項目 → 115項目、韓国語 180項目 → 148項目）。細かい言い回しは、単語帳の「熟語・表現」に移しました。これまでの記録は、そのまま残っています。", "中国語と韓国語の単語帳にも「熟語・表現」を加えました（中国語524個・韓国語497個）。成語・ことわざ・決まった言い方です。単語帳の上のボタンで「単語」と切り替えます。", "韓国語の「-(으)ㄹ게요」のような形を押したときの読み上げを、自然な言い方に直しました。", "熟語のクイズで、1つだけ形の違う選択肢や、どちらも正解になる選択肢が出ないようにしました。"] },
@@ -6114,7 +6286,7 @@ end
     const row = (t, c) => '<label class="row"><span>' + t + "</span>" + c + "</label>";
     const g = gStats(), remain = g.total - g.learned, zh = LG.id === "zh", nm = LG.name, pv = LG.pv;
     const voices = TTS.voices.map((v) => [v.voiceURI, v.name + "（" + v.lang + "）"]);
-    const show = '<h2>表示</h2>' + row("文字の大きさ", sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]])) + row(LG.rd, sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]])) + (LG.id === "ko" ? row("読み方の書き方", sel("rd", [[0, "カタカナ"], [1, "ローマ字"], [2, "発音どおりのハングル"]])) : "") + (zh ? row("声調を色分けする", chk("tone")) + '<p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p>' : "") + row("例文の語の下に、意味を出す", chk("gl")) + row("その項目で覚える語に、色を付ける", chk("gh")) + '<div class="pv"><p class="lab">見本</p><div class="zhl">' + tx(pv[0], pv[1], pv[2]) + '</div><p class="ja">' + pv[3] + '</p></div><p class="note">語の下の意味は、文法の解説・単語カードの例文・練習の答え合わせに付きます。</p>' + Look.html();
+    const show = '<h2>表示</h2>' + row("文字の大きさ", sel("fz", [[0.9, "小さめ"], [1, "標準"], [1.15, "大きめ"], [1.3, "かなり大きめ"], [1.5, "特大"]])) + row(LG.rd, sel("py", [[1, "常に表示"], [2, "押すと表示"], [0, "表示しない"]])) + (LG.id === "ko" ? row("読み方の書き方", sel("rd", [[0, "カタカナ"], [1, "ローマ字"], [2, "発音どおりのハングル"]])) : "") + (zh ? row("声調を色分けする", chk("tone")) + '<p class="legend"><span class="t1">ā 第1声</span><span class="t2">á 第2声</span><span class="t3">ǎ 第3声</span><span class="t4">à 第4声</span><span class="t0">a 軽声</span></p>' : "") + row("例文の語の下に、意味を出す", chk("gl")) + row("その項目で覚える語に、色を付ける", chk("gh")) + '<div class="pv"><p class="lab">見本</p><div class="zhl">' + tx(pv[0], pv[1], pv[2]) + '</div><p class="ja">' + pv[3] + '</p></div><p class="note">意味を出すと、例文を語ごとに区切って、その下に意味を書きます（文法の解説・単語カードの例文・練習の答え合わせ）。出さないときは、普通の文と同じ間隔で書きます。</p>' + Look.html();
     const vnote = !TTS.sup ? "このブラウザーには読み上げ機能がありません。Chrome・Edge・Safariなどで開くと、音声を使えます。" : TTS.noVoice ? "この端末には、" + nm + "の読み上げ音声が入っていないようです。" + (ENV.win ? "Windowsの設定の「時刻と言語」にある音声の項目で、" + nm + (zh ? "（簡体字）" : "") + "の音声を追加してください。Edgeで開くと、追加しなくても使えることがあります。" : "端末の設定で「テキスト読み上げ」を探し、" + nm + "の音声データを追加してください。") : "端末に入っている" + nm + "の音声で読み上げます。聞こえない場合は、消音モードと音量を確認してください。" + (ENV.ios ? (zh ? "中国語が別の発音（広東語など）で読まれる場合は、端末の「設定＞アクセシビリティ＞読み上げコンテンツ＞声＞中国語」で、中国本土の声を選んでください。" : "") + "振動しない場合は、「設定＞サウンドと触覚」で、システムの触覚がオンになっているか確認してください。" : "");
     const sound = "<h2>音声</h2>" + row("音声を出す", chk("snd")) + '<p class="note">右上のボタンでも切り替えられます。オフの間は、聞く問題を読む問題に替えます。</p>' + (voices.length > 1 ? row("声の種類", sel("voice", [["", "自動"]].concat(voices))) : "") + row("読み上げの速さ", sel("rate", zh || LG.id === "en" ? [[0.7, "ゆっくり"], [0.9, "標準"], [1.05, "速め"]] : [[0.7, "ゆっくり"], [0.85, "標準"], [1, "速め"]])) + row("解答後に自動で読み上げる", chk("auto")) + row("正解したときの音", sel("dv", [[0, "なし"], [1, "小さめ"], [2, "標準"], [3, "大きめ"]])) + row("正解の音の種類", sel("ds", [[1, "鈴"], [2, "鉄琴"], [3, "木琴"]])) + (Buzz.can ? row("振動", sel("hp", [[2, "ボタンを押すたび"], [1, "正解したとき"], [0, "なし"]])) : "") + '<div class="btnrow"><button class="btn sec" data-say="' + esc(LG.hello) + '">' + SPK + '音声を確認する</button><button class="btn sec" data-act="ding">正解の音' + (Buzz.can && +S.set.hp ? "と振動" : "") + "を試す" + Buzz.tap + '</button></div><p class="note">' + vnote + "</p>";
     const pace = "<h2>1日の学習量</h2>" + row("新しい文法", sel("newG", [[1, "1項目"], [2, "2項目"], [3, "3項目"], [5, "5項目"], [8, "8項目"]])) + row("復習の上限", sel("cap", [[10, "10問"], [20, "20問"], [30, "30問"], [50, "50問"]])) + row("新しい単語", sel("newW", [[5, "5語"], [10, "10語"], [15, "15語"], [20, "20語"], [30, "30語"], [50, "50語"]])) + '<p class="note">' + (remain > 0 ? "未学習の文法は" + remain + "項目です。このペースなら約" + Math.ceil(remain / P.set.newG) + "日で一通り学び終えます。" : "文法はすべて学習済みです。") + "</p>";
