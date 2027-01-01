@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>多言語学習｜中国語・英語・韓国語</title>
 <meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード、長文。登録不要。">
-<meta name="hanyu-version" content="2027.01.01-51">
+<meta name="hanyu-version" content="2027.01.01-52">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -659,18 +659,26 @@ body.nolang .brand b {
   height: 30px;
   margin: -15px 0 0 -15px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .5);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .5), 0 0 0 0 var(--bg), 0 0 0 0 var(--rg, var(--ink));
+  transition: box-shadow .2s ease-out;
 }
-.cs.on::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border: 2.5px solid var(--ink);
-  border-radius: 50%;
+/* 選んである色：真ん中にチェック、すき間を空けて、まわりに同じ色の輪（--rg は app.js の Look.tick） */
+.cs > i > svg {
+  display: block;
+  width: 60%;
+  height: 60%;
+  margin: 20%;
+  opacity: 0;
+  transform: scale(.3);
+  transition: transform .25s cubic-bezier(.3, 1.6, .6, 1), opacity .12s;
+}
+.cs.on > i {
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .5), 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--rg, var(--ink));
+}
+.cs.on > i > svg {
+  opacity: 1;
+  transform: none;
 }
 @media (max-width: 359px) {
   .cs > i {
@@ -678,17 +686,21 @@ body.nolang .brand b {
     height: 26px;
     margin: -13px 0 0 -13px;
   }
-  .cs.on::before {
-    width: 35px;
-    height: 35px;
-    margin: -17.5px 0 0 -17.5px;
+  .cs > i > svg {
+    width: 16px;
+    height: 16px;
+    margin: 5px;
   }
 }
 .cs > .d0 {
   background: #d2382b;
 }
 .cs > .au {
-  background: linear-gradient(135deg, #ffffff 50%, #151312 50%);
+  background: linear-gradient(90deg, #ffffff 50%, #151312 50%);
+}
+/* 半分ずつ白と黒なので、チェックは、下の色を反転した色で書く */
+.cs > .au > svg {
+  mix-blend-mode: difference;
 }
 .cs > .rb {
   background: linear-gradient(90deg, #e33, #ea3, #3b4, #38d, #a4c);
@@ -1088,6 +1100,57 @@ body.ob .tabs {
 }
 .scroll > * {
   flex: none;
+}
+/* ── 左右に並んだページ（app.js の Swipe） ──
+   .swp＝指を横に動かすと、となりのページへ移る画面（縦に送るのと、2 本の指で広げるのは、いつもどおり）
+   .lvbar＝レベルのボタン。下へ送っても、上に残る　.pgv＝ページの窓　.swg＝となりのページ
+   .swon＝その画面が出ている印（html に付く。一覧の下の空いた所からも動かせるように） */
+.swp,
+.swon,
+.swon body,
+.swon #app {
+  touch-action: pan-y pinch-zoom;
+}
+/* 一覧が短いときも、画面のいちばん下まで、この指定が効くように（箱の外では効かない） */
+.swon {
+  min-height: 100%;
+}
+/* 指で拡大している間は、いつもどおり横にも動かせる */
+.zoomed,
+.zoomed body,
+.zoomed #app,
+.zoomed .swp,
+.zoomed .rdb {
+  touch-action: auto;
+}
+.lvbar {
+  position: -webkit-sticky;
+  position: sticky;
+  top: -12px;
+  z-index: 3;
+  margin: -20px -16px 0;
+  padding: 20px 16px 2px;
+  background: var(--bg);
+}
+.lvbar + .inp {
+  margin-top: 8px;
+}
+.pgv {
+  position: relative;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow: hidden;
+  overflow-anchor: none;
+}
+.swg {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  pointer-events: none;
+}
+body.swiping [data-sw],
+body.swiping .swg {
+  will-change: transform;
 }
 .scroll > * + * {
   margin-left: 8px;
@@ -2490,6 +2553,23 @@ body[data-tone="1"] .vtone .n {
   justify-content: center;
   margin-top: 14px;
 }
+/* 思い出すカード（.ask＝答えを見る前）：語と例文を見せて、その語の読み（例文の中では .kq）と意味（.kg）・その語の音声は、場所を取ったまま隠す。
+   例文の枠の、訳・音声・解説へのリンクは、答えを見たときに、文の下に加わる */
+.ask .vex2 .ja,
+.ask .vex2 .sayrow,
+.ask .vex2 .lnk {
+  display: none;
+}
+.ask .vj,
+.ask .sayrow,
+.ask .kg .gl,
+.ask .kq .rd,
+.ask .kq .zc::before {
+  visibility: hidden;
+}
+.ask .kq {
+  pointer-events: none;
+}
 /* 単語カードに添える、文法の例文 */
 .vex2 {
   margin: 22px 0 6px;
@@ -2979,26 +3059,135 @@ body[data-tone="1"] .vtone .n {
 .rdh h2 {
   font-size: calc(22px * var(--fz));
   line-height: 1.35;
-  margin: 2px 0 8px;
+  margin: 2px 0;
 }
+/* 見え方と、全文の音声。下へ送っても、上に残る */
 .rdc {
+  position: -webkit-sticky;
+  position: sticky;
+  top: -8px;
+  z-index: 3;
   display: flex;
   align-items: center;
-  margin-bottom: 14px;
+  margin: 0 -16px 8px;
+  padding: 6px 16px;
+  background: var(--bg);
 }
 .rdc > .seg {
   flex: 1;
   max-width: 320px;
   margin: 0 12px 0 0;
+  padding: 2px;
+}
+.rdc > .seg > button {
+  min-height: 40px;
+  font-size: min(calc(15px * var(--fz)), 4.4vw);
 }
 .rdc > .say {
-  width: 48px;
-  height: 48px;
   margin-left: auto;
 }
+/* 字の付いた音声ボタン（単語・一文・全文） */
+.say.lb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: min(calc(14px * var(--fz)), 4.2vw);
+}
+.say.lb > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0 4px 0 0;
+}
+/* 横に動かした指で、なぞれるように（Sweep）。端末の「文字を選ぶ」は出さない */
 .rdb {
+  position: relative;
+  z-index: 0;
+  padding-bottom: 36px;
   font-size: calc(21px * var(--fz));
   line-height: 1.8;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body.sweeping {
+  cursor: text;
+}
+/* なぞった所：行ごとの帯（.rdm）と、両端のつまみ（.rdk。.z＝終わりのほう）。帯は、字の後ろに敷く */
+.rdm {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: 0;
+  opacity: .22;
+  pointer-events: none;
+}
+.rdm > i {
+  position: absolute;
+  background: var(--main);
+}
+.rdk {
+  position: absolute;
+  z-index: 2;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--main);
+  cursor: ew-resize;
+  touch-action: none;
+}
+.rdk::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -9px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--main);
+}
+.rdk.z::before {
+  top: auto;
+  bottom: -9px;
+}
+/* 指でつかめる広さ */
+.rdk::after {
+  content: "";
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  top: -24px;
+  bottom: -4px;
+}
+.rdk.z::after {
+  top: -4px;
+  bottom: -24px;
+}
+/* なぞった所のすぐ右下に出る音声ボタン（.rdb の下の余白は、最後の行でも、ここに収まるように） */
+.rdq {
+  position: absolute;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--main);
+  color: var(--on);
+  line-height: 1;
+  box-shadow: 0 2px 9px rgba(0, 0, 0, .3);
+  animation: rdq .16s ease-out;
+}
+.rdq > svg {
+  display: block;
+  margin: auto;
+}
+@keyframes rdq {
+  from {
+    opacity: 0;
+    transform: scale(.6);
+  }
 }
 .rdb .zhl {
   font-size: 1em;
@@ -3084,6 +3273,7 @@ body[data-gl="0"] .rdb .exr {
   height: 100%;
   text-align: center;
   font-size: calc(14.5px * var(--fz));
+  line-height: 1.5;
   color: var(--mute);
 }
 .rd1 {
@@ -3091,24 +3281,50 @@ body[data-gl="0"] .rdb .exr {
   align-items: center;
   min-height: 46px;
 }
+/* 意味（左）と、「覚える」（右） */
+.rd5 {
+  display: flex;
+  align-items: flex-start;
+}
+.rd6 {
+  flex: 1;
+  min-width: 0;
+}
+.rd5 > .btn,
+.rd5 > .st {
+  flex: none;
+  margin-left: 10px;
+}
+.rd5 > .btn.sm {
+  min-height: 40px;
+  margin-top: 4px;
+  font-size: min(calc(15px * var(--fz)), 4.8vw);
+}
 .rd1 > * + * {
   margin-left: 8px;
+}
+/* なぞった所：語ごとの意味を、並んでいる順に書く */
+.rdr {
+  font-size: calc(14px * var(--fz));
+  font-weight: 700;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.rd4 {
+  font-size: calc(15px * var(--fz));
+  line-height: 1.4;
 }
 /* --wl＝語の幅（字の大きさを 1 とする）。右のボタンに当たらない大きさまで */
 .rdw {
   flex: 1;
 }
 .rdw .zh {
-  font-size: min(calc(22px * var(--fz)), calc((100vw - 190px) / var(--wl)));
+  font-size: min(calc(22px * var(--fz)), calc((100vw - 214px) / var(--wl)));
   line-height: 1.4;
   white-space: nowrap;
 }
 .rdw .w:last-child {
   margin: 0;
-}
-.rd1 > .btn.sm {
-  flex: none;
-  font-size: min(calc(15px * var(--fz)), 4.8vw);
 }
 .rd2 {
   font-size: calc(17px * var(--fz));
@@ -3140,11 +3356,15 @@ body[data-gl="0"] .rdb .exr {
   min-height: 42px;
 }
 .rdp.s .rd2 {
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .rdp.s .rd3 {
   font-size: calc(9px + 3.5px * var(--fz));
-  line-height: 1.25;
+  line-height: 1.15;
+}
+.rdp.s .rd4 {
+  font-size: calc(9px + 4.5px * var(--fz));
+  line-height: 1.35;
 }
 .rdp.s .rdt .ja {
   font-size: calc(9px + 5px * var(--fz));
@@ -3183,7 +3403,7 @@ body[data-gl="0"] .rdb .exr {
     margin: 0 0 0 16px;
   }
   .rdw .zh {
-    font-size: min(calc(22px * var(--fz)), calc(220px / var(--wl)));
+    font-size: min(calc(22px * var(--fz)), calc(180px / var(--wl)));
   }
 }
 /* 単語の問題で間違えたとき：正しい語と、選んだ語を並べる。どちらも半分の幅に 1 行で入るときだけ横に。入らなければ上下に置く */
@@ -3498,7 +3718,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2027.01.01-51';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2027.01.01-52';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -3517,7 +3737,7 @@ body[data-gh="0"] .ghn {
 })();
 
 </script>
-<script type="application/json" id="d-files">{"zh":{"n":115,"w":5502,"d":{"hsk1":202,"hsk2":237,"hsk3":397,"hsk4":700,"a5":1455,"a6":2511},"gone":{"4-19":"","4-24":"","4-25":"","4-26":"","4-27":"","5-01":"4-36","5-02":"4-36","5-03":"","5-04":"4-36","5-05":"4-36","5-06":"4-36","5-07":"","5-08":"","5-09":"","5-10":"","5-11":"","5-12":"","5-13":"","5-14":"","5-15":"","5-16":"","5-17":"","5-18":"","5-19":"","5-20":"","5-21":"","5-22":"","5-23":"","5-24":"","5-25":"","5-26":"","5-27":"","5-28":"","5-29":"","5-30":"","5-31":"","5-32":"","6-01":"","6-02":"","6-03":"","6-04":"","6-05":"","6-06":"","6-07":"","6-08":"","6-09":"","6-10":"","6-11":"","6-12":"","6-13":"","6-14":"","6-15":"","6-16":"","6-17":"","6-18":"","6-19":"","6-20":"","6-21":"","6-22":"","6-23":"","6-24":"","6-25":"","6-26":"","6-27":"","6-28":"","6-29":"","6-30":"4-37"}},"en":{"n":131,"w":10936,"d":{"e5":852,"e4":629,"e3":752,"e25":959,"e25p":680,"e2":2070,"e15":2448,"e1":2307,"t6":1357,"t8":1367,"t9":1482,"i6":2034,"i7":2292,"f8":2022,"f10":2477},"gone":{"3-10":"","3-19":"","4-05":"4-06","4-09":"","4-11":"3-30","4-12":"","4-14":"","4-15":"","4-16":"","4-17":"","4-19":"","4-21":"","4-22":"","4-23":"","4-24":"","4-25":"","4-26":"","4-27":"","4-28":"","4-31":"","4-32":"","4-33":"","4-36":"","5-01":"","5-02":"","5-03":"","5-04":"","5-05":"4-40","5-06":"4-38","5-07":"4-37","5-08":"3-21","5-09":"","5-10":"","5-11":"","5-12":"","5-13":"","5-14":"","5-15":"","5-16":"","5-17":"","5-18":"","5-19":"","5-20":"","5-21":"","5-22":"4-40","5-23":"4-39","5-24":"3-20","5-25":"4-02","5-26":"","5-27":"","5-28":"4-34","5-29":"","5-30":"","5-31":""},"m":[[128,1518],[20544,876],[1,851],[21568,586],[10784,579],[2,471],[32,451],[544,448],[4,404],[64,400],[20608,376],[10512,297],[10504,281],[8,280],[260,264],[10272,249],[1088,224],[1152,201],[21632,188],[264,180],[10248,145],[258,140],[16,133],[21536,127],[10256,122],[10304,100],[272,97],[20512,96],[576,95],[16384,92],[10816,85],[1024,77],[10500,52],[16448,48],[512,45],[520,38],[1056,34],[10244,27],[2592,27],[16512,23],[20480,22],[17472,14],[8736,12],[8224,11],[16416,11],[5184,11],[10498,10],[17440,10],[10760,8],[2312,7],[528,7],[10768,7],[8456,6],[8464,6],[2320,6],[2080,5],[2568,4],[8200,4],[8256,4],[2306,3],[10242,3],[2576,3],[8194,2],[2052,2],[11016,2],[8712,2],[2056,2],[5152,2],[288,2],[257,1],[2308,1],[8196,1],[516,1],[16400,1],[8208,1],[31264,1],[11040,1],[3104,1],[7200,1],[29728,1],[10528,1],[1600,1],[2624,1],[28736,1],[30784,1],[4160,1],[17408,1],[21504,1],[5120,1],[17536,1]],"f":"en-7fe2c2a997.txt"},"ko":{"n":148,"w":6596,"d":{"a1":663,"a2":1068,"a3":1332,"a4":1427,"a5":2106},"gone":{"4-03":"4-02","4-04":"4-01","4-05":"4-01","4-06":"4-02","5-01":"","5-02":"","5-03":"","5-04":"","5-05":"","5-06":"","5-07":"","5-08":"","5-09":"","5-10":"","5-11":"","5-12":"","5-13":"","5-14":"","5-15":"","5-16":"","5-17":"","5-18":"","5-19":"4-33","5-20":"","5-21":"","5-22":"4-34","5-23":"4-34","5-24":"","5-25":"","5-26":"","5-27":"","5-28":"","5-29":"","5-30":"","5-31":"4-35"},"f":"ko-80fa068a67.txt"}}</script>
+<script type="application/json" id="d-files">{"zh":{"n":115,"w":5502,"d":{"hsk1":202,"hsk2":237,"hsk3":397,"hsk4":700,"a5":1455,"a6":2511},"gone":{"4-19":"","4-24":"","4-25":"","4-26":"","4-27":"","5-01":"4-36","5-02":"4-36","5-03":"","5-04":"4-36","5-05":"4-36","5-06":"4-36","5-07":"","5-08":"","5-09":"","5-10":"","5-11":"","5-12":"","5-13":"","5-14":"","5-15":"","5-16":"","5-17":"","5-18":"","5-19":"","5-20":"","5-21":"","5-22":"","5-23":"","5-24":"","5-25":"","5-26":"","5-27":"","5-28":"","5-29":"","5-30":"","5-31":"","5-32":"","6-01":"","6-02":"","6-03":"","6-04":"","6-05":"","6-06":"","6-07":"","6-08":"","6-09":"","6-10":"","6-11":"","6-12":"","6-13":"","6-14":"","6-15":"","6-16":"","6-17":"","6-18":"","6-19":"","6-20":"","6-21":"","6-22":"","6-23":"","6-24":"","6-25":"","6-26":"","6-27":"","6-28":"","6-29":"","6-30":"4-37"}},"en":{"n":131,"w":10936,"d":{"e5":852,"e4":629,"e3":752,"e25":959,"e25p":680,"e2":2070,"e15":2448,"e1":2307,"t6":1357,"t8":1367,"t9":1482,"i6":2034,"i7":2292,"f8":2022,"f10":2477},"gone":{"3-10":"","3-19":"","4-05":"4-06","4-09":"","4-11":"3-30","4-12":"","4-14":"","4-15":"","4-16":"","4-17":"","4-19":"","4-21":"","4-22":"","4-23":"","4-24":"","4-25":"","4-26":"","4-27":"","4-28":"","4-31":"","4-32":"","4-33":"","4-36":"","5-01":"","5-02":"","5-03":"","5-04":"","5-05":"4-40","5-06":"4-38","5-07":"4-37","5-08":"3-21","5-09":"","5-10":"","5-11":"","5-12":"","5-13":"","5-14":"","5-15":"","5-16":"","5-17":"","5-18":"","5-19":"","5-20":"","5-21":"","5-22":"4-40","5-23":"4-39","5-24":"3-20","5-25":"4-02","5-26":"","5-27":"","5-28":"4-34","5-29":"","5-30":"","5-31":""},"m":[[128,1518],[20544,876],[1,851],[21568,586],[10784,579],[2,471],[32,451],[544,448],[4,404],[64,400],[20608,376],[10512,297],[10504,281],[8,280],[260,264],[10272,249],[1088,224],[1152,201],[21632,188],[264,180],[10248,145],[258,140],[16,133],[21536,127],[10256,122],[10304,100],[272,97],[20512,96],[576,95],[16384,92],[10816,85],[1024,77],[10500,52],[16448,48],[512,45],[520,38],[1056,34],[10244,27],[2592,27],[16512,23],[20480,22],[17472,14],[8736,12],[8224,11],[16416,11],[5184,11],[10498,10],[17440,10],[10760,8],[2312,7],[528,7],[10768,7],[8456,6],[8464,6],[2320,6],[2080,5],[2568,4],[8200,4],[8256,4],[2306,3],[10242,3],[2576,3],[8194,2],[2052,2],[11016,2],[8712,2],[2056,2],[5152,2],[288,2],[257,1],[2308,1],[8196,1],[516,1],[16400,1],[8208,1],[31264,1],[11040,1],[3104,1],[7200,1],[29728,1],[10528,1],[1600,1],[2624,1],[28736,1],[30784,1],[4160,1],[17408,1],[21504,1],[5120,1],[17536,1]],"f":"en-7fe2c2a997.txt"},"ko":{"n":148,"w":6596,"d":{"a1":663,"a2":1068,"a3":1332,"a4":1427,"a5":2106},"gone":{"4-03":"4-02","4-04":"4-01","4-05":"4-01","4-06":"4-02","5-01":"","5-02":"","5-03":"","5-04":"","5-05":"","5-06":"","5-07":"","5-08":"","5-09":"","5-10":"","5-11":"","5-12":"","5-13":"","5-14":"","5-15":"","5-16":"","5-17":"","5-18":"","5-19":"4-33","5-20":"","5-21":"","5-22":"4-34","5-23":"4-34","5-24":"","5-25":"","5-26":"","5-27":"","5-28":"","5-29":"","5-30":"","5-31":"4-35"},"f":"ko-abe85ae6e9.txt"}}</script>
 <script type="text/plain" id="d-zh">
 decks	[{"k":"hsk1","t":"HSK1級レベル","n":202},{"k":"hsk2","t":"HSK2級レベル","n":237},{"k":"hsk3","t":"HSK3級レベル","n":397},{"k":"hsk4","t":"HSK4級レベル","n":700},{"k":"a5","t":"HSK5級レベル","n":1455},{"k":"a6","t":"HSK6級レベル","n":2511}]
 g0	[{"id":"0-01","t":"声調（音の高さの動き）","ex":[["妈， 麻， 马， 骂。","mā má mǎ mà","mā・má・mǎ・mà：お母さん・麻・馬・叱る","","お母さん 麻 馬 しかる"],["汤， 糖， 躺， 烫。","tāng táng tǎng tàng","tāng・táng・tǎng・tàng：スープ・砂糖・横になる・熱い","","スープ 砂糖 横になる 熱い"],["妈妈","mā ma","お母さん（2音節目は軽声）","","お母さん"],["你 好！","nǐ hǎo","こんにちは","","あなた よい"]],"q":[{"k":"t","z":"妈","p":"mā"},{"k":"t","z":"骂","p":"mà"},{"k":"t","z":"糖","p":"táng"},{"k":"t","z":"马","p":"mǎ"},{"k":"m","q":"第3声の基本的な発音はどれですか。","o":["低く抑える","高く平らに保つ","高い所から一気に下げる","一気に高く引き上げる"]},{"k":"t","z":"烫","p":"tàng"}],"xf":[[],[],[],[]],"k":"中国語は、音の高さの動き（声調）が違うと、別の語になります。","u":[{"h":["","4つの声調"],"c":[{"v":0},{"t":"第1声は高いまま。第2声は「えっ？」と上げる。第3声は低く抑える。第4声は「まあ！」と言い切るように下げる。"},{"e":0},{"e":1}]},{"h":["","短く軽い音（軽声）"],"c":[{"e":2},{"t":"高さの印がない音です。前の音に軽く添えます。"}]},{"h":["","ピンイン（漢字の上のローマ字）"],"c":[{"e":3},{"t":"読み方を表します。ā á ǎ à の印が、高さの動きです。「設定」で、声調ごとに色を付けられます。"}]}],"viz":[{"k":"tone"}]},{"id":"0-02","t":"日本語にない母音（e・ü・u・i）","ex":[["喝 茶","hē chá","お茶を飲む（e と a）","","飲む お茶"],["我 饿 了。","wǒ è le","お腹がすきました（o と e）","","私 おなかがすく になった"],["女儿 去 学校。","nǚ ér qù xué xiào","娘は学校へ行く（ü の音：nǚ・qù・xué）","","娘 行く 学校"],["四 十 四","sì shí sì","44（si と shi の i）","","4 10 4"],["五 本 书。","wǔ běn shū","5冊の本（wǔ・shū）","","5 冊 本"]],"q":[{"k":"m","au":"去","q":"聞こえた発音はどれですか。","o":["qù","chù","qì","xù"]},{"k":"m","au":"饿","q":"聞こえた発音はどれですか。","o":["è","ài","òu","ào"]},{"k":"m","q":"「緑」を表す {{绿|lǜ}} のピンインはどれですか。","o":["lǜ","lù","liù","lè"]},{"k":"m","q":"ピンイン xue の u は、実際にはどの母音ですか。","o":["ü","u","o","i"]}],"xf":[[],[],[],[],[]],"k":"口の形に気をつける母音は、e・ü・u と、zhi・si などの i です。","u":[{"h":["","e は「エ」ではない"],"c":[{"e":0},{"e":1},{"t":"口を半開きにして、喉の奥で「オ」と「ウ」の間の音を出します。"},{"t":"ie・üe・ei の e だけは「エ」に近い音です（{{谢谢|xiè xie}}・{{学|xué}}）。"}]},{"h":["","ü は「ウ」の口で「イ」"],"c":[{"e":2},{"t":"j・q・x・y の後ろでは、点を省いて u と書きます（{{去|qù}}・{{鱼|yú}}）。"}]},{"h":["","u は唇を突き出す「ウ」"],"c":[{"e":4},{"t":"日本語の「ウ」より、唇を強く丸めます。"}]},{"h":["","zhi・shi・si の i は「イ」ではない"],"c":[{"e":3},{"t":"zh・ch・sh・r・z・c・s の口の形のまま出す、あいまいな音です（{{是|shì}}・{{四|sì}}）。"}]}]},{"id":"0-03","t":"息を強く出す音・抑える音","ex":[["爸爸 怕 狗。","bà ba pà gǒu","父は犬を怖がる（b と p）","","父 怖がる 犬"],["大 兔子","dà tù zi","大きなウサギ（d と t）","","大きい ウサギ"],["哥哥 喝 可乐。","gē ge hē kě lè","兄はコーラを飲む（g と k）","","兄 飲む コーラ"],["七 只 鸡","qī zhī jī","7羽のニワトリ（q と j）","","7 羽 ニワトリ"]],"q":[{"k":"m","au":"兔子","q":"聞こえた発音はどれですか。","o":["tùzi","dùzi","kùzi","pùzi"]},{"k":"m","au":"跑","q":"聞こえた発音はどれですか。","o":["pǎo","bǎo","mǎo","tǎo"]},{"k":"m","q":"息を強く出す音の組はどれですか。","o":["p・t・k・q・ch・c","b・d・g・j・zh・z","m・n・l・r","a・o・e・i・u・ü"]},{"k":"m","au":"菜","q":"聞こえた発音はどれですか。","o":["cài","zài","sài","tài"]}],"xf":[[],[],[],[]],"k":"中国語は「濁るかどうか」ではなく、「息を強く出すかどうか」で音を分けます。","u":[{"c":[{"v":0}]},{"h":["","息を抑える音（b・d・g…）"],"c":[{"e":0},{"e":1},{"t":"濁った音ではありません。そっと出す「パ・タ・カ」に近い音です。"}]},{"h":["","息を強く出す音（p・t・k…）"],"c":[{"e":2},{"e":3},{"t":"口の前の紙が揺れるくらい、息を出します。{{八|bā}} と {{怕|pà}}、{{大|dà}} と {{他|tā}} を聞き比べてください。"}]}],"viz":[{"k":"vs","c":[{"h":"b d g j zh z","s":"息を抑える","j":"紙は揺れない。濁らせず、そっと「パ・タ・カ」"},{"h":"p t k q ch c","s":"息を強く出す","j":"紙が揺れる。破裂させるように「パッ・タッ・カッ」"}]}]},{"id":"0-04","t":"「ジ・チ・シ」に聞こえる3組の音","ex":[["我 是 日本人。","wǒ shì rì běn rén","私は日本人です（sh・r）","","私 です 日本人"],["请 进， 请 坐。","qǐng jìn qǐng zuò","どうぞ入って、座ってください（q・j・z）","","どうぞ 入る どうぞ 座る"],["四 是 四， 十 是 十。","sì shì sì shí shì shí","4は4、10は10（s と sh）","","4 です 4 10 です 10"],["吃 饭， 喝 水。","chī fàn hē shuǐ","ご飯を食べ、水を飲む（ch・sh）","","食べる ご飯 飲む 水"]],"q":[{"k":"m","au":"知道","q":"聞こえた発音はどれですか。","o":["zhīdào","jīdào","zīdào","chīdào"]},{"k":"m","au":"西","q":"聞こえた発音はどれですか。","o":["xī","shī","sī","qī"]},{"k":"m","au":"热","q":"聞こえた発音はどれですか。","o":["rè","lè","yè","hè"]},{"k":"m","q":"舌先をそり上げて出す音の組はどれですか。","o":["zh・ch・sh・r","j・q・x","z・c・s","b・p・m・f"]}],"xf":[[],[],[],[]],"k":"日本語の「ジ・チ・シ」に聞こえる音が、舌の位置で3つの組に分かれます。","u":[{"h":["","zh・ch・sh・r（舌先を上にそらす）"],"c":[{"e":0},{"e":3},{"t":"「ジ・チ・シ」よりこもった音です。r は巻き舌ではなく、sh の口の形のまま声を出します（{{热|rè}}・{{人|rén}}）。"}]},{"h":["","j・q・x（舌先は下の歯の裏）"],"c":[{"e":1},{"t":"日本語の「ジ・チ・シ」に近い音です。"}]},{"h":["","z・c・s（舌先は上の歯の裏）"],"c":[{"e":2},{"t":"「ツ・ス」の仲間です。zi・ci・si は「ズー・ツー・スー」に近く聞こえます。"}]}]},{"id":"0-05","t":"2つの「ン」と、つづりの決まり","ex":[["饭， 放。","fàn fàng","fàn・fàng：ご飯・置く","","ご飯 置く"],["今天 很 冷。","jīn tiān hěn lěng","今日は寒い（jīn・tiān・hěn・lěng）","","今日 (とても) 寒い"],["我 想 看 电影。","wǒ xiǎng kàn diàn yǐng","映画が見たい（xiǎng・kàn・diàn・yǐng）","","私 したい 見る 映画"],["六 月 九 号","liù yuè jiǔ hào","6月9日（liù・yuè・jiǔ）","","6 月 9 日"]],"q":[{"k":"m","au":"放","q":"聞こえた発音はどれですか。","o":["fàng","fàn","fèn","fèng"]},{"k":"m","au":"新","q":"聞こえた発音はどれですか。","o":["xīn","xīng","xiān","xiāng"]},{"k":"m","q":"{{天|tiān}} のピンイン tiān の読み方に近いのはどれですか。","o":["ティエン","ティアン","テン","タン"]},{"k":"m","q":"{{六|liù}} のピンイン liù は、もとはどの母音の組み合わせですか。","o":["i ＋ ou","i ＋ u","ü ＋ u","i ＋ ao"]}],"xf":[[],[],[],[]],"k":"日本語の「ン」は、中国語では -n と -ng の2つに分かれます。","u":[{"h":["","-n と -ng"],"c":[{"v":0},{"e":0},{"e":1},{"e":2},{"t":"日本の漢字の音が「ン」で終わる字は -n、「ウ・イ」で終わる字は -ng が多いです（{{山|shān}} サン、{{上|shàng}} ジョウ）。"}]},{"h":["","つづりの決まり"],"c":[{"e":3},{"t":"iu・ui・un は、iou・uei・uen を縮めた書き方です（{{六|liù}}・{{对|duì}}・{{春|chūn}}）。"},{"t":"ian は「イエン」と読みます（{{天|tiān}}）。"},{"t":"i・u・ü で始まる音は、y・w を使って書きます（{{一|yī}}・{{五|wǔ}}・{{月|yuè}}）。"}]}],"viz":[{"k":"vs","c":[{"h":"-n","s":"舌先を上の歯茎につけて止める","ex":"{{饭|fàn}}（ご飯）","j":"「案内」のン"},{"h":"-ng","s":"舌先はつけず、鼻へ抜く","ex":"{{放|fàng}}（置く）","j":"「案外」のン"}]}]},{"id":"0-06","t":"声調が変わるとき（第3声・不・一）","ex":[["你 好， 很 高兴 认识 你。","nǐ hǎo hěn gāo xìng rèn shi nǐ","こんにちは、お会いできてうれしいです","","あなた よい (とても) うれしい 知り合う あなた"],["我 不 是 老师， 我 不 喝 酒。","wǒ bú shì lǎo shī wǒ bù hē jiǔ","私は先生ではありません。お酒は飲みません","","私 ではない~2 先生 私 ない 飲む 酒"],["一 个 人， 一 天， 第一 次","yí gè rén yì tiān dì yī cì","1人・1日・1回目","","1 人の 人 1 日 1番目の 回"],["我们 在 哪儿 吃 饭？","wǒ men zài nǎ r chī fàn","私たちはどこでご飯を食べますか","","私たち で どこ 食べる ご飯"]],"q":[{"k":"m","q":"{{不是|bú shì}} の「不」は実際には第何声で発音しますか。","o":["第2声（bú）","第4声（bù）","軽声（bu）","第1声（bū）"]},{"k":"m","q":"{{一 天|yì tiān}} の「一」は実際には第何声で発音しますか。","o":["第4声（yì）","第1声（yī）","第2声（yí）","第3声（yǐ）"]},{"k":"m","q":"{{你 好|nǐ hǎo}} の「你」は実際には第何声で発音しますか。","o":["第2声","第3声","第4声","第1声"]},{"k":"m","q":"{{一 个|yí gè}} の「一」は実際には第何声で発音しますか。","o":["第2声（yí）","第4声（yì）","第1声（yī）","第3声（yǐ）"]}],"xf":[[],[1,5],[0,3,5],[0,2]],"k":"声調は、後ろに続く音によって変わることがあります。","u":[{"c":[{"v":0}]},{"h":["","第3声が2つ続くと、前が第2声に"],"c":[{"e":0},{"t":"書き方は変えません。発音だけを変えます。"}]},{"h":["{{不|bù}} と {{一|yī}} は、後ろの音で変わる",""],"c":[{"e":1},{"e":2},{"t":"このアプリでは、実際に発音する声調で書いてあります。"}]},{"h":["","軽い音と、舌をそらす r"],"c":[{"e":3},{"t":"{{妈妈|mā ma}} の2つ目は短く軽い音、{{哪儿|nǎ r}} の最後は舌をそらす音です。"}]}],"viz":[{"k":"map","rows":[["第3声＋第3声","第2声＋第3声","{{你 好|nǐ hǎo}} は ní hǎo と発音"],["{{不|bù}} ＋ 第4声","bú","{{不 是|bú shì}}・{{不 去|bú qù}}"],["{{一|yī}} ＋ 第4声","yí","{{一 个|yí gè}}"],["{{一|yī}} ＋ 第1・2・3声","yì","{{一 天|yì tiān}}・{{一 年|yì nián}}・{{一起|yì qǐ}}"]],"y":{"你 好":"あなた よい","不 是":"ではない~2","不 去":"ない 行く","一 个":"1 個","一 天":"1 日","一 年":"1 年","一起":"一緒に"}}]},{"id":"0-07","t":"簡体字の見分け方","ex":[["我 买 书。","wǒ mǎi shū","私は本を買います（買・書）","","私 買う 本"],["他 说 汉语。","tā shuō hàn yǔ","彼は中国語を話します（説・漢語）","","彼 話す 中国語"],["这 是 电话。","zhè shì diàn huà","これは電話です（這・電話）","","これ です 電話"],["开 门， 关 门。","kāi mén guān mén","ドアを開ける、ドアを閉める（開・関・門）","","開ける ドア 閉める ドア"],["我 走 路 去 学校。","wǒ zǒu lù qù xué xiào","私は歩いて学校に行きます。","","私 歩く~2 行く 学校"]],"q":[{"k":"m","q":"{{书|shū}} に対応する日本の漢字はどれですか。","o":["書","事","車","専"]},{"k":"m","q":"{{买|mǎi}} に対応する日本の漢字はどれですか。","o":["買","売","頭","実"]},{"k":"m","q":"{{说话|shuō huà}} を日本の漢字で書くとどうなりますか。","o":["説話","読語","設計","認識"]},{"k":"m","q":"中国語の {{走|zǒu}} の意味はどれですか。","o":["歩く","走る","飛ぶ","止まる"]}],"xf":[[],[],[],[],[]],"k":"簡体字は、日本の漢字と形が違っても、略し方に決まりがあります。","u":[{"h":["","字の一部が決まった形になる"],"c":[{"v":0},{"e":1},{"e":3}]},{"h":["","字の全体が変わる"],"c":[{"e":0},{"e":2},{"t":"{{东|dōng}}＝東、{{卖|mài}}＝売、{{头|tóu}}＝頭、{{长|cháng}}＝長、{{开|kāi}}＝開、{{关|guān}}＝関、{{机|jī}}＝機"},{"t":"{{个|gè}}＝個、{{几|jǐ}}＝幾、{{还|hái}}＝還、{{习|xí}}＝習、{{听|tīng}}＝聴"}]},{"h":["","同じ字でも、意味が違う"],"c":[{"e":4},{"t":"{{走|zǒu}} は「歩く」です。{{手纸|shǒu zhǐ}}＝トイレットペーパー、{{汽车|qì chē}}＝自動車。"}]}],"viz":[{"k":"map","rows":[["讠","言","{{说|shuō}}＝説　{{话|huà}}＝話"],["饣","食","{{饭|fàn}}＝飯"],["钅","金","{{钱|qián}}＝銭"],["门","門","{{问|wèn}}＝問"],["纟","糸","{{红|hóng}}＝紅"],["页","頁","{{顺|shùn}}＝順"]]}]}]
@@ -3540,7 +3760,7 @@ end
 <script>
 (function() {
   "use strict";
-  const VER = "2027.01.01-51";
+  const VER = "2027.01.01-52";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -3728,6 +3948,7 @@ end
      最初の色（TONES。l＝明るい画面、d＝暗い画面）は app.css から取ってある。
      選んだ色が地の色に近すぎて読めないときは、読める濃さまで黒か白に寄せる */
   const TONES = {"l":{"bg":"#ffffff","ink":"#1c1a19","mute":"#6a655f","line":"#e4dfd8","soft":"#f5f2ee","main":"#d2382b","main-tx":"#d2382b","on":"#ffffff","em":"#d2382b","jade":"#0e7a62","gold":"#a86f00","t1":"#d2382b","t2":"#b46800","t3":"#1d8a3c","t4":"#1a60cc","t0":"#76716a","t5":"#7a4cc2","on-jade":"#ffffff","main-07":"#fcf1f0","main-d":"#b82c20","bad":"#d2382b","bad-08":"#fbefee","bad-11":"#fae9e8","jade-09":"#e9f3f1","jade-14":"#ddece9"},"d":{"bg":"#151312","ink":"#f3efe8","mute":"#a8a198","line":"#34302c","soft":"#1f1c1a","main":"#d9483a","main-tx":"#d9483a","on":"#ffffff","em":"#d9483a","jade":"#3fc9a3","gold":"#f0b53a","t1":"#ff7d6e","t2":"#f2a93a","t3":"#5bcb7a","t4":"#78abff","t0":"#9d978e","t5":"#b898ff","on-jade":"#06251d","main-07":"#231715","main-d":"#b82c20","bad":"#d9483a","bad-08":"#251715","bad-11":"#2b1916","jade-09":"#19231f","jade-14":"#1b2c26"}};
+  const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.6 12.35 4.3 4.3 8.5-9.3"/></svg>';
   const Look = {
     ok: (v) => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : "",
     rgb: (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)),
@@ -3805,7 +4026,7 @@ end
     page: [["", "端末に合わせる"], ["#ffffff", "白"], ["#fbf5e6", "クリーム"], ["#eaf5ec", "うすい緑"], ["#e8f1fb", "うすい青"], ["#fceef2", "うすいピンク"], ["#151312", "黒"]],
     rows: [["cb", "上の帯とボタンの色"], ["cg", "強調する文字の色"], ["cp", "画面の背景の色"]],
     html() {
-      return '<h2>色</h2><div id="cols">' + this.rows.map((x) => '<div class="cr" data-c="' + x[0] + '"><p>' + x[1] + '<span class="cn"></span></p><div class="cls">' + (x[0] === "cp" ? this.page : this.base).map((a) => '<button class="cs" data-act="col" data-c="' + x[0] + '" data-v="' + a[0] + '" aria-label="' + x[1] + "：" + a[1] + '"><i' + (a[0] ? ' style="background:' + a[0] + '"' : x[0] === "cp" ? ' class="au"' : ' class="d0"') + "></i></button>").join("") + '<label class="cs"><i class="rb"></i><input type="color" data-col="' + x[0] + '" aria-label="' + x[1] + '：自由に選ぶ"></label></div></div>').join("") + '<div class="btnrow"><button class="btn sec" data-act="col-reset">最初の色に戻す</button></div></div>';
+      return '<h2>色</h2><div id="cols">' + this.rows.map((x) => '<div class="cr" data-c="' + x[0] + '"><p>' + x[1] + '<span class="cn"></span></p><div class="cls">' + (x[0] === "cp" ? this.page : this.base).map((a) => '<button class="cs" data-act="col" data-c="' + x[0] + '" data-v="' + a[0] + '" aria-label="' + x[1] + "：" + a[1] + '"><i' + (a[0] ? ' style="background:' + a[0] + '"' : x[0] === "cp" ? ' class="au"' : ' class="d0"') + ">" + TICK + "</i></button>").join("") + '<label class="cs"><i class="rb">' + TICK + '</i><input type="color" data-col="' + x[0] + '" aria-label="' + x[1] + '：自由に選ぶ"></label></div></div>').join("") + '<div class="btnrow"><button class="btn sec" data-act="col-reset">最初の色に戻す</button></div></div>';
     },
     /* 選んである色に印を付ける（描き直すと、色を選ぶ画面が閉じてしまうので、印だけを付け替える） */
     mark() {
@@ -3816,12 +4037,19 @@ end
           const on = c.tagName === "BUTTON" ? c.getAttribute("data-v") === v : !hit;
           c.classList.toggle("on", on);
           if (c.tagName === "BUTTON") c.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) this.tick($("i", c), v || (k === "cp" ? "" : TONES.l.main));
         });
         const i = $(".rb", b);
         i.style.background = hit ? "" : v;
         if (document.activeElement !== own) own.value = v || (k === "cp" ? TONES.l.bg : TONES.l.main);
       });
       $$("[data-act=col-reset]").forEach((b) => b.disabled = !this.rows.some((x) => this.ok(S.set[x[0]])));
+    },
+    /* 印の色。輪は見本と同じ色（背景と見分けにくい色のときは、文字の色）。チェックは、見本の上で読めるほう（白か黒） */
+    tick(i, v) {
+      const p = this.ok(S.set.cp), see = v && (p ? [p] : [TONES.l.bg, TONES.d.bg]).every((b) => this.gap(v, b) >= 1.8);
+      i.style.setProperty("--rg", see ? v : "");
+      i.style.color = v && this.gap("#ffffff", v) < 3 ? TONES.l.ink : "";
     },
     put(k, v) {
       S.set[k] = this.ok(v);
@@ -3842,6 +4070,7 @@ end
     $$("[data-set=snd]").forEach((b) => b.checked = !quiet());
     headSet();
     Look.apply();
+    Read.pin();
     Look.mark();
   }
   /* 上の帯：ホームのボタン、学んでいる言語（押すと切り替えられる。ホームでは、アプリの名前）、音声のオン・オフ */
@@ -4702,14 +4931,14 @@ end
       return u;
     },
     /* 文の列 a を、続けて読む。on(i)＝i 番目を読み始めた　off(all)＝終わった（all＝最後まで読んだ。ほかの音声を鳴らしたり、止めたりすると偽） */
-    run(a, on, off) {
+    run(a, on, off, slow) {
       const ss = speechSynthesis, busy = ss.speaking || ss.pending;
       this.stop();
       const r = this.rn = { off, us: [] };
       const go = () => {
         if (this.rn !== r) return;
         a.forEach((t, i) => {
-          const u = this.make(LG.say ? LG.say(t) : t), last = i === a.length - 1;
+          const u = this.make(LG.say ? LG.say(t) : t, slow), last = i === a.length - 1;
           u.onstart = () => this.rn === r && on(i);
           u.onend = u.onerror = () => this.rn === r && (last ? this.cut(true) : on(i + 1));
           r.us.push(u);
@@ -5196,14 +5425,20 @@ end
      見え方：S.set.rv。0＝文だけ（普通の文章）、1＝意味つき（語ごとに区切って意味を書き、1 文ずつ訳と音声を付ける）。
        どちらも同じ HTML で、文章が出ている間だけ、body の data-gl をこれに合わせる（sync） */
   const Read = {
-    /* x＝いまの長文　w＝押した語 [文の番号, 何番目のまとまりか]　ja＝下の欄に、その文の訳を出しているか　got＝いま「覚える」に入れた語
+    /* x＝いまの長文　w＝押した語 [文の番号, 何番目のまとまりか]　r＝なぞった所 [[文の番号, 何番目のまとまりから, 何番目まで], …]（なぞっていなければ null）
+       ja＝下の欄に、その文の訳を出しているか　got＝いま「覚える」に入れた語
        at＝読み上げを始める文　cur＝いま読んでいる文（-1 なら、読んでいない）　pk＝質問の途中で、本文を開いているか　n＝この回で覚えるに入れた数 */
     x: null,
     w: null,
+    r: null,
     ja: false,
     got: "",
     at: 0,
     cur: -1,
+    /* sp＝いま読み上げているもの（btn の k）　g＝なぞった所の、最初と最後の語　e＝その最初の行の上と、最後の行の [右, 下] */
+    sp: "",
+    g: null,
+    e: null,
     pk: false,
     n: 0,
     list: () => (Pack.d[LG.id] || {}).rd ? getJSON("rd") : [],
@@ -5264,11 +5499,12 @@ end
         if (!i || s[6] || p[6] === 2 || (s[5] || "") !== (p[5] || "")) o.push({ w: s[5] || "", g: s[6] || p[6] === 2, h: [] });
         o[o.length - 1].h.push('<div class="rs" data-i="' + i + '"><div class="zhl">' + tx(s[0], s[1], { y: s[3] }) + '</div><div class="exr"><p class="ja">' + esc(s[2]) + '</p><span class="sayc">' + sayBtns(s[0]) + "</span></div></div>");
       });
-      return '<div class="rdh"><h2>' + esc(x.t) + '</h2><div class="rdc"><div class="seg">' + ["文だけ", "意味つき"].map((t, i) => '<button data-act="rd-v" data-v="' + i + '" aria-pressed="' + (+S.set.rv === i) + '">' + t + "</button>").join("") + '</div><button class="say rdy" data-act="rd-play" aria-label="全文を読み上げる">' + SPK + '</button></div></div><div class="rdb" style="--ln:' + Math.max(...o.map((b) => b.w.length)) + '">' + o.map((b) => '<div class="rp' + (b.g ? " g" : "") + (b.w ? " ch" : "") + '">' + (b.w ? '<span class="rn">' + esc(b.w) + "</span>" : "") + '<div class="rt">' + b.h.join(LG.id === "zh" ? "" : " ") + "</div></div>").join("") + "</div>";
+      return '<div class="rdh"><h2>' + esc(x.t) + '</h2></div><div class="rdc"><div class="seg">' + ["文だけ", "意味つき"].map((t, i) => '<button data-act="rd-v" data-v="' + i + '" aria-pressed="' + (+S.set.rv === i) + '">' + t + "</button>").join("") + "</div>" + this.btn("a", 1) + '</div><div class="rdb" style="--ln:' + Math.max(...o.map((b) => b.w.length)) + '">' + o.map((b) => '<div class="rp' + (b.g ? " g" : "") + (b.w ? " ch" : "") + '">' + (b.w ? '<span class="rn">' + esc(b.w) + "</span>" : "") + '<div class="rt">' + b.h.join(LG.id === "zh" ? "" : " ") + "</div></div>").join("") + "</div>";
     },
     render(st) {
-      Object.assign(this, { x: st.x, w: null, ja: false, got: "", at: 0 });
+      Object.assign(this, { x: st.x, w: null, r: null, g: null, ja: false, got: "", at: 0 });
       $("#sb").innerHTML = this.html(st.x);
+      Sweep.bind($("#sb"));
       Sess.foot('<div class="rdp" id="rdp" aria-live="polite"></div><div class="rdf-b"><button class="btn sec" data-act="rd-ja"></button><button class="btn pri" data-act="next">質問へ進む</button></div>', "rdf");
       this.panel();
     },
@@ -5279,14 +5515,37 @@ end
       const at = zh ? han(t.slice(0, a).join("")).length : a, z = w.map(zh ? han : (x) => CORE.exec(x)[2]).join(" ");
       return { z, p: ps.slice(at, at + (zh ? han(w.join("")).length : k)).join(" "), j: g[n][0] === "_" ? "" : g[n][0].replace(/␣/g, " "), h: h === "=" ? zh ? z.replace(/ /g, "") in V.W ? z.replace(/ /g, "") : z : z.replace(/^[^A-Za-z0-9\uac00-\ud7a3]+|[^A-Za-z0-9\uac00-\ud7a3]+$/g, "") : h };
     },
+    /* 音声のボタン。k：s＝押した語のある文　r＝なぞった所　a＝全文。読み上げている間は「止める」の印になる。lb＝字も付ける */
+    face(k, lb) {
+      return (this.sp === k ? STOP : SPK) + (lb ? "<b>" + (k === "a" ? "全文" : "一文") + "</b>" : "");
+    },
+    name(k) {
+      return this.sp === k ? "読み上げを止める" : { s: "この文", r: "なぞった所", a: "全文" }[k] + "を読み上げる";
+    },
+    btn(k, lb) {
+      return '<button class="' + (k === "r" ? "rdq" : lb ? "say lb" : "say") + '" data-act="rd-say" data-k="' + k + '" aria-label="' + this.name(k) + '">' + this.face(k, lb) + "</button>";
+    },
+    /* 読み上げているものが k に替わった：ボタンの印を合わせる */
+    turn(k) {
+      if (this.sp === k) return;
+      this.sp = k;
+      $$("[data-act=rd-say]:not([data-slow])").forEach((b) => {
+        const n = b.getAttribute("data-k");
+        b.innerHTML = this.face(n, !!$("b", b));
+        b.setAttribute("aria-label", this.name(n));
+      });
+    },
     /* 下の欄：押した語の、読み・意味・辞書の形。高さは変えない */
     panel() {
       const b = $("#sf [data-act=rd-ja]"), s = this.w && this.x.s[this.w[0]], rv = +S.set.rv;
-      let h = '<p class="rd0">' + (rv ? "語を押すと、「覚える」に入れられます" : "分からない語を押すと、意味が出ます") + "</p>";
-      if (s && this.ja && !rv) h = '<div class="rdt"><p class="ja">' + esc(s[2]) + "</p>" + sayBtns(s[0]).split("</button>")[0] + "</button></div>";
-      else if (s) {
+      let h = '<p class="rd0"><span>' + (rv ? "語を押すと、「覚える」に入れられます" : "分からない語を押すと、意味が出ます") + "<br>横になぞると、そこだけを聞けます</span></p>";
+      if (s && this.ja && !rv) h = '<div class="rdt"><p class="ja">' + esc((this.r || [this.w]).map((a) => this.x.s[a[0]][2]).join("")) + "</p>" + (this.r ? "" : this.btn("s")) + "</div>";
+      else if (s && this.r) {
+        const g = this.r.map(([i, a, b]) => this.x.s[i][3].split(" ").slice(a, b + 1).map((x) => x.split("~")[0].replace(/^_$/, "").replace(/␣/g, " ")).filter((x) => x).join(" ")).join("　");
+        h = '<div class="rd1"><span class="rdw rdr">なぞった所</span><button class="say" data-act="rd-say" data-k="r" data-slow="1">ゆっくり</button></div><p class="rd4">' + esc(g) + "</p>";
+      } else if (s) {
         const w = this.word(s, this.w[1]), r = V.W[w.h], d = plain(w.h), same = d.toLowerCase() === plain(w.z).toLowerCase(), j = w.j || (r ? r[2] : "");
-        h = '<div class="rd1"><span class="rdw" style="--wl:' + Math.max(1, LG.id === "zh" ? w.z.length * 1.15 : Fit.main(w.z, LG.id) * 1.06).toFixed(1) + '">' + tx(w.z, w.p, { cls: "rev", say: false }) + "</span>" + sayBtns(w.z).split("</button>")[0] + "</button>" + (r ? V.isNew(w.h) ? '<button class="btn sec sm" data-act="rd-add">覚える</button>' : '<span class="st s2">学習済み</span>' : "") + '</div><p class="rd2">' + esc(j) + "</p>" + (w.h && this.got === w.h ? '<p class="rd3 ok">単語に入れました。明日、復習に出します</p>' : r && !(same && r[2] === j) ? '<p class="rd3"><span class="zh" lang="' + LG.tag + '">' + esc(d) + "</span> ＝ " + esc(r[2]) + "</p>" : "");
+        h = '<div class="rd1"><span class="rdw" style="--wl:' + Math.max(1, LG.id === "zh" ? w.z.length * 1.15 : Fit.main(w.z, LG.id) * 1.06).toFixed(1) + '">' + tx(w.z, w.p, { cls: "rev", say: false }) + '</span><button class="say lb" data-say="' + esc(plain(w.z)) + '" aria-label="この語を読み上げる">' + SPK + "<b>単語</b></button>" + this.btn("s", 1) + '</div><div class="rd5"><div class="rd6"><p class="rd2">' + esc(j) + "</p>" + (w.h && this.got === w.h ? '<p class="rd3 ok">単語に入れました。明日、復習に出します</p>' : r && !(same && r[2] === j) ? '<p class="rd3"><span class="zh" lang="' + LG.tag + '">' + esc(d) + "</span> ＝ " + esc(r[2]) + "</p>" : "") + "</div>" + (r ? V.isNew(w.h) ? '<button class="btn sec sm" data-act="rd-add">覚える</button>' : '<span class="st s2">学習済み</span>' : "") + "</div>";
       }
       const p = $("#rdp");
       p.classList.remove("s");
@@ -5301,15 +5560,83 @@ end
       const e = up(g, ".rs"), i = +e.getAttribute("data-i"), n = $$(".gw", e).indexOf(g), w = this.word(this.x.s[i], n);
       TTS.stop();
       if (!quiet()) TTS.speak(plain(w.z));
+      $$(".rdb .gw.on").forEach((x) => x.classList.remove("on"));
+      this.r = null;
+      this.pin();
       /* 質問の途中で開いた本文には、下の欄がない */
       if (this.pk) {
         toast('<span class="zh" lang="' + LG.tag + '">' + esc(w.z) + "</span>" + esc(w.j || (V.W[w.h] || [])[2] || ""), 2400);
         return;
       }
-      $$("#sb .gw.on").forEach((x) => x.classList.remove("on"));
       g.classList.add("on");
-      Object.assign(this, { w: [i, n], ja: false, got: "", at: i });
+      Object.assign(this, { w: [i, n], ja: false, got: "" });
       this.panel();
+    },
+    /* なぞった所（gs＝語のまとまりを、並んでいる順に）。音は、そのすぐ右下に出るボタンを押したときに鳴らす */
+    part(gs) {
+      const r = [];
+      gs.forEach((g) => {
+        const e = up(g, ".rs"), i = +e.getAttribute("data-i"), n = $$(".gw", e).indexOf(g), q = r[r.length - 1];
+        if (q && q[0] === i) q[2] = n;
+        else r.push([i, n, n]);
+      });
+      Object.assign(this, { w: r[0].slice(0, 2), r, g: [gs[0], gs[gs.length - 1]], ja: false, got: "" });
+      if (!this.pk) this.panel();
+      this.pin();
+    },
+    /* なぞった所の印と、音声のボタン。文の上に重ねるので、文は動かない。見え方や字の大きさが変わったときは、付け直す */
+    pin() {
+      if (!this.r) {
+        $$(".rdm,.rdk,.rdq").forEach((x) => x.parentNode.removeChild(x));
+        return;
+      }
+      const t = up(this.g[0], ".rdb"), g = $$(".gw", t), L = Sweep.draw(t, Sweep.spots(t), g.indexOf(this.g[0]), g.indexOf(this.g[1]));
+      if (!L.length) return;
+      this.e = [L[0][1], L[L.length - 1][2], L[L.length - 1][3]];
+      if (!$(".rdq", t)) t.insertAdjacentHTML("beforeend", this.btn("r"));
+      $(".rdq", t).hidden = false;
+      this.place();
+    },
+    /* 音声ボタンの場所：なぞった所の終わりの、すぐ右下。右の端では左へ寄せる。終わりが画面の下に隠れているときは、画面の下の端に出す */
+    place() {
+      const b = this.r && $(".rdq");
+      if (!b) return;
+      const o = b.parentNode.getBoundingClientRect(), n = b.offsetWidth || 44, e = this.e;
+      b.style.left = Math.max(0, Math.min(e[1] + 14, o.width - n + 8)) + "px";
+      b.style.top = Math.min(e[2] + 10, Math.max(e[0], this.box().getBoundingClientRect().bottom - o.top - n - 6)) + "px";
+    },
+    /* 読み上げる（k は btn と同じ）。読んでいる間に、もう一度押すと止まる */
+    say(k, slow) {
+      if (k === "a") {
+        this.play();
+        return;
+      }
+      if (this.sp === k && !slow) {
+        TTS.stop();
+        return;
+      }
+      const at = this.w[0], a = k === "s" ? [plain(this.x.s[at][0])] : this.r.map(([i, m, n]) => {
+        const s = this.x.s[i], k = s[3].split(" ").map((x) => +x.split("~")[1] || 1), sum = (j) => k.slice(0, j).reduce((p, q) => p + q, 0);
+        return plain(s[0].split(" ").slice(sum(m), sum(n + 1)).join(" "));
+      });
+      if (quiet()) toast(MUTED);
+      else if (TTS.noVoice) TTS.speak(a[0]);
+      else {
+        TTS.run(a, () => {}, () => {
+          this.turn("");
+          this.lit(-1);
+        }, slow);
+        this.turn(k);
+        if (k === "s") this.lit(at);
+      }
+    },
+    /* なぞった所の印を消す */
+    clear() {
+      if (this.sp === "r") TTS.stop();
+      $$(".rdb .gw.on").forEach((x) => x.classList.remove("on"));
+      Object.assign(this, { w: null, r: null, g: null, ja: false, got: "" });
+      this.pin();
+      if (!this.pk) this.panel();
     },
     /* 語の意味 ⇄ その文の訳 */
     flip() {
@@ -5326,26 +5653,41 @@ end
       this.got = h;
       this.panel();
     },
-    /* 見え方を替える。画面のいちばん上にある文は、同じ高さに残す */
+    /* 見え方を替える。画面のいちばん上にある文は、同じ高さに残す（短くなって隠れてしまうときは、頭が見える所に） */
     view(v) {
       if (+S.set.rv === v) return;
-      const box = $(this.pk ? "#pkb" : "#sb"), top = box.getBoundingClientRect().top, y = box.scrollTop, e = $$(".rs", box).filter((x) => x.getBoundingClientRect().bottom > top + 8)[0], a = e && e.getBoundingClientRect().top;
+      const box = this.box(), top = this.top(box), y = box.scrollTop, e = $$(".rs", box).filter((x) => x.getBoundingClientRect().bottom > top + 8)[0], a = e && e.getBoundingClientRect().top;
       S.set.rv = v;
       this.ja = false;
       touch();
       this.sync();
       $$("[data-act=rd-v]").forEach((b) => b.setAttribute("aria-pressed", +b.getAttribute("data-v") === v));
       $$("[data-set=gl]").forEach((b) => b.checked = !!v);
-      if (e && y) box.scrollTop += e.getBoundingClientRect().top - a;
+      if (e && y) {
+        const r = e.getBoundingClientRect();
+        box.scrollTop += r.top - (a + r.height > top + 30 ? a : top + 8);
+      }
+      this.pin();
       if (!this.pk) this.panel();
     },
-    /* 全文の読み上げ。もう一度押すと止まる。次は、止めた文（語を押したあとは、その文）から読む */
+    /* 文章の入った箱と、その中で文章が見え始める高さ（上に残る列の下） */
+    box() {
+      return $(this.pk ? "#pkb" : "#sb");
+    },
+    top: (b) => $(".rdc", b).getBoundingClientRect().bottom,
+    /* 文 i が画面に見えているか */
+    see(i) {
+      const b = this.box(), r = $('.rs[data-i="' + i + '"]', b).getBoundingClientRect();
+      return r.bottom > this.top(b) + 8 && r.top < b.getBoundingClientRect().bottom - 8;
+    },
+    /* 全文の読み上げ。もう一度押すと止まる。次は、止めた文から読む（はじめの所まで戻って見ているときは、はじめから） */
     play() {
       if (this.cur >= 0) {
         TTS.stop();
         return;
       }
-      const a = this.x.s.map((s) => plain(s[0])), from = this.at;
+      if (this.r) this.clear();
+      const a = this.x.s.map((s) => plain(s[0])), from = this.at && this.see(0) && !this.see(this.at) ? 0 : this.at;
       if (quiet()) toast(MUTED);
       else if (TTS.noVoice) TTS.speak(a[0]);
       else {
@@ -5356,31 +5698,31 @@ end
         this.now(from);
       }
     },
-    /* いま読んでいる文 i に色を付ける。画面の外にあれば、見える所まで送る */
+    /* 読んでいる文 i に色を付ける */
+    lit(i) {
+      $$(".rs").forEach((e) => e.classList.toggle("now", +e.getAttribute("data-i") === i));
+    },
+    /* 全文の読み上げが、文 i まで来た（-1＝終わった）。画面の外にあれば、見える所まで送る */
     now(i) {
       this.cur = i;
-      const box = $(this.pk ? "#pkb" : "#sb"), q = box.getBoundingClientRect();
-      $$(".rdy").forEach((b) => {
-        b.innerHTML = i < 0 ? SPK : STOP;
-        b.setAttribute("aria-label", i < 0 ? "全文を読み上げる" : "読み上げを止める");
-      });
-      $$(".rs").forEach((e) => {
-        const on = +e.getAttribute("data-i") === i;
-        e.classList.toggle("now", on);
-        if (!on || !box.contains(e)) return;
-        const r = e.getBoundingClientRect();
-        if (r.bottom <= q.bottom - 8 && r.top >= q.top) return;
-        const y = box.scrollTop + r.top - q.top - q.height / 4;
-        if (box.scrollTo && !(still && still.matches)) box.scrollTo({ top: y, behavior: "smooth" });
-        else box.scrollTop = y;
-      });
+      this.turn(i < 0 ? "" : "a");
+      this.lit(i);
+      const box = this.box(), e = $('.rs[data-i="' + i + '"]', box);
+      if (!e) return;
+      const q = box.getBoundingClientRect(), r = e.getBoundingClientRect();
+      if (r.bottom <= q.bottom - 8 && r.top >= this.top(box)) return;
+      const y = box.scrollTop + r.top - q.top - Math.max(q.height / 4, $(".rdc", box).offsetHeight + 10);
+      if (box.scrollTo && !(still && still.matches)) box.scrollTo({ top: y, behavior: "smooth" });
+      else box.scrollTop = y;
     },
     /* 質問の途中で、本文を開く */
     peek() {
       this.x = Q.q.r;
       this.at = 0;
+      this.r = this.g = null;
       this.pk = true;
       openPeek("本文", this.html(this.x));
+      Sweep.bind($("#pkb"));
       this.sync();
     },
     /* 最後まで読んで、質問にも答えた */
@@ -5394,6 +5736,170 @@ end
     sum(st) {
       const l = this.lv(st.x), a = this.list().filter((x) => this.lv(x) === l);
       return esc((LVMAP[l] || {}).name || "") + "の長文：" + a.filter((x) => this.done(x)).length + " / " + a.length + "本" + (this.n ? "<br>「覚える」に入れた" + this.n + "語は、明日、復習に出します。" : "");
+    }
+  };
+  /* 長文をなぞる：iPhone で文字を選ぶときと同じ感じに。
+     指やマウスを横に動かすと、なぞった語に印が付く。少し押さえてから動かすと、縦にもなぞれる。縦に動かしただけなら、いつもどおり文章を送る。
+     離すと、両端のつまみと、すぐ右下の音声ボタンが残る。つまみを動かすと、選んだ所を広げたり縮めたりできる。音声ボタンを押しても消えず、ほかの所を押すと消える（press）。
+     s＝触れている間の状態：b＝画面の箱　t＝文章の箱　g＝語のまとまり　r＝それぞれの場所（spots）　a・z＝動かさない端と、動かす端の語の番号
+       k＝つまみを動かしている　h＝長く押して始めた　dx・dy＝つまみの付いた行の真ん中と、指とのずれ */
+  const Sweep = {
+    s: null,
+    bind(b) {
+      const t = $(".rdb", b);
+      /* なぞっている間は、縦に送らない */
+      t.addEventListener("touchmove", (e) => {
+        if (this.s && this.s.on && e.cancelable) e.preventDefault();
+      }, { passive: false });
+      /* 長く押したときのメニュー（Android など）を出さない */
+      t.addEventListener("contextmenu", (e) => e.preventDefault());
+    },
+    /* 語のまとまりの場所 [番号, 左, 上, 右, 下]。文章の箱 t の左上から測る */
+    spots(t) {
+      const o = t.getBoundingClientRect(), a = [];
+      $$(".gw", t).forEach((g, i) => Array.prototype.forEach.call(g.getClientRects(), (r) => a.push([i, r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top])));
+      return a;
+    },
+    /* a 番目から z 番目までの語に、行ごとの帯と、両端のつまみを付ける。つまみは、動かしている間も同じものを使う（作り直すと、指の動きが届かなくなる）。→ 帯 [左, 上, 右, 下] */
+    draw(t, r, a, z) {
+      const L = [];
+      r.forEach((q) => {
+        if (q[0] < a || q[0] > z) return;
+        const l = L[L.length - 1], y = (q[2] + q[4]) / 2;
+        if (l && y > l[1] && y < l[3]) {
+          l[0] = Math.min(l[0], q[1]);
+          l[1] = Math.min(l[1], q[2]);
+          l[2] = Math.max(l[2], q[3]);
+          l[3] = Math.max(l[3], q[4]);
+        } else L.push(q.slice(1));
+      });
+      if (!L.length) return L;
+      if (!$(".rdm", t)) t.insertAdjacentHTML("beforeend", '<div class="rdm"></div><span class="rdk"></span><span class="rdk z"></span>');
+      const px = (e, l, y, w, h) => {
+        e.style.left = l + "px";
+        e.style.top = y + "px";
+        if (w) e.style.width = w + "px";
+        e.style.height = h + "px";
+      };
+      const m = $(".rdm", t), k = $$(".rdk", t), f = L[0], e = L[L.length - 1];
+      while (m.children.length > L.length) m.removeChild(m.lastChild);
+      while (m.children.length < L.length) m.appendChild(document.createElement("i"));
+      L.forEach((l, i) => px(m.children[i], l[0], l[1], l[2] - l[0], l[3] - l[1]));
+      px(k[0], f[0], f[1], 0, f[3] - f[1]);
+      px(k[1], e[2], e[1], 0, e[3] - e[1]);
+      return L;
+    },
+    down(e) {
+      if (this.s) {
+        if (e.pointerId !== this.s.id) this.up({ pointerId: this.s.id }, true);
+        return;
+      }
+      const t = up(e.target, ".rdb"), m = e.pointerType === "mouse", k = up(e.target, ".rdk");
+      if (!t || !m && Swipe.big() || up(e.target, ".exr,button") || e.isPrimary === false || e.button > 0) return;
+      const s = this.s = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, dx: 0, dy: 0, b: up(t, ".s-body"), t, m, k: !!k, h: false, on: false };
+      if (k) this.lift(s, k);
+      else if (!m) s.tm = setTimeout(() => {
+        if (this.s !== s) return;
+        s.h = true;
+        this.lift(s);
+      }, 400);
+    },
+    move(e) {
+      const s = this.s;
+      if (!s || e.pointerId !== s.id) return;
+      /* マウスのボタンを、画面の外で離していたとき */
+      if (s.m && !(e.buttons & 1)) {
+        this.up(e, true);
+        return;
+      }
+      s.cx = e.clientX;
+      s.cy = e.clientY;
+      if (!s.on) {
+        const x = Math.abs(s.cx - s.x), y = Math.abs(s.cy - s.y);
+        if (x < 8 && y < 8) return;
+        if (!s.m && x < y * 1.2) {
+          clearTimeout(s.tm);
+          this.s = null;
+          return;
+        }
+        this.lift(s);
+      }
+      this.find(s);
+    },
+    lift(s, k) {
+      clearTimeout(s.tm);
+      TTS.stop();
+      s.on = true;
+      s.g = $$(".gw", s.t);
+      s.r = this.spots(s.t);
+      if (k) {
+        const i = Read.g.map((g) => s.g.indexOf(g)), z = k.classList.contains("z"), q = k.getBoundingClientRect();
+        s.a = i[z ? 0 : 1];
+        s.z = i[z ? 1 : 0];
+        s.dx = q.left + (z ? -2 : 4) - s.x;
+        s.dy = q.top + q.height / 2 - s.y;
+      } else {
+        $$(".gw.on", s.t).forEach((x) => x.classList.remove("on"));
+        s.a = s.z = this.near(s, s.x, s.y);
+      }
+      const b = $(".rdq", s.t);
+      if (b) b.hidden = true;
+      this.mark(s);
+      document.body.classList.add("sweeping");
+      if (!s.k && +S.set.hp === 2 && !ENV.ios && Buzz.can) Buzz.pulse(12);
+      requestAnimationFrame(() => this.roll(s));
+    },
+    /* (x, y) にいちばん近い語：まず行を、次に、その行の中の語を選ぶ */
+    near(s, x, y) {
+      const o = s.t.getBoundingClientRect(), u = x - o.left, v = y - o.top;
+      let m = 1 / 0, k = 0;
+      s.r.forEach((r) => {
+        const d = Math.max(r[2] - v, v - r[4], 0) * 1e3 + Math.max(r[1] - u, u - r[3], 0);
+        if (d < m) {
+          m = d;
+          k = r[0];
+        }
+      });
+      return k;
+    },
+    find(s) {
+      const z = this.near(s, s.cx + s.dx, s.cy + s.dy);
+      if (z === s.z) return;
+      s.z = z;
+      this.mark(s);
+    },
+    mark(s) {
+      this.draw(s.t, s.r, Math.min(s.a, s.z), Math.max(s.a, s.z));
+    },
+    /* 画面の上や下の端まで動かしたときは、文章を少しずつ送る */
+    roll(s) {
+      if (this.s !== s) return;
+      const q = s.b.getBoundingClientRect(), d = s.cy < s.y - 20 && s.cy < Read.top(s.b) + 30 ? -5 : s.cy > s.y + 20 && s.cy > q.bottom - 40 ? 5 : 0, t = s.b.scrollTop;
+      if (d) {
+        s.b.scrollTop = t + d;
+        if (s.b.scrollTop !== t) this.find(s);
+      }
+      requestAnimationFrame(() => this.roll(s));
+    },
+    up(e, off) {
+      const s = this.s;
+      if (!s || e.pointerId !== s.id) return;
+      clearTimeout(s.tm);
+      this.s = null;
+      if (!s.on) return;
+      Drag.end = Date.now();
+      document.body.classList.remove("sweeping");
+      /* なぞっている途中で、画面を閉じた・替えた */
+      if (!s.b.offsetHeight || !s.b.contains(s.g[0])) return;
+      const a = Math.min(s.a, s.z), z = Math.max(s.a, s.z);
+      /* 途中で取り消されたとき：つまみなら、動かす前に戻す */
+      if (off) s.k ? Read.pin() : Read.clear();
+      /* 1 語の中で指が少しすべっただけなら、押したのと同じ（なぞった所があれば、それを消すだけ） */
+      else if (a === z && !s.h && !s.k) {
+        const r = Read.r;
+        Read.clear();
+        if (!r) Read.tap(s.g[a]);
+      } else Read.part(s.g.slice(a, z + 1));
     }
   };
   const Sess = {
@@ -5461,7 +5967,7 @@ end
       const st = this.steps[this.i], sb = $("#sb");
       this.bar();
       /* 文章の読み上げは、質問や次の文章へ進んだら止める */
-      if (Read.cur >= 0) TTS.stop();
+      if (Read.cur >= 0 || TTS.rn) TTS.stop();
       Read.sync();
       sb.scrollTop = 0;
       if (st.t === "exp") {
@@ -6549,15 +7055,22 @@ end
         Sess.foot('<button class="btn sec" data-act="vknow">もう知っている</button><button class="btn pri" data-act="vlearn">覚える</button>');
         autoSay(r[0]);
       } else {
-        sb.innerHTML = '<p class="hint">読み方と意味を思い出してください</p><div class="vcard" style="--wl:' + wordLen(r[0]) + '">' + tx(r[0], r[1], { cls: "nopy", say: false }) + '<div id="rev" hidden><p class="vj">' + esc(r[2]) + '</p><div class="sayrow">' + sayBtns(r[0]) + "</div>" + ex + "</div></div>";
+        sb.innerHTML = '<p class="hint">読み方と意味を思い出してください</p><div class="vcard ask" style="--wl:' + wordLen(r[0]) + '">' + tx(r[0], r[1], { cls: "rev nopy", say: false }) + '<div id="rev"><p class="vj">' + esc(r[2]) + '</p><div class="sayrow">' + sayBtns(r[0]) + "</div>" + ex + "</div></div>";
+        /* 例文の中の、その語：答えを見るまで、読み（.kq）と意味（.kg）を出さない。同じ語がもう一度出る所や、答えと同じ意味の所も */
+        const me = $$("#rev .w.k, #rev .ks").map((e) => up(e, ".w")), say = (e) => e.getAttribute("data-say") || "", h = plain(r[0]).replace(/[^\u4e00-\u9fff\uac00-\ud7a3]/g, "");
+        const cut = (s) => s.replace(/（.*?）|[〜…\s]/g, ""), ans = r[2].replace(/（.*?）/g, "").split(/[・、；…]/).map(cut).filter((s) => s);
+        $$("#rev .w").forEach((e) => {
+          const t = say(e), g = up(e, ".gw"), y = g && ans.indexOf(cut($(".gl", g).textContent)) >= 0;
+          const k = me.indexOf(e) >= 0 || LG.id !== "en" && !!t && (me.some((m) => say(m) === t) || h.length > 1 && t.indexOf(h) >= 0 || y && h.indexOf(t) >= 0);
+          if (k) e.classList.add("kq");
+          if (g && (k || y)) g.classList.add("kg");
+        });
         Sess.foot('<button class="btn pri" data-act="vshow">答えを見る</button>');
       }
     },
     show() {
-      const z = $("#sb .zh");
-      z.classList.remove("nopy");
-      z.classList.add("rev");
-      $("#rev").hidden = false;
+      $("#sb .zh").classList.remove("nopy");
+      $("#sb .vcard").classList.remove("ask");
       autoSay(this.st.h);
       Sess.foot('<button class="btn sec" data-act="vrate" data-r="0">忘れた</button><button class="btn sec" data-act="vrate" data-r="1">あいまい</button><button class="btn jade" data-act="vrate" data-r="2">覚えていた</button>');
     },
@@ -6598,7 +7111,8 @@ end
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
-    { v: VER, d: "2027-01-01 18:52", c: ["問題の答えの選択肢を、3つから4つに増やしました。中国語・英語・韓国語の、文法・長文・レベル判定テストのすべての問題です。", "答えではないのに正しい文になっていた選択肢を、いくつか直しました（おもに中国語）。"] },
+    { v: VER, d: "2027-01-01 20:31", c: ["文法と長文のレベルを、画面を左右になぞって移れるようにしました。指に付いて、なめらかに動きます。単語帳の一覧（20語ずつ）や、「単語」の画面の試験の切り替えも同じです。これまでのボタンも使えます。", "長文の音声を、使いやすくしました。右上の「全文」は、下まで読み進めても画面に残ります。語を押すと、「単語」と「一文」の2つのボタンが出ます。", "長文で、読みたい所を横になぞると、印が付いて、すぐ右下に音声ボタンが出ます。押すと、そこだけを読みます。両端のつまみを動かすと、範囲を変えられます。ほかの所を押すと消えます。", "単語の「読み方と意味を思い出してください」の画面に、例文もいっしょに出すようにしました。その語の読みと意味、文の訳は、「答えを見る」を押すと出ます。", "「設定」の「色」で、選んだ色の印が中心からずれていたのを直し、新しい印に変えました。", "韓国語の「골프」の例文で、色の付く語が違っていたのを直しました。"] },
+    { v: "2027.01.01-51", d: "2027-01-01 18:52", c: ["問題の答えの選択肢を、3つから4つに増やしました。中国語・英語・韓国語の、文法・長文・レベル判定テストのすべての問題です。", "答えではないのに正しい文になっていた選択肢を、いくつか直しました（おもに中国語）。"] },
     { v: "2027.01.01-50", d: "2027-01-01 17:38", c: ["下のメニューの「読み物」の名前を、「長文」に変えました。中身と、これまでの記録は、そのままです。"] },
     { v: "2027.01.01-49", d: "2027-01-01 17:29", c: ["下のメニューに「長文」を加えました。10文くらいの話・会話・メール・お知らせを、続けて読めます。中国語・英語・韓国語に12本ずつ、やさしい2つのレベルから始めました。上のレベルも、順に加えます。", "長文の中の、分からない語を押すと、下に意味が出ます（文は動きません）。「覚える」を押すと、その語が翌日の復習に入ります。文の訳・全文の読み上げ・語ごとの意味も出せます。読み終わると、内容についての質問が2問あります。", "単語の問題で間違えたとき、正しい語と、選んだ語の意味を、並べて出すようにしました。", "中国語の「六月一号」のような日付の「一」のピンインを、実際の読み方（yī）に直しました。"] },
     { v: "2026.12.31-48", d: "2026-12-31 10:57", c: ["iPhone・iPadで、消音モードのときも、正解の音が鳴るようにしました。「設定」の「音声」で切り替えられます。オンのときは、ほかのアプリの音楽が止まります。", "正解の音が、まれに鳴らなくなることがあるのを直しました。「正解の音と振動を試す」で鳴らせないときは、画面でお知らせします。", "韓国語の「読み方の書き方」から、「発音どおりのハングル」をなくしました（つづりとほとんど同じになるため）。選んでいた人は、カタカナになります。"] },
@@ -6729,24 +7243,29 @@ end
   }
   function vGrammar() {
     const lv = UI.glv;
-    return '<section class="pad"><div class="scroll">' + TOC.levels.map((l) => '<button class="lvc' + (l.lv === lv ? " on" : "") + '" data-act="glv" data-lv="' + l.lv + '">' + esc(l.name) + "</button>").join("") + '</div><input class="inp" id="gq" type="search" placeholder="さがす（例：' + LG.gq + '）" value="' + esc(UI.gq) + '" aria-label="文法項目を検索"><p class="lvsub" id="lvsub"></p><ul class="plist" id="plist"></ul></section>';
+    return '<section class="pad swp"><div class="lvbar"><div class="scroll" data-swb="g">' + TOC.levels.map((l) => '<button class="lvc' + (l.lv === lv ? " on" : "") + '" data-act="glv" data-lv="' + l.lv + '">' + esc(l.name) + "</button>").join("") + '</div></div><input class="inp" id="gq" type="search" placeholder="さがす（例：' + LG.gq + '）" value="' + esc(UI.gq) + '" aria-label="文法項目を検索"><div class="pgv"><div id="plist" data-sw="g"></div></div></section>';
   }
-  function drawPlist() {
-    const q = UI.gq.trim().replace(/^[～〜~]+/, ""), L = LVMAP[UI.glv];
-    const ids = q ? ORDER.filter((id) => (TITLE[id] + " " + KEYS[id]).indexOf(q) >= 0) : ORDER.filter((id) => lvOf(id) === UI.glv);
-    $("#lvsub").textContent = q ? "「" + q + "」を含む項目：" + ids.length + "件" : L.name + "：" + L.sub + "（" + L.n + "項目）";
-    $("#plist").innerHTML = ids.map((id) => {
+  /* 文法の一覧：レベル lv の項目。q＝さがす字（あれば、レベルに関係なく、その字を含む項目） */
+  function plistHTML(lv, q) {
+    const L = LVMAP[lv], ids = q ? ORDER.filter((id) => (TITLE[id] + " " + KEYS[id]).indexOf(q) >= 0) : ORDER.filter((id) => lvOf(id) === lv);
+    return '<p class="lvsub">' + esc(q ? "「" + q + "」を含む項目：" + ids.length + "件" : L.name + "：" + L.sub + "（" + L.n + "項目）") + '</p><ul class="plist">' + (ids.map((id) => {
       const s = stOf(id);
       return '<li><button data-act="open-pt" data-id="' + id + '"><span class="no">' + (q ? NO[id] : NO[id].split("-")[1]) + '</span><span class="ti">' + titleHTML(TITLE[id], 1) + '</span><span class="st ' + s[1] + '">' + s[0] + "</span></button></li>";
-    }).join("") || '<li class="note">該当する項目がありません。</li>';
+    }).join("") || '<li class="note">該当する項目がありません。</li>') + "</ul>";
+  }
+  function drawPlist() {
+    $("#plist").innerHTML = plistHTML(UI.glv, UI.gq.trim().replace(/^[～〜~]+/, ""));
   }
   /* 長文の一覧 */
   function vRead() {
     const ls = Read.lvs();
     if (!ls.length) return '<section class="pad"><h2>長文</h2><p class="note">長文を読み込めませんでした。通信できる所で、アプリを開き直してください。</p></section>';
     if (ls.indexOf(UI.rlv) < 0) UI.rlv = Read.first();
-    const a = Read.list().filter((x) => Read.lv(x) === UI.rlv), n = a.filter((x) => Read.done(x)).length, L = LVMAP[UI.rlv];
-    return '<section class="pad"><div class="scroll">' + ls.map((l) => '<button class="lvc' + (l === UI.rlv ? " on" : "") + '" data-act="rd-lv" data-lv="' + l + '">' + esc(LVMAP[l].name) + "</button>").join("") + '</div><p class="lvsub">' + esc(L.name) + "の長文：" + a.length + "本" + (n ? "（読んだもの " + n + "本）" : "") + '</p><ul class="plist">' + a.map((x) => '<li><button data-act="rd-open" data-id="' + x.i + '"><span class="no">' + x.i.split("-")[1] + '</span><span class="ti"><span class="tm">' + esc(x.t) + '</span><span class="ts">' + x.k + "・" + x.s.length + "文</span></span>" + (Read.done(x) ? '<span class="st s3">読んだ</span>' : "") + "</button></li>").join("") + "</ul></section>";
+    return '<section class="pad swp"><div class="lvbar"><div class="scroll" data-swb="r">' + ls.map((l) => '<button class="lvc' + (l === UI.rlv ? " on" : "") + '" data-act="rd-lv" data-lv="' + l + '">' + esc(LVMAP[l].name) + "</button>").join("") + '</div></div><div class="pgv"><div data-sw="r">' + rlistHTML(UI.rlv) + "</div></div></section>";
+  }
+  function rlistHTML(lv) {
+    const a = Read.list().filter((x) => Read.lv(x) === lv), n = a.filter((x) => Read.done(x)).length;
+    return '<p class="lvsub">' + esc(LVMAP[lv].name) + "の長文：" + a.length + "本" + (n ? "（読んだもの " + n + "本）" : "") + '</p><ul class="plist">' + a.map((x) => '<li><button data-act="rd-open" data-id="' + x.i + '"><span class="no">' + x.i.split("-")[1] + '</span><span class="ti"><span class="tm">' + esc(x.t) + '</span><span class="ts">' + x.k + "・" + x.s.length + "文</span></span>" + (Read.done(x) ? '<span class="st s3">読んだ</span>' : "") + "</button></li>").join("") + "</ul>";
   }
   /* ── 単語の画面と、そこから開くページ ──
      UI.wb＝開いているページ：""＝単語の画面、単語帳の名前＝その一覧、"*"＝すべての単語、"+"＝自分の単語、"?"＝出題する単語帳を選ぶ
@@ -6801,10 +7320,7 @@ end
     },
     /* 一覧のページを替える。一覧の上の端が見えていなければ、そこまで戻る */
     turn(p) {
-      UI.wp = p;
-      drawWords();
-      const y = $("#wlist").getBoundingClientRect().top;
-      if (y < 0) window.scrollTo(0, y + (window.pageYOffset || 0) - 6);
+      Swipe.to(p);
     }
   };
   const dbar = (a, b) => '<span class="dbar"><i style="width:' + Math.round(100 * a / Math.max(1, b)) + '%"></i></span>';
@@ -6816,7 +7332,7 @@ end
     const k = UI.wb, n = k && k !== "?" ? V.list(V.pk(k)).length : 0;
     const find = '<div class="sch"><input class="inp" id="vq" type="search" enterkeyhint="search" placeholder="' + (k && k !== "*" ? "この単語帳からさがす" : LG.vq + "でさがす") + '" value="' + esc(UI.vq) + '" aria-label="単語をさがす" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="sx" data-act="vq-x" aria-label="入力した字を消す"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>';
     const back = '<button class="back" data-act="wb-x">' + CHV(-1) + "単語帳</button>";
-    return '<section class="pad">' + (!k ? find : back + "<h2>" + (k === "?" ? "新しい単語を出す単語帳" : esc(V.title(k))) + "</h2>" + (k === "?" || k === "+" && n <= PAGE ? "" : find)) + '<div id="wmain">' + (!k ? wordTop() : k === "?" ? wordPick() : wordBook(k, n)) + '</div><div id="wlist"></div></section>';
+    return '<section class="pad swp">' + (!k ? find : back + "<h2>" + (k === "?" ? "新しい単語を出す単語帳" : esc(V.title(k))) + "</h2>" + (k === "?" || k === "+" && n <= PAGE ? "" : find)) + '<div id="wmain">' + (!k ? wordTop() : k === "?" ? wordPick() : wordBook(k, n)) + '</div><div class="pgv"><div id="wlist" data-sw="w"></div></div></section>';
   }
   /* 単語帳の一覧の 1 行 */
   const bkLine = (k, t, a, b, off) => '<li><button data-act="wb" data-k="' + esc(k) + '"><span class="bt">' + esc(t) + (off ? "<small>出題しない</small>" : "") + '</span><span class="bn">' + (a == null ? b : a + " / " + b) + "</span>" + CHV(1) + (a == null ? "" : dbar(a, b)) + "</button></li>";
@@ -6826,16 +7342,18 @@ end
     return bkLine(d.k, d.t, c[0], c[1], !V.on(d.k));
   }).join("");
   /* 「単語｜熟語・表現」の切り替え */
-  const kindSeg = () => V.PH ? '<div class="seg">' + ["単語", "熟語・表現"].map((t, i) => '<button data-act="wk" data-v="' + i + '" aria-pressed="' + (UI.wk === String(i)) + '">' + t + "</button>").join("") + "</div>" : "";
+  const kindSeg = () => V.PH ? '<div class="seg" data-swb="k">' + ["単語", "熟語・表現"].map((t, i) => '<button data-act="wk" data-v="' + i + '" aria-pressed="' + (UI.wk === String(i)) + '">' + t + "</button>").join("") + "</div>" : "";
   /* 単語帳のほかの行：すべての語、自分の単語、出題する単語帳 */
   const bkRest = () => bkLine("*", (V.PH && UI.wk === "1" ? "すべての熟語・表現（" : "すべての単語（") + LG.abc + "）", null, (V.PH ? V.seq.filter((h) => !!V.W[h][11] === (UI.wk === "1")) : V.seq).length + V.u()) + bkLine("+", "自分の単語", null, P.cw.length + "語") + bkLine("?", "出題する単語帳を選ぶ", null, V.decks.filter((d) => V.on(d.k)).length + " / " + V.decks.length);
+  /* 単語帳の一覧（試験 x のもの。試験ごとに分かれていない言語では、全部）と、そのほかの行 */
+  const bksHTML = (x) => '<ul class="bks">' + bkLines(x) + '</ul><ul class="bks' + (x ? " bk2" : "") + '">' + bkRest() + "</ul>";
   /* 単語の画面：今日の分と、単語帳の一覧 */
   function wordTop() {
     const xs = V.exams(), xn = V.exam(), lg = P.log[day()] || [], ln = V.learned(), dn = V.dueN(), left = V.rest(), nwN = Math.max(0, Math.min(P.set.newW - (lg[3] || 0), left)), g = gStats();
     const mw = Miss.list(1).length;
     let solid = 0;
     for (const h in P.w) if (P.w[h][0] >= 5) solid++;
-    return "<h2>単語" + (V.PH ? "・熟語" : "") + "</h2>" + (ln + left ? '<div class="bignum"><div><b>' + ln + "</b><span>学習済み / " + (ln + left) + " 語</span></div><div><b>" + solid + "</b><span>定着</span></div><div><b>" + dn + '</b><span>今日の復習</span></div></div><button class="btn pri wide" data-act="vstart"' + (dn + nwN ? "" : " disabled") + ">" + (dn + nwN ? "今日の単語を学ぶ（復習 " + dn + "・新しい単語 " + nwN + "）" : "今日の単語は完了しています") + '</button><div class="btnrow"><button class="btn sec" data-act="vmore"' + (left ? "" : " disabled") + '>さらに10語進む</button><button class="btn sec" data-act="vquiz"' + (ln >= 4 ? "" : " disabled") + '>クイズで確認する</button>' + (mw ? '<button class="btn sec" data-act="redo" data-w="1">間違えた単語を解き直す（' + mw + "）</button>" : "") + '</div><p class="note">' + (g.learned < g.total ? "単語だけを先に進めることも、文法と並行して進めることもできます。" : "文法は一通り学び終えています。ここからは単語を増やす段階です。") + "</p>" : "<p>新しい単語を出す単語帳が、選ばれていません。下の「出題する単語帳を選ぶ」で選んでください。</p>") + '<h2>単語帳</h2>' + kindSeg() + (xs.length ? '<div class="scroll bkx">' + xs.map((x) => '<button class="lvc' + (x === xn ? " on" : "") + '" data-act="wb-e" data-x="' + esc(x) + '" aria-pressed="' + (x === xn) + '">' + esc(x) + "</button>").join("") + "</div>" : "") + '<ul class="bks" id="bkl">' + bkLines(xn) + '</ul><ul class="bks' + (xs.length ? " bk2" : "") + '" id="bkr">' + bkRest() + '</ul><p class="note">' + (xs.length ? "同じ語は、どれか1つの単語帳で覚えれば、ほかの単語帳でも「学習済み」になります。語は、各試験のレベルに合わせて選んだもので、公式の単語帳ではありません。" : "毎日の新しい単語は、上にある単語帳から順に出します。") + "</p>";
+    return "<h2>単語" + (V.PH ? "・熟語" : "") + "</h2>" + (ln + left ? '<div class="bignum"><div><b>' + ln + "</b><span>学習済み / " + (ln + left) + " 語</span></div><div><b>" + solid + "</b><span>定着</span></div><div><b>" + dn + '</b><span>今日の復習</span></div></div><button class="btn pri wide" data-act="vstart"' + (dn + nwN ? "" : " disabled") + ">" + (dn + nwN ? "今日の単語を学ぶ（復習 " + dn + "・新しい単語 " + nwN + "）" : "今日の単語は完了しています") + '</button><div class="btnrow"><button class="btn sec" data-act="vmore"' + (left ? "" : " disabled") + '>さらに10語進む</button><button class="btn sec" data-act="vquiz"' + (ln >= 4 ? "" : " disabled") + '>クイズで確認する</button>' + (mw ? '<button class="btn sec" data-act="redo" data-w="1">間違えた単語を解き直す（' + mw + "）</button>" : "") + '</div><p class="note">' + (g.learned < g.total ? "単語だけを先に進めることも、文法と並行して進めることもできます。" : "文法は一通り学び終えています。ここからは単語を増やす段階です。") + "</p>" : "<p>新しい単語を出す単語帳が、選ばれていません。下の「出題する単語帳を選ぶ」で選んでください。</p>") + '<div class="swa"><h2>単語帳</h2>' + kindSeg() + (xs.length ? '<div class="scroll bkx" data-swb="x">' + xs.map((x) => '<button class="lvc' + (x === xn ? " on" : "") + '" data-act="wb-e" data-x="' + esc(x) + '" aria-pressed="' + (x === xn) + '">' + esc(x) + "</button>").join("") + "</div>" : "") + '<div class="pgv"><div data-sw="' + (xs.length ? "x" : "k") + '">' + bksHTML(xn) + '</div></div><p class="note">' + (xs.length ? "同じ語は、どれか1つの単語帳で覚えれば、ほかの単語帳でも「学習済み」になります。語は、各試験のレベルに合わせて選んだもので、公式の単語帳ではありません。" : "毎日の新しい単語は、上にある単語帳から順に出します。") + "</p></div>";
   }
   /* 出題する単語帳を選ぶ */
   function wordPick() {
@@ -6851,39 +7369,247 @@ end
     const form = k !== "+" ? "" : '<input class="inp" id="cwh" lang="' + LG.tag + '" placeholder="' + LG.cw[0] + '" autocomplete="off" autocapitalize="off">' + (LG.cw[1] ? '<input class="inp" id="cwp" placeholder="' + LG.cw[1] + '" autocomplete="off" autocapitalize="off">' : "") + '<input class="inp" id="cwj" placeholder="' + LG.cw[2] + '" autocomplete="off"><div class="btnrow"><button class="btn sec" data-act="cw-add">追加する</button></div><p class="note">追加した単語は、単語帳より先に出題します。' + LG.cwn + "</p>";
     return form + (k === "+" ? "" : kindSeg()) + (k === "*" || !n ? "" : '<div class="bkh"><div><p><b>' + (n - un) + "</b> / " + n + " " + u + "を学習済み</p>" + dbar(n - un, n) + "</div>" + (un ? '<button class="btn sec sm" data-act="vmore" data-k="' + esc(pk) + '">' + Math.min(10, un) + u + "学ぶ</button>" : "") + "</div>") + (n > PAGE ? '<div class="scroll ixs">' + [""].concat(V.inis(pk)).map((c) => '<button class="lvc" data-act="wb-i" data-i="' + c + '">' + (c || "すべて") + "</button>").join("") + "</div>" : "");
   }
-  /* 一覧（#wlist）：さがす字があれば見つかった語、なければ開いている単語帳の語を、20 語ずつ */
+  /* 一覧（#wlist） */
   function drawWords() {
-    const box = $("#wlist"), k = UI.wb, raw = UI.vq.trim(), x = $(".sx");
+    const box = $("#wlist"), x = $(".sx");
     if (!box) return;
     if (x) x.hidden = !UI.vq;
-    $("#wmain").hidden = !!raw;
+    $("#wmain").hidden = !!UI.vq.trim();
     $$("[data-act=wb-i]").forEach((b) => {
       const on = b.getAttribute("data-i") === UI.wi;
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on);
     });
+    box.innerHTML = wordPage(UI.wp, 1);
+  }
+  /* 一覧の p ページ目（0 から）：さがす字があれば見つかった語、なければ開いている単語帳の語を、20 語ずつ。set＝開いているページとして覚える */
+  function wordPage(p, set) {
+    const k = UI.wb, raw = UI.vq.trim();
     if (!raw && (!k || k === "?")) {
-      box.innerHTML = "";
-      return;
+      UI.np = 1;
+      return "";
     }
     const one = k && k !== "*", a = raw ? V.find(raw, one ? k : "") : V.list(V.pk(k), UI.wi), n = a.length, np = Math.max(1, Math.ceil(n / PAGE)), abc = !raw && (UI.wi || k === "*");
     const more = raw && one ? V.find(raw).filter((e) => !a.some((b) => b.r[0] === e.r[0])).length : 0;
-    UI.wp = Math.max(0, Math.min(UI.wp, np - 1));
-    const at = UI.wp * PAGE, part = a.slice(at, at + PAGE);
+    p = Math.max(0, Math.min(p, np - 1));
+    if (set) Object.assign(UI, { wp: p, np });
+    const at = p * PAGE, part = a.slice(at, at + PAGE);
     /* ページの名前：辞書と同じ順のときは、最初と最後の語。ほかは、何語目か */
     const name = (e) => LG.id === "zh" ? e.r[1].replace(/ /g, "") || e.r[0] : plain(e.r[0]);
     const lab = (i) => abc ? name(a[i * PAGE]) + " 〜 " + name(a[Math.min(n, (i + 1) * PAGE) - 1]) : i * PAGE + 1 + "〜" + Math.min(n, (i + 1) * PAGE) + (raw ? "件目" : (k === "+" ? "語" : V.u()) + "目");
-    const pg = np < 2 ? "" : '<div class="pgr"><button class="btn sec" data-act="wb-p" data-p="' + (UI.wp - 1) + '"' + (UI.wp ? "" : " disabled") + ">" + CHV(-1) + '前へ</button><label class="pgs">' + (UI.wp + 1) + " / " + np + CHV(0) + '<select data-wp aria-label="ページを選ぶ">' + a.filter((_, i) => i % PAGE === 0).map((_, i) => '<option value="' + i + '"' + (i === UI.wp ? " selected" : "") + ">" + (i + 1) + "ページ　" + esc(lab(i)) + "</option>").join("") + '</select></label><button class="btn sec" data-act="wb-p" data-p="' + (UI.wp + 1) + '"' + (UI.wp < np - 1 ? "" : " disabled") + ">次へ" + CHV(1) + "</button></div>";
+    const pg = np < 2 ? "" : '<div class="pgr"><button class="btn sec" data-act="wb-p" data-p="' + (p - 1) + '"' + (p ? "" : " disabled") + ">" + CHV(-1) + '前へ</button><label class="pgs">' + (p + 1) + " / " + np + CHV(0) + '<select data-wp aria-label="ページを選ぶ">' + a.filter((_, i) => i % PAGE === 0).map((_, i) => '<option value="' + i + '"' + (i === p ? " selected" : "") + ">" + (i + 1) + "ページ　" + esc(lab(i)) + "</option>").join("") + '</select></label><button class="btn sec" data-act="wb-p" data-p="' + (p + 1) + '"' + (p < np - 1 ? "" : " disabled") + ">次へ" + CHV(1) + "</button></div>";
     const head = raw ? "「" + esc(raw) + "」" : UI.wi ? UI.wi === "ほか" ? "ほかの語" : "「" + UI.wi + "」で始まる語" : k === "*" ? LG.abc : k === "+" ? "新しく追加した順" : "出題する順";
-    box.innerHTML = (n || raw ? '<p class="lvsub" role="status">' + head + "　" + (np > 1 ? at + 1 + "〜" + (at + part.length) + " / " : "") + n + (raw ? "件" : k === "+" ? "語" : V.u()) + "</p>" : "") + (more ? '<button class="lnk" data-act="vq-all">ほかの単語帳に、あと' + more + "件あります</button>" : "") + pg + '<ul class="wl" data-l="' + LG.id + '">' + part.map((e) => V.rowHTML(e.r, one ? "" : V.title(e.k, 1), k === "+" ? P.cw.indexOf(e.r) : null)).join("") + "</ul>" + pg;
+    return (n || raw ? '<p class="lvsub" role="status">' + head + "　" + (np > 1 ? at + 1 + "〜" + (at + part.length) + " / " : "") + n + (raw ? "件" : k === "+" ? "語" : V.u()) + "</p>" : "") + (more ? '<button class="lnk" data-act="vq-all">ほかの単語帳に、あと' + more + "件あります</button>" : "") + pg + '<ul class="wl" data-l="' + LG.id + '">' + part.map((e) => V.rowHTML(e.r, one ? "" : V.title(e.k, 1), k === "+" ? P.cw.indexOf(e.r) : null)).join("") + "</ul>" + pg;
   }
   /* 横に並んだ選択肢（レベル・頭文字）で、選んだものが見える位置まで動かしておく */
-  function seeOn() {
+  function seeOn(soft) {
     const b = $("#view .scroll .on");
     if (!b) return;
-    const s = b.parentNode, r = b.getBoundingClientRect(), q = s.getBoundingClientRect();
-    s.scrollLeft += r.left - q.left - (q.width - r.width) / 2;
+    const s = b.parentNode, r = b.getBoundingClientRect(), q = s.getBoundingClientRect(), x = s.scrollLeft + r.left - q.left - (q.width - r.width) / 2;
+    if (soft && s.scrollTo && !(still && still.matches)) s.scrollTo({ left: x, behavior: "smooth" });
+    else s.scrollLeft = x;
   }
+  /* ── 左右に並んだページ ──
+     文法と長文のレベル、単語帳の試験・種類、単語の一覧（20 語ずつ）。[data-sw] の中が「いまのページ」で、その値はページの種類。
+     at＝いま何番目か　n＝いくつあるか　html(i)＝i 番目の中身　set(i)＝i 番目に替える（ボタンは [data-swb] の中に、同じ順に並ぶ） */
+  const PAGES = {
+    g: {
+      at: () => TOC.levels.map((l) => l.lv).indexOf(UI.glv),
+      n: () => UI.gq.trim() ? 1 : TOC.levels.length,
+      html: (i) => plistHTML(TOC.levels[i].lv),
+      set: (i) => UI.glv = TOC.levels[i].lv
+    },
+    r: {
+      at: () => Read.lvs().indexOf(UI.rlv),
+      n: () => Read.lvs().length,
+      html: (i) => rlistHTML(Read.lvs()[i]),
+      set: (i) => UI.rlv = Read.lvs()[i]
+    },
+    x: {
+      at: () => V.exams().indexOf(V.exam()),
+      n: () => V.exams().length,
+      html: (i) => bksHTML(V.exams()[i]),
+      set(i) {
+        P.set.wx = V.exams()[i];
+        touch();
+      }
+    },
+    k: {
+      at: () => +UI.wk,
+      n: () => V.PH ? 2 : 1,
+      html(i) {
+        const k = UI.wk;
+        UI.wk = String(i);
+        const h = bksHTML(V.exam());
+        UI.wk = k;
+        return h;
+      },
+      set: (i) => Object.assign(UI, { wk: String(i), wi: "", wp: 0 })
+    },
+    w: {
+      at: () => UI.wp,
+      n: () => UI.np,
+      html: (i) => wordPage(i),
+      set: (i) => UI.wp = i
+    }
+  };
+  /* 指を横に動かすと、となりのページ（.swg）を横に並べて、指に付いて動かす。離した所と速さで、移るか戻るかを決める。
+     ボタンで移るとき（to）も、同じ動きで見せる。
+     縦の位置：一覧の途中まで送ってあるときは、新しいページの頭を、上に固定したボタン（.lvbar）のすぐ下に出す。
+     s＝触れている間の状態：b＝いまのページ　p＝PAGES　at・n＝何番目か・いくつあるか　w＝画面の幅　h＝新しいページを下げる量　dx＝動かした量　gh＝となりのページ（1＝次 -1＝前）　tr＝最近の位置 */
+  const Swipe = {
+    s: null,
+    tm: 0,
+    page: () => $$("#view [data-sw]").filter((b) => b.offsetHeight)[0],
+    /* 指で画面を拡大しているか（その間は、めくらずに、いつもどおり横へ動かせるようにする） */
+    big: () => !!window.visualViewport && window.visualViewport.scale > 1.05,
+    /* 横に動かしている間は、縦に送らない */
+    hold(e) {
+      if (Swipe.s && Swipe.s.on && e.cancelable) e.preventDefault();
+    },
+    /* 横に動かせる画面が出ているか（on）：一覧の下の空いた所からも動かせるように、画面全体に印を付ける */
+    area(on) {
+      const r = document.documentElement;
+      r.classList.toggle("swon", on);
+      r[on ? "addEventListener" : "removeEventListener"]("touchmove", this.hold, { passive: false });
+    },
+    down(e) {
+      if (this.s) {
+        /* 2 本目の指が触れたら、やめる */
+        if (e.pointerId !== this.s.id) this.up({ pointerId: this.s.id }, true);
+        return;
+      }
+      const v = up(e.target, "#view > *"), b = this.page(), a = $("#view .swa");
+      if (e.pointerType === "mouse" || e.isPrimary === false || this.big() || !v && !/^(HTML|BODY|MAIN)$/.test(e.target.tagName) && e.target.id !== "app" || up(e.target, ".scroll,input,textarea,select")) return;
+      /* 単語の画面では、単語帳の一覧の所だけ（上の「今日の単語」の所からは動かさない） */
+      if (b && !(v && a && a.offsetHeight && !a.contains(e.target))) this.s = { id: e.pointerId, x: e.clientX, y: e.clientY, b, on: false, dx: 0, gh: {}, tr: [] };
+    },
+    move(e) {
+      const s = this.s;
+      if (!s || e.pointerId !== s.id) return;
+      if (!s.on) {
+        const x = Math.abs(e.clientX - s.x), y = Math.abs(e.clientY - s.y);
+        if (x < 10 && y < 10) return;
+        /* 縦に動かしたときは、いつもどおり画面を送る */
+        if (x < y * 1.2 || !this.lift(s)) {
+          this.s = null;
+          return;
+        }
+        s.x = e.clientX;
+      }
+      s.tr = s.tr.slice(-5).concat([[e.timeStamp, e.clientX]]);
+      const x = e.clientX - s.x, d = x < 0 ? 1 : -1, end = s.at + d < 0 || s.at + d >= s.n;
+      if (x && !end && !s.gh[d]) s.gh[d] = this.ghost(s.b, s.p.html(s.at + d), s.h);
+      /* その向きにページがないときは、少しだけ動かす */
+      s.dx = end ? x / 3.5 : x;
+      this.put(s.b, s.dx);
+      [1, -1].forEach((i) => s.gh[i] && this.put(s.gh[i], s.dx + i * s.w));
+    },
+    lift(s) {
+      if (!document.body.contains(s.b)) return false;
+      this.end();
+      s.p = PAGES[s.b.getAttribute("data-sw")];
+      s.at = s.p.at();
+      s.n = s.p.n();
+      if (s.n < 2) return false;
+      s.w = s.b.parentNode.clientWidth;
+      s.h = this.below(s.b);
+      document.body.classList.add("swiping");
+      return s.on = true;
+    },
+    up(e, off) {
+      const s = this.s;
+      if (!s || e.pointerId !== s.id) return;
+      this.s = null;
+      if (!s.on) return;
+      /* 離したときに届くクリックは、押したことにしない */
+      Drag.end = Date.now();
+      const a = s.tr[0], z = s.tr[s.tr.length - 1], d = s.dx < 0 ? 1 : -1, g = s.gh[d];
+      /* v＝離すときの速さ（1 ミリ秒に何 px。となりのページへ向かう向きが正）。止めてから離したときは 0 */
+      const v = !z || z[0] - a[0] < 1 || e.timeStamp - z[0] > 90 ? 0 : -d * (z[1] - a[1]) / (z[0] - a[0]);
+      if (!off && g && document.body.contains(s.b) && (v > .3 || v > -.25 && Math.abs(s.dx) > s.w * .35)) {
+        if (s.gh[-d]) s.gh[-d].parentNode.removeChild(s.gh[-d]);
+        this.turn(s.b, g, s.b.getAttribute("data-sw"), s.at + d, d, s.dx, v);
+      } else this.fly([[s.b, 0]].concat([1, -1].filter((i) => s.gh[i]).map((i) => [s.gh[i], i * s.w])), Math.abs(s.dx), 0);
+    },
+    /* i 番目のページへ（ボタンを押したとき）。key＝ページの種類（いまのページと同じなら、いらない） */
+    to(i, key) {
+      const b = this.page();
+      if (!b) return;
+      key = key || b.getAttribute("data-sw");
+      const p = PAGES[key], at = p.at();
+      if (i === at || i < 0 || i >= p.n()) return;
+      this.end();
+      this.turn(b, this.ghost(b, p.html(i), 0), key, i, i > at ? 1 : -1, 0, 0);
+    },
+    /* 新しいページの頭を見せるために、画面を上へ戻す量：いまのページの頭が、上に固定したボタン（.lvbar）の下に隠れている分。
+       固定したボタンがない画面では、頭（単語の画面では、その上のボタン）が、画面の上から 6px に来るまで */
+    below(b) {
+      const t = $("#view .lvbar"), a = up(b, ".swa"), y = (e) => e.getBoundingClientRect().top;
+      return Math.max(0, t ? t.getBoundingClientRect().bottom - y(b.parentNode) : 6 - y(a && $("[data-swb]", a) || b.parentNode));
+    },
+    /* となりのページを、y だけ下げて、横に置く */
+    ghost(b, h, y) {
+      const g = document.createElement("div"), v = b.parentNode;
+      g.className = "swg";
+      g.setAttribute("aria-hidden", "true");
+      g.style.top = y + "px";
+      g.innerHTML = h;
+      v.appendChild(g);
+      v.style.minHeight = Math.max(v.offsetHeight, y + g.offsetHeight) + "px";
+      return g;
+    },
+    put: (e, x) => e.style.transform = "translate3d(" + x + "px,0,0)",
+    /* いまのページと、となりのページ g の中身を入れ替えて、残りの動きを見せる。d＝向き（1＝次 -1＝前）　x＝いま動いている量　v＝速さ */
+    turn(b, g, key, i, d, x, v) {
+      const f = b.parentNode, h = this.below(b), y = window.pageYOffset || 0, top = f.getBoundingClientRect().top + h, w = f.clientWidth, old = document.createDocumentFragment();
+      f.style.minHeight = "";
+      const rest = document.documentElement.scrollHeight - y - f.getBoundingClientRect().bottom, full = Math.max(0, window.innerHeight - top);
+      while (b.firstChild) old.appendChild(b.firstChild);
+      while (g.firstChild) b.appendChild(g.firstChild);
+      g.appendChild(old);
+      g.style.top = -h + "px";
+      PAGES[key].set(i);
+      $$('#view [data-swb="' + key + '"] > button').forEach((e, j) => {
+        if (e.classList.contains("lvc")) e.classList.toggle("on", j === i);
+        if (e.hasAttribute("aria-pressed")) e.setAttribute("aria-pressed", j === i);
+      });
+      /* 新しいページが短いときも、画面の位置が動かないように、高さを取っておく */
+      f.style.minHeight = full + "px";
+      this.mh = y > h ? Math.max(0, full - rest) + "px" : "";
+      if (h) window.scrollTo(0, y - h);
+      seeOn(true);
+      document.body.classList.add("swiping");
+      this.put(b, x + d * w);
+      this.put(g, x);
+      this.fly([[b, 0], [g, -d * w]], w - Math.abs(x), v);
+    },
+    /* a＝[[動かすもの, 行き先], …]　r＝残りの距離 */
+    fly(a, r, v) {
+      if (still && still.matches || r < 1) {
+        this.end();
+        return;
+      }
+      const ms = Math.round(Math.max(150, Math.min(300, r / Math.max(v, 1.2))));
+      a[0][0].getBoundingClientRect();
+      a.forEach(([e, x]) => {
+        e.style.transition = "transform " + ms + "ms cubic-bezier(.22,.7,.28,1)";
+        this.put(e, x);
+      });
+      this.tm = setTimeout(() => this.end(), ms + 30);
+    },
+    /* 動き終わったら、となりのページを片付ける */
+    end() {
+      clearTimeout(this.tm);
+      $$(".swg").forEach((g) => g.parentNode.removeChild(g));
+      $$("#view [data-sw]").forEach((b) => {
+        b.style.transform = b.style.transition = "";
+        if (b.parentNode.style.minHeight) b.parentNode.style.minHeight = this.mh;
+      });
+      document.body.classList.remove("swiping");
+    },
+    mh: ""
+  };
   /* 表示・音声・1日の学習量。「設定」の画面と、学習中に開く設定（#setp）の両方に出す。読みの出し方・声・1日の量は、言語ごとに覚えておく */
   function setHTML() {
     const sel = (k, opts) => '<select data-set="' + k + '">' + opts.map((o) => '<option value="' + esc(o[0]) + '"' + (String(setOf(k)[k]) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>";
@@ -6919,6 +7645,7 @@ end
     wb: "",
     wi: "",
     wp: 0,
+    np: 1,
     rlv: 0,
     pick: false,
     bad: false,
@@ -6932,7 +7659,7 @@ end
       syncHash();
     },
     refresh() {
-      if (!$("#sess").hidden || !$("#lgp").hidden || !TOC && this.tab !== "home") return;
+      if (!$("#sess").hidden || !$("#lgp").hidden || !TOC && this.tab !== "home" || Swipe.s && Swipe.s.on) return;
       const a = document.activeElement;
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
       this.render();
@@ -6948,6 +7675,7 @@ end
       }
       /* 下のメニューは、始める前の画面と、データを読み込めなかったときには出さない（読み込んでいる間は、いまのまま） */
       if (home || TOC || this.bad) document.body.classList.toggle("ob", !home && (!TOC || !P.ob || this.pick));
+      Swipe.area(false);
       const sk = streak(), ch = $("#streak");
       ch.hidden = !sk;
       ch.textContent = sk + "日連続";
@@ -6976,7 +7704,10 @@ end
       v.innerHTML = { today: vToday, grammar: vGrammar, words: vWords, read: vRead, prefs: vPrefs }[this.tab]();
       if (this.tab === "grammar") drawPlist();
       if (this.tab === "words") drawWords();
-      if (this.tab === "grammar" || this.tab === "words" || this.tab === "read") seeOn();
+      if (this.tab === "grammar" || this.tab === "words" || this.tab === "read") {
+        seeOn();
+        Swipe.area(true);
+      }
       if (this.tab === "prefs") Look.mark();
     }
   };
@@ -7307,7 +8038,12 @@ end
     more: () => startDaily("more"),
     "open-pt": (el) => openPoint(el.getAttribute("data-id")),
     glv: (el) => {
-      UI.glv = +el.getAttribute("data-lv");
+      const lv = +el.getAttribute("data-lv");
+      if (!UI.gq) {
+        Swipe.to(TOC.levels.map((l) => l.lv).indexOf(lv));
+        return;
+      }
+      UI.glv = lv;
       UI.gq = "";
       UI.render();
     },
@@ -7391,13 +8127,10 @@ end
       openPeek("解説", expHTML(PT[id]));
     },
     "peek-close": () => shutPeek(),
-    "rd-lv": (el) => {
-      UI.rlv = +el.getAttribute("data-lv");
-      UI.render();
-    },
+    "rd-lv": (el) => Swipe.to(Read.lvs().indexOf(+el.getAttribute("data-lv"))),
     "rd-open": (el) => Read.open(el.getAttribute("data-id")),
     "rd-v": (el) => Read.view(+el.getAttribute("data-v")),
-    "rd-play": () => Read.play(),
+    "rd-say": (el) => Read.say(el.getAttribute("data-k"), !!el.getAttribute("data-slow")),
     "rd-ja": () => Read.flip(),
     "rd-add": () => Read.add(),
     "rd-text": () => Read.peek(),
@@ -7422,20 +8155,17 @@ end
       V.start("more", el.getAttribute("data-k"));
     },
     vquiz: () => V.quiz(),
-    /* 単語と、熟語・表現を切り替える。単語の画面では、数だけを書き直す（押したボタンの場所が動かないように） */
+    /* 単語と、熟語・表現を切り替える */
     wk: (el) => {
-      Object.assign(UI, { wk: el.getAttribute("data-v"), wi: "", wp: 0 });
-      if (UI.wb) {
-        const y = window.pageYOffset || 0;
-        UI.render();
-        window.scrollTo(0, y);
+      const v = el.getAttribute("data-v");
+      if (!UI.wb) {
+        Swipe.to(+v, "k");
         return;
       }
-      const s = $("#view > .pad");
-      s.style.minHeight = s.offsetHeight + "px";
-      $("#bkl").innerHTML = bkLines(V.exam());
-      $("#bkr").innerHTML = bkRest();
-      $$("[data-act=wk]").forEach((b) => b.setAttribute("aria-pressed", b === el));
+      const y = window.pageYOffset || 0;
+      Object.assign(UI, { wk: v, wi: "", wp: 0 });
+      UI.render();
+      window.scrollTo(0, y);
     },
     wb: (el) => Book.open(el.getAttribute("data-k")),
     "wb-x": () => Book.close(),
@@ -7454,16 +8184,7 @@ end
     },
     /* 試験を選ぶ（英語）。画面の高さは縮めない（押したボタンの場所が動かないように） */
     "wb-e": (el) => {
-      const s = $("#view > .pad"), x = el.getAttribute("data-x");
-      P.set.wx = x;
-      touch();
-      s.style.minHeight = s.offsetHeight + "px";
-      $("#bkl").innerHTML = bkLines(x);
-      $$("[data-act=wb-e]").forEach((b) => {
-        const on = b === el;
-        b.classList.toggle("on", on);
-        b.setAttribute("aria-pressed", on);
-      });
+      Swipe.to(V.exams().indexOf(el.getAttribute("data-x")), "x");
     },
     /* その試験の単語帳を、まとめて選ぶ・外す */
     "dk-all": (el) => {
@@ -7677,6 +8398,11 @@ end
       Drag.on = false;
       return;
     }
+    /* なぞった所がある間は、ボタンとつまみのほかの、どこを押しても、その印が消えるだけ（iPhone で文字を選んだときと同じ） */
+    if (Read.r && Read.on() && up(el, "#sess,#peek") && !up(el, "button,.rdk")) {
+      Read.clear();
+      return;
+    }
     const rg = up(el, ".rdb .gw");
     if (rg) {
       Read.tap(rg);
@@ -7719,10 +8445,12 @@ end
     press(e.target);
   });
   if (window.PointerEvent) {
-    document.addEventListener("pointerdown", (e) => Drag.down(e));
-    document.addEventListener("pointermove", (e) => Drag.move(e));
-    document.addEventListener("pointerup", (e) => Drag.up(e));
-    document.addEventListener("pointercancel", (e) => Drag.up(e, true));
+    const hands = [Drag, Swipe, Sweep];
+    document.addEventListener("pointerdown", (e) => hands.forEach((h) => h.down(e)));
+    document.addEventListener("pointermove", (e) => hands.forEach((h) => h.move(e)));
+    document.addEventListener("pointerup", (e) => hands.forEach((h) => h.up(e)));
+    document.addEventListener("pointercancel", (e) => hands.forEach((h) => h.up(e, true)));
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", () => document.documentElement.classList.toggle("zoomed", Swipe.big()));
   }
   document.addEventListener("keydown", (e) => {
     /* さがす欄で「検索」（Enter）を押したら、キーボードを閉じて結果を見せる。変換を決める Enter は除く */
@@ -7733,6 +8461,11 @@ end
     else if (!$("#peek").hidden) shutPeek();
   });
   window.addEventListener("popstate", () => Book.pop());
+  window.addEventListener("resize", () => Read.pin());
+  ["#sb", "#pkb"].forEach((b) => $(b).addEventListener("scroll", () => Read.place(), { passive: true }));
+  /* iPhone では、これがないと、何もない所を押してもクリックが届かない（なぞった所の印を消せない） */
+  ["#sess", "#peek"].forEach((b) => $(b).addEventListener("click", () => {
+  }));
   document.addEventListener("change", (e) => {
     const el = e.target, k = el.getAttribute && el.getAttribute("data-set"), dk = el.getAttribute && el.getAttribute("data-deck");
     if (el.hasAttribute && el.hasAttribute("data-wp")) {
