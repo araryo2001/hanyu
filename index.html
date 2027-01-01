@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>多言語学習｜中国語・英語・韓国語</title>
-<meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード、短い読み物。登録不要。">
-<meta name="hanyu-version" content="2027.01.01-49">
+<meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード、長文。登録不要。">
+<meta name="hanyu-version" content="2027.01.01-50">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -2974,7 +2974,7 @@ body[data-tone="1"] .vtone .n {
 .st-b h2:first-child {
   margin-top: 12px;
 }
-/* ── 読み物 ──
+/* ── 長文 ──
    「文だけ」（data-gl=0）では、文が続く普通の文章。「意味つき」（1）では、1 文ずつ区切って、訳と音声を付ける（どちらも同じ HTML） */
 .rdh h2 {
   font-size: calc(22px * var(--fz));
@@ -3451,7 +3451,7 @@ body[data-gh="0"] .ghn {
   <button data-act="tab" data-tab="today"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h9M4 18h6"/><path d="m15 17 2.5 2.5L22 15"/></svg>今日</button>
   <button data-act="tab" data-tab="grammar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M9 8h6M9 12h4"/></svg>文法</button>
   <button data-act="tab" data-tab="words"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/></svg>単語</button>
-  <button data-act="tab" data-tab="read"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.8C10.2 5.2 7 4.5 3 4.5v13.7c4 0 7.2.7 9 2.3 1.8-1.6 5-2.3 9-2.3V4.5c-4 0-7.2.7-9 2.3z"/><path d="M12 6.8v13.4"/></svg>読み物</button>
+  <button data-act="tab" data-tab="read"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.8C10.2 5.2 7 4.5 3 4.5v13.7c4 0 7.2.7 9 2.3 1.8-1.6 5-2.3 9-2.3V4.5c-4 0-7.2.7-9 2.3z"/><path d="M12 6.8v13.4"/></svg>長文</button>
   <button data-act="tab" data-tab="prefs"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>設定</button>
 </nav>
 </div>
@@ -3498,7 +3498,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2027.01.01-49';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2027.01.01-50';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -3540,7 +3540,7 @@ end
 <script>
 (function() {
   "use strict";
-  const VER = "2027.01.01-49";
+  const VER = "2027.01.01-50";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -5187,7 +5187,7 @@ end
       Sess.open("redo", steps);
     }
   };
-  /* ── 読み物 ──
+  /* ── 長文 ──
      データ（rd）：[{ i: 番号, t: 題, k: 種類, s: [文…], q: [[質問, [正しい答え, まちがい, まちがい], 答えが分かる文の番号], …] }, …]
        文＝[文, 読み, 訳, 語ごとの意味, 見出し語（意味のまとまりごとに | で区切る。= は文の中の形のまま）, 話す人, 1＝段落の頭　2＝1 行だけで書く]
        番号の初めの数字は、文法のレベル
@@ -5195,7 +5195,7 @@ end
      見え方：S.set.rv。0＝文だけ（普通の文章）、1＝意味つき（語ごとに区切って意味を書き、1 文ずつ訳と音声を付ける）。
        どちらも同じ HTML で、文章が出ている間だけ、body の data-gl をこれに合わせる（sync） */
   const Read = {
-    /* x＝いまの読み物　w＝押した語 [文の番号, 何番目のまとまりか]　ja＝下の欄に、その文の訳を出しているか　got＝いま「覚える」に入れた語
+    /* x＝いまの長文　w＝押した語 [文の番号, 何番目のまとまりか]　ja＝下の欄に、その文の訳を出しているか　got＝いま「覚える」に入れた語
        at＝読み上げを始める文　cur＝いま読んでいる文（-1 なら、読んでいない）　pk＝質問の途中で、本文を開いているか　n＝この回で覚えるに入れた数 */
     x: null,
     w: null,
@@ -5211,7 +5211,7 @@ end
     },
     lv: (x) => +x.i.split("-")[0],
     done: (x) => !!P.rt[x.i] && P.rt[x.i][0] > 0,
-    /* 読み物のあるレベル */
+    /* 長文のあるレベル */
     lvs() {
       return this.list().map((x) => this.lv(x)).filter((l, i, a) => a.indexOf(l) === i);
     },
@@ -5392,7 +5392,7 @@ end
     },
     sum(st) {
       const l = this.lv(st.x), a = this.list().filter((x) => this.lv(x) === l);
-      return esc((LVMAP[l] || {}).name || "") + "の読み物：" + a.filter((x) => this.done(x)).length + " / " + a.length + "本" + (this.n ? "<br>「覚える」に入れた" + this.n + "語は、明日、復習に出します。" : "");
+      return esc((LVMAP[l] || {}).name || "") + "の長文：" + a.filter((x) => this.done(x)).length + " / " + a.length + "本" + (this.n ? "<br>「覚える」に入れた" + this.n + "語は、明日、復習に出します。" : "");
     }
   };
   const Sess = {
@@ -5494,7 +5494,7 @@ end
         sb.innerHTML = '<div class="donec"><p class="hint">' + (st.v === 4 ? esc(st.x.t) : st.v === 3 ? "間違えた問題" : st.v === 2 ? "単語クイズ" : st.v ? "単語" : "今日の学習") + "</p>" + (this.n ? '<p class="sumn">' + this.ok + "<span> / " + this.n + "</span></p><p>問正解</p>" : '<span class="okmark">' + CHK + "</span>") + (this.newN ? '<p style="margin-top:14px">新しい文法を <b>' + this.newN + "</b> 項目学びました。</p>" : "") + '<p class="note">' + (st.v === 4 ? Read.sum(st) : st.v === 3 ? mt + (ms ? "あと" + ms + (Miss.w ? "語" : "問") + "あります。" : "すべて解き直しました。") : st.v === 2 ? "間違えた単語は、明日の復習に回しました。" : st.v ? "覚えた単語は、間隔を少しずつ延ばしながら復習に出題します。" : "学んだ項目は 1日後・3日後・7日後・14日後…と間隔を延ばして出題し、長期記憶に移します。" + (due ? "今日の復習は残り" + due + "問です。" : "")) + "</p>" + (st.v !== 3 && bad.length ? '<button class="btn sec" data-act="redo" data-s="1">間違えた' + bad.length + (st.v ? "語" : "問") + "を解き直す</button>" : "") + '<p class="note">連続学習 ' + streak() + " 日</p>" + (saveOK ? "" : '<p class="note">この画面では学習記録を保存できませんでした。' + SAVE_HINT + "</p>") + "</div>";
         const vn = this.kind === "daily" ? V.todayN() : 0;
         const nx = st.v === 4 && Read.next(st.x);
-        const extra = st.v === 4 ? nx ? '<button class="btn sec" data-act="rd-open" data-id="' + nx.i + '">次の読み物へ</button>' : "" : st.v === 3 ? ms ? '<button class="btn sec" data-act="redo"' + (Miss.w ? ' data-w="1"' : "") + ">続けて解き直す</button>" : "" : st.v === 2 ? '<button class="btn sec" data-act="vquiz">もう1回</button>' : st.v ? V.left(V.from) ? '<button class="btn sec" data-act="vmore" data-k="' + esc(V.from) + '">さらに10' + (/\/1$/.test(V.from) ? "個" : "語") + "進む</button>" : "" : vn ? '<button class="btn sec" data-act="vstart"' + (V.full() ? ">続けて単語を学ぶ" : ' data-r="1">続けて単語を復習') + "</button>" : "";
+        const extra = st.v === 4 ? nx ? '<button class="btn sec" data-act="rd-open" data-id="' + nx.i + '">次の長文へ</button>' : "" : st.v === 3 ? ms ? '<button class="btn sec" data-act="redo"' + (Miss.w ? ' data-w="1"' : "") + ">続けて解き直す</button>" : "" : st.v === 2 ? '<button class="btn sec" data-act="vquiz">もう1回</button>' : st.v ? V.left(V.from) ? '<button class="btn sec" data-act="vmore" data-k="' + esc(V.from) + '">さらに10' + (/\/1$/.test(V.from) ? "個" : "語") + "進む</button>" : "" : vn ? '<button class="btn sec" data-act="vstart"' + (V.full() ? ">続けて単語を学ぶ" : ' data-r="1">続けて単語を復習') + "</button>" : "";
         this.foot(extra + '<button class="btn pri" data-act="next">' + ({ home: "ホームへ戻る", grammar: "文法の一覧へ戻る", words: UI.wb ? "単語帳へ戻る" : "単語の画面へ戻る", read: "一覧へ戻る" }[UI.tab] || "今日の画面へ戻る") + "</button>");
       } else if (st.t === "pres") Place.result(st);
       else if (st.t === "vnew" || st.t === "vrev") V.render(st);
@@ -6191,7 +6191,7 @@ end
     full() {
       return !!P.vp || this.total() > 0 && gStats().learned >= ORDER.length;
     },
-    /* 単語を毎日のメニューに入れるか。読み物で「覚える」を押しただけの人には、その語の復習だけを出す */
+    /* 単語を毎日のメニューに入れるか。長文で「覚える」を押しただけの人には、その語の復習だけを出す */
     active() {
       return this.full() || this.dueN() > 0;
     },
@@ -6597,7 +6597,8 @@ end
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
-    { v: VER, d: "2027-01-01 17:29", c: ["下のメニューに「読み物」を加えました。10文くらいの話・会話・メール・お知らせを、続けて読めます。中国語・英語・韓国語に12本ずつ、やさしい2つのレベルから始めました。上のレベルも、順に加えます。", "読み物では、分からない語を押すと、下に意味が出ます（文は動きません）。「覚える」を押すと、その語が翌日の復習に入ります。文の訳・全文の読み上げ・語ごとの意味も出せます。読み終わると、内容についての質問が2問あります。", "単語の問題で間違えたとき、正しい語と、選んだ語の意味を、並べて出すようにしました。", "中国語の「六月一号」のような日付の「一」のピンインを、実際の読み方（yī）に直しました。"] },
+    { v: VER, d: "2027-01-01 17:38", c: ["下のメニューの「読み物」の名前を、「長文」に変えました。中身と、これまでの記録は、そのままです。"] },
+    { v: "2027.01.01-49", d: "2027-01-01 17:29", c: ["下のメニューに「長文」を加えました。10文くらいの話・会話・メール・お知らせを、続けて読めます。中国語・英語・韓国語に12本ずつ、やさしい2つのレベルから始めました。上のレベルも、順に加えます。", "長文の中の、分からない語を押すと、下に意味が出ます（文は動きません）。「覚える」を押すと、その語が翌日の復習に入ります。文の訳・全文の読み上げ・語ごとの意味も出せます。読み終わると、内容についての質問が2問あります。", "単語の問題で間違えたとき、正しい語と、選んだ語の意味を、並べて出すようにしました。", "中国語の「六月一号」のような日付の「一」のピンインを、実際の読み方（yī）に直しました。"] },
     { v: "2026.12.31-48", d: "2026-12-31 10:57", c: ["iPhone・iPadで、消音モードのときも、正解の音が鳴るようにしました。「設定」の「音声」で切り替えられます。オンのときは、ほかのアプリの音楽が止まります。", "正解の音が、まれに鳴らなくなることがあるのを直しました。「正解の音と振動を試す」で鳴らせないときは、画面でお知らせします。", "韓国語の「読み方の書き方」から、「発音どおりのハングル」をなくしました（つづりとほとんど同じになるため）。選んでいた人は、カタカナになります。"] },
     { v: "2026.12.31-47", d: "2026-12-31 09:03", c: ["設定の「例文の語の下に、意味を出す」をオフにしたとき、例文を、普通の文と同じ間隔で書くようにしました（中国語は、語の間を空けずに続けて書きます）。オンのときは、これまでどおり、語ごとに区切って意味を付けます。"] },
     { v: "2026.12.31-46", d: "2026-12-31 02:51", c: ["韓国語のTOPIK 4級と5〜6級の単語（3,247語）に、級に合った長めの例文（2,186文）を付けました。「単語」の一覧で語を押すと開きます。読み・語ごとの意味・訳・音声も付いています。", "英語の例文で、数字（200・1990など）の位置が少し上へずれていたのを直しました。発音記号を「常に表示」にしているときは、数字にも発音記号が付きます。", "韓国語の「엄격하다」「지점」「신고」など14語の、読み（発音）の誤りを直しました。"] },
@@ -6722,7 +6723,7 @@ end
       const dn = V.dueN(), nwN = Math.max(0, vN - dn), full = V.full();
       voc = '<div class="task"><div class="tn' + (vN > 99 ? " s" : "") + '">' + vN + '</div><div class="tb"><b>単語</b><span>復習 ' + dn + " 語" + (full ? "・新しい単語 " + nwN + " 語" : "") + '</span></div>' + (vN || V.rest() <= 0 ? '<button class="btn sec" data-act="vstart" ' + (vN ? full ? "" : 'data-r="1"' : "disabled") + ">" + (full ? "単語を学ぶ" : "復習する") + "</button>" : '<button class="btn sec" data-act="vmore">さらに10語</button>') + "</div>";
     } else tip = '<p class="note">単語だけを学びたいときは、「単語」タブからいつでも始められます。文法を一通り学び終えると、毎日のメニューに単語が加わります。</p>';
-    return '<section class="hero"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="r0"/>' + (pct ? '<circle cx="50" cy="50" r="42" class="r1" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '"/>' : "") + '</svg><div class="ring-t"><span class="rt-i"><b>' + pct + '</b><span>%</span></span></div></div><div class="hero-t"><p class="k">文法の進み具合</p><p class="big"><b>' + st.learned + "</b> / " + st.total + ' 項目</p><p class="sub">定着 ' + st.solid + "・復習待ち " + due.length + (st.flag ? "・確認待ち " + st.flag : "") + "</p>" + (vact ? '<p class="sub">単語 ' + V.learned() + " / " + (V.learned() + V.rest()) + " 語</p>" : "") + '</div><div class="lvbars" aria-label="レベル別の進み具合">' + lvb + '</div><p class="fc">' + fc + '</p>' + (none && vN ? '<button class="btn onred wide" data-act="vstart"' + (V.full() ? ">今日の単語を学ぶ" : ' data-r="1">単語を復習する') + "</button>" : '<button class="btn onred wide" data-act="daily" ' + (none ? "disabled" : "") + ">" + (none ? "今日の学習は完了しています" : "今日の学習を始める") + "</button>") + '</section><section class="pad"><h2>今日のメニュー</h2><div class="task"><div class="tn">' + rev + '</div><div class="tb"><b>復習</b><span>' + (due.length > rev ? "残り" + (due.length - rev) + "問は明日以降に回します" : rev ? "忘れかける頃合いで出題します" : "今日の分は終わりました") + '</span></div><button class="btn sec" data-act="review" ' + (rev ? "" : "disabled") + '>復習する</button></div><div class="task"><div class="tn">' + nw.length + '</div><div class="tb"><b>新しい文法</b><span>' + (nw.length ? nw.map((id) => '<em class="tt">' + titleHTML(TITLE[id]) + "</em>").join("") : remain ? "今日の分は終わりました" : "すべて学習済みです") + "</span></div>" + (nw.length ? '<button class="btn sec" data-act="learn">学ぶ</button>' : remain ? '<button class="btn sec" data-act="more">もう1項目</button>' : "") + "</div>" + voc + '<div class="task"><div class="tn' + (ms.length > 99 ? " s" : "") + '">' + ms.length + '</div><div class="tb"><b>間違えた問題</b><span>' + (ms.length ? [ms.length - mw && "文法 " + (ms.length - mw) + "問", mw && "単語 " + mw + "語"].filter(Boolean).join("・") : "間違えた問題と「わからない」を押した問題が、ここに入ります") + '</span></div><button class="btn sec" data-act="redo"' + (ms.length ? "" : " disabled") + ">解き直す</button></div>" + (rd ? '<div class="task"><div class="tn">' + BOOK + '</div><div class="tb"><b>読み物</b><span>' + esc(rd.t) + "（" + rd.k + "・" + rd.s.length + '文）</span></div><button class="btn sec" data-act="rd-open" data-id="' + rd.i + '">読む</button></div>' : "") + tip + "<h2>この7日間の学習数</h2>" + weekHTML([LG.id]) + "</section>";
+    return '<section class="hero"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="r0"/>' + (pct ? '<circle cx="50" cy="50" r="42" class="r1" stroke-dasharray="' + (C * pct / 100).toFixed(1) + " " + C.toFixed(1) + '"/>' : "") + '</svg><div class="ring-t"><span class="rt-i"><b>' + pct + '</b><span>%</span></span></div></div><div class="hero-t"><p class="k">文法の進み具合</p><p class="big"><b>' + st.learned + "</b> / " + st.total + ' 項目</p><p class="sub">定着 ' + st.solid + "・復習待ち " + due.length + (st.flag ? "・確認待ち " + st.flag : "") + "</p>" + (vact ? '<p class="sub">単語 ' + V.learned() + " / " + (V.learned() + V.rest()) + " 語</p>" : "") + '</div><div class="lvbars" aria-label="レベル別の進み具合">' + lvb + '</div><p class="fc">' + fc + '</p>' + (none && vN ? '<button class="btn onred wide" data-act="vstart"' + (V.full() ? ">今日の単語を学ぶ" : ' data-r="1">単語を復習する') + "</button>" : '<button class="btn onred wide" data-act="daily" ' + (none ? "disabled" : "") + ">" + (none ? "今日の学習は完了しています" : "今日の学習を始める") + "</button>") + '</section><section class="pad"><h2>今日のメニュー</h2><div class="task"><div class="tn">' + rev + '</div><div class="tb"><b>復習</b><span>' + (due.length > rev ? "残り" + (due.length - rev) + "問は明日以降に回します" : rev ? "忘れかける頃合いで出題します" : "今日の分は終わりました") + '</span></div><button class="btn sec" data-act="review" ' + (rev ? "" : "disabled") + '>復習する</button></div><div class="task"><div class="tn">' + nw.length + '</div><div class="tb"><b>新しい文法</b><span>' + (nw.length ? nw.map((id) => '<em class="tt">' + titleHTML(TITLE[id]) + "</em>").join("") : remain ? "今日の分は終わりました" : "すべて学習済みです") + "</span></div>" + (nw.length ? '<button class="btn sec" data-act="learn">学ぶ</button>' : remain ? '<button class="btn sec" data-act="more">もう1項目</button>' : "") + "</div>" + voc + '<div class="task"><div class="tn' + (ms.length > 99 ? " s" : "") + '">' + ms.length + '</div><div class="tb"><b>間違えた問題</b><span>' + (ms.length ? [ms.length - mw && "文法 " + (ms.length - mw) + "問", mw && "単語 " + mw + "語"].filter(Boolean).join("・") : "間違えた問題と「わからない」を押した問題が、ここに入ります") + '</span></div><button class="btn sec" data-act="redo"' + (ms.length ? "" : " disabled") + ">解き直す</button></div>" + (rd ? '<div class="task"><div class="tn">' + BOOK + '</div><div class="tb"><b>長文</b><span>' + esc(rd.t) + "（" + rd.k + "・" + rd.s.length + '文）</span></div><button class="btn sec" data-act="rd-open" data-id="' + rd.i + '">読む</button></div>' : "") + tip + "<h2>この7日間の学習数</h2>" + weekHTML([LG.id]) + "</section>";
   }
   function vGrammar() {
     const lv = UI.glv;
@@ -6737,13 +6738,13 @@ end
       return '<li><button data-act="open-pt" data-id="' + id + '"><span class="no">' + (q ? NO[id] : NO[id].split("-")[1]) + '</span><span class="ti">' + titleHTML(TITLE[id], 1) + '</span><span class="st ' + s[1] + '">' + s[0] + "</span></button></li>";
     }).join("") || '<li class="note">該当する項目がありません。</li>';
   }
-  /* 読み物の一覧 */
+  /* 長文の一覧 */
   function vRead() {
     const ls = Read.lvs();
-    if (!ls.length) return '<section class="pad"><h2>読み物</h2><p class="note">読み物を読み込めませんでした。通信できる所で、アプリを開き直してください。</p></section>';
+    if (!ls.length) return '<section class="pad"><h2>長文</h2><p class="note">長文を読み込めませんでした。通信できる所で、アプリを開き直してください。</p></section>';
     if (ls.indexOf(UI.rlv) < 0) UI.rlv = Read.first();
     const a = Read.list().filter((x) => Read.lv(x) === UI.rlv), n = a.filter((x) => Read.done(x)).length, L = LVMAP[UI.rlv];
-    return '<section class="pad"><div class="scroll">' + ls.map((l) => '<button class="lvc' + (l === UI.rlv ? " on" : "") + '" data-act="rd-lv" data-lv="' + l + '">' + esc(LVMAP[l].name) + "</button>").join("") + '</div><p class="lvsub">' + esc(L.name) + "の読み物：" + a.length + "本" + (n ? "（読んだもの " + n + "本）" : "") + '</p><ul class="plist">' + a.map((x) => '<li><button data-act="rd-open" data-id="' + x.i + '"><span class="no">' + x.i.split("-")[1] + '</span><span class="ti"><span class="tm">' + esc(x.t) + '</span><span class="ts">' + x.k + "・" + x.s.length + "文</span></span>" + (Read.done(x) ? '<span class="st s3">読んだ</span>' : "") + "</button></li>").join("") + "</ul></section>";
+    return '<section class="pad"><div class="scroll">' + ls.map((l) => '<button class="lvc' + (l === UI.rlv ? " on" : "") + '" data-act="rd-lv" data-lv="' + l + '">' + esc(LVMAP[l].name) + "</button>").join("") + '</div><p class="lvsub">' + esc(L.name) + "の長文：" + a.length + "本" + (n ? "（読んだもの " + n + "本）" : "") + '</p><ul class="plist">' + a.map((x) => '<li><button data-act="rd-open" data-id="' + x.i + '"><span class="no">' + x.i.split("-")[1] + '</span><span class="ti"><span class="tm">' + esc(x.t) + '</span><span class="ts">' + x.k + "・" + x.s.length + "文</span></span>" + (Read.done(x) ? '<span class="st s3">読んだ</span>' : "") + "</button></li>").join("") + "</ul></section>";
   }
   /* ── 単語の画面と、そこから開くページ ──
      UI.wb＝開いているページ：""＝単語の画面、単語帳の名前＝その一覧、"*"＝すべての単語、"+"＝自分の単語、"?"＝出題する単語帳を選ぶ
