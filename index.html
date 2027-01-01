@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>多言語学習｜中国語・英語・韓国語</title>
 <meta name="description" content="中国語・英語・韓国語を、文法と単語から学ぶ学習アプリ。語ごとの意味と音声が付いた例文、間隔を空けた復習、単語カード、長文。登録不要。">
-<meta name="hanyu-version" content="2027.01.01-54">
+<meta name="hanyu-version" content="2027.01.02-55">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#d2382b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#d9483a" media="(prefers-color-scheme: dark)">
@@ -132,10 +132,12 @@
 [hidden] {
   display: none !important;
 }
+/* 画面は、横には動かさない。横や斜めに払ったときに、ブラウザの「戻る・進む」が働いて、画面が消えてしまわないように（縦に送るのと、2 本の指で広げるのは、いつもどおり） */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  touch-action: manipulation;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
 }
 body {
   margin: 0;
@@ -1091,6 +1093,7 @@ body.ob .tabs {
 .scroll {
   display: flex;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding-bottom: 6px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -1120,7 +1123,12 @@ body.ob .tabs {
 .zoomed body,
 .zoomed #app,
 .zoomed .swp,
-.zoomed .rdb {
+.zoomed .rdb,
+.zoomed .s-body,
+.zoomed .s-foot,
+.zoomed .s-foot.rdf > .rdp,
+.zoomed .s-foot.fb > .fb-b,
+.zoomed .st-b {
   touch-action: auto;
 }
 .lvbar {
@@ -1454,6 +1462,24 @@ textarea.inp {
   background: var(--jade);
   border-radius: 5px;
   transition: width .25s;
+}
+/* 学習中や小窓が開いている間は、端まで送っても、後ろの画面全体を引っぱらない（iPhone で、そのあとしばらく送れなくなるのを防ぐ） */
+.ovl,
+.ovl body {
+  overscroll-behavior: none;
+}
+.s-body,
+.s-foot,
+.s-foot.rdf > .rdp {
+  overscroll-behavior: contain;
+}
+/* 中で縦に送る箱。画面全体の指定（html）は、この中には効かないので、ここにも書く */
+.s-body,
+.s-foot,
+.s-foot.rdf > .rdp,
+.s-foot.fb > .fb-b,
+.st-b {
+  touch-action: pan-y pinch-zoom;
 }
 .s-body {
   flex: 1;
@@ -3142,7 +3168,14 @@ body[data-tone="1"] .vtone .n {
 body.sweeping {
   cursor: text;
 }
-/* なぞった所：行ごとの帯（.rdm）と、両端のつまみ（.rdk。.z＝終わりのほう）。帯は、字の後ろに敷く */
+/* 題と下の欄の字も、長く押したときに、端末の「文字を選ぶ」を出さない */
+.rdh,
+.s-foot.rdf {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 印：字の後ろに敷く、行ごとの帯。なぞった所（.rdm）は色の付いた帯と、両端のつまみ（.rdk。.z＝終わりのほう）。押した語（.rdm.w）は灰色の帯 */
 .rdm {
   position: absolute;
   z-index: -1;
@@ -3155,41 +3188,46 @@ body.sweeping {
   position: absolute;
   background: var(--main);
 }
+.rdm.w {
+  opacity: .16;
+}
+.rdm.w > i {
+  box-sizing: content-box;
+  margin-left: -2px;
+  padding: 0 2px;
+  border-radius: 6px;
+  background: var(--ink);
+}
+/* つまみ：縦の線と、その端の丸（9px 出る）。1 つの箱の中に描いて、文とは別の層に載せる（箱からはみ出して描くと、iPhone で、消したあとに跡が残ることがある） */
 .rdk {
   position: absolute;
   z-index: 2;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--main);
+  box-sizing: content-box;
+  width: 12px;
+  margin: -9px 0 0 -6px;
+  padding-top: 9px;
+  background: radial-gradient(circle at 6px 6px, var(--main) 5.5px, transparent 6px), linear-gradient(var(--main), var(--main)) 5px 6px / 2px 100% no-repeat;
+  will-change: transform;
   cursor: ew-resize;
   touch-action: none;
 }
-.rdk::before {
-  content: "";
-  position: absolute;
-  left: -5px;
-  top: -9px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--main);
-}
-.rdk.z::before {
-  top: auto;
-  bottom: -9px;
+.rdk.z {
+  margin-top: 0;
+  padding: 0 0 9px;
+  background: radial-gradient(circle at 6px calc(100% - 6px), var(--main) 5.5px, transparent 6px), linear-gradient(var(--main), var(--main)) 5px 0 / 2px calc(100% - 6px) no-repeat;
 }
 /* 指でつかめる広さ */
 .rdk::after {
   content: "";
   position: absolute;
-  left: -18px;
-  right: -18px;
-  top: -24px;
+  left: -13px;
+  right: -13px;
+  top: -15px;
   bottom: -4px;
 }
 .rdk.z::after {
   top: -4px;
-  bottom: -24px;
+  bottom: -15px;
 }
 /* なぞった所のすぐ右下に出る音声ボタン（.rdb の下の余白は、最後の行でも、ここに収まるように） */
 .rdq {
@@ -3223,9 +3261,7 @@ body.sweeping {
 .rdb .w[data-say]:active {
   background: none;
 }
-/* 押した語と、いま読み上げている文は、色だけを変える（位置も形も変えない） */
-.rdb .gw.on .zc,
-.rdb .gw.on .po,
+/* いま読み上げている文は、色だけを変える（位置も形も変えない） */
 .rdb .rs.now .zc,
 .rdb .rs.now .po {
   color: var(--main-tx);
@@ -3307,6 +3343,10 @@ body[data-gl="0"] .rdb .exr {
   display: flex;
   align-items: center;
   min-height: 46px;
+}
+/* この行だけのとき：欄の真ん中に */
+.rd1.c {
+  height: 100%;
 }
 /* 意味（左）と、「覚える」（右） */
 .rd5 {
@@ -3745,7 +3785,7 @@ body[data-gh="0"] .ghn {
         box.onclick=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null};
         document.body.appendChild(box);
       }
-      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2027.01.01-54';
+      box.textContent='不具合が起きました。この表示を、アプリを共有した人に伝えてください（押すと閉じます）： '+msg+' ／ 版 2027.01.02-55';
     }catch(e){}
   }
   window.__hanyuErr=show;
@@ -3787,7 +3827,7 @@ end
 <script>
 (function() {
   "use strict";
-  const VER = "2027.01.01-54";
+  const VER = "2027.01.02-55";
   const CACHE = "hanyu-2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
@@ -5456,7 +5496,7 @@ end
   const Read = {
     /* x＝いまの長文　w＝押した語 [文の番号, 何番目のまとまりか]　r＝なぞった所 [[文の番号, 何番目のまとまりから, 何番目まで], …]（なぞっていなければ null）
        ja＝下の欄に、その文の訳を出しているか　got＝いま「覚える」に入れた語
-       at＝読み上げを始める文　cur＝いま読んでいる文（-1 なら、読んでいない）　pk＝質問の途中で、本文を開いているか　n＝この回で覚えるに入れた数 */
+       at＝読み上げを始める文　cur＝いま読んでいる文（-1 なら、読んでいない）　auto＝読んでいる文が見えるように、最後に画面を送った時刻（そのあと画面に触れたら 0）　pk＝質問の途中で、本文を開いているか　n＝この回で覚えるに入れた数 */
     x: null,
     w: null,
     r: null,
@@ -5464,7 +5504,8 @@ end
     got: "",
     at: 0,
     cur: -1,
-    /* sp＝いま読み上げているもの（btn の k）　g＝なぞった所の、最初と最後の語　e＝その最初の行の上と、最後の行の [右, 下] */
+    auto: 0,
+    /* sp＝いま読み上げているもの（btn の k）　g＝印を付けている、最初と最後の語（押した語なら、同じ語を 2 つ）　e＝なぞった所の、最初の行の上と、最後の行の [右, 下] */
     sp: "",
     g: null,
     e: null,
@@ -5575,8 +5616,9 @@ end
       let h = '<p class="rd0"><span>' + (rv ? "語を押すと、「覚える」に入れられます" : "分からない語を押すと、意味が出ます") + "<br>横になぞると、そこだけを聞けます</span></p>";
       if (s && this.ja && !rv) h = '<div class="rdt"><p class="ja">' + esc((this.r || [this.w]).map((a) => this.x.s[a[0]][2]).join("")) + "</p>" + (this.r ? "" : this.btn("s")) + "</div>";
       else if (s && this.r) {
-        const g = this.r.map(([i, a, b]) => this.x.s[i][3].split(" ").slice(a, b + 1).map((x) => x.split("~")[0].replace(/^_$/, "").replace(/␣/g, " ")).filter((x) => x).join(" ")).join("　");
-        h = '<div class="rd1"><span class="rdw rdr">なぞった所</span><button class="say" data-act="rd-say" data-k="r" data-slow="1">ゆっくり</button></div><p class="rd4">' + esc(g) + "</p>";
+        const g = rv ? "" : this.r.map(([i, a, b]) => this.x.s[i][3].split(" ").slice(a, b + 1).map((x) => x.split("~")[0].replace(/^_$/, "").replace(/␣/g, " ")).filter((x) => x).join(" ")).join("　");
+        /* 「意味つき」では、意味が文の中に書いてあるので、ここには書かない */
+        h = '<div class="rd1' + (rv ? " c" : "") + '"><span class="rdw rdr">なぞった所</span><button class="say" data-act="rd-say" data-k="r" data-slow="1">ゆっくり</button></div>' + (rv ? "" : '<p class="rd4">' + esc(g) + "</p>");
       } else if (s) {
         const w = this.word(s, this.w[1]), r = V.W[w.h], d = plain(w.h), same = d.toLowerCase() === plain(w.z).toLowerCase(), j = w.j || (r ? r[2] : "");
         h = '<div class="rd1"><span class="rdw" style="--wl:' + this.wide(w.z, w.p) + '">' + tx(w.z, w.p, { cls: "rev", say: false }) + '</span><button class="say lb" data-say="' + esc(plain(w.z)) + '" aria-label="この語を読み上げる">' + SPK + "<b>単語</b></button>" + this.btn("s", 1) + '</div><div class="rd5"><div class="rd6"><p class="rd2">' + esc(j) + "</p>" + (w.h && this.got === w.h ? '<p class="rd3 ok">単語に入れました。明日、復習に出します</p>' : r && !(same && r[2] === j) ? '<p class="rd3"><span class="zh" lang="' + LG.tag + '">' + esc(d) + "</span> ＝ " + esc(r[2]) + "</p>" : "") + "</div>" + (r ? V.isNew(w.h) ? '<button class="btn sec sm" data-act="rd-add">覚える</button>' : '<span class="st s2">学習済み</span>' : "") + "</div>";
@@ -5594,16 +5636,13 @@ end
       const e = up(g, ".rs"), i = +e.getAttribute("data-i"), n = $$(".gw", e).indexOf(g), w = this.word(this.x.s[i], n);
       TTS.stop();
       if (!quiet()) TTS.speak(plain(w.z));
-      $$(".rdb .gw.on").forEach((x) => x.classList.remove("on"));
-      this.r = null;
+      Object.assign(this, { w: [i, n], r: null, g: [g, g], ja: false, got: "" });
       this.pin();
       /* 質問の途中で開いた本文には、下の欄がない */
       if (this.pk) {
         toast('<span class="zh" lang="' + LG.tag + '">' + esc(w.z) + "</span>" + esc(w.j || (V.W[w.h] || [])[2] || ""), 2400);
         return;
       }
-      g.classList.add("on");
-      Object.assign(this, { w: [i, n], ja: false, got: "" });
       this.panel();
     },
     /* なぞった所（gs＝語のまとまりを、並んでいる順に）。音は、そのすぐ右下に出るボタンを押したときに鳴らす */
@@ -5618,14 +5657,13 @@ end
       if (!this.pk) this.panel();
       this.pin();
     },
-    /* なぞった所の印と、音声のボタン。文の上に重ねるので、文は動かない。見え方や字の大きさが変わったときは、付け直す */
+    /* 印を付ける：押した語には灰色の帯。なぞった所には、色の付いた帯・つまみ・音声のボタン。文に重ねるだけなので、文は動かない。見え方や字の大きさが変わったときは、付け直す */
     pin() {
-      if (!this.r) {
-        $$(".rdm,.rdk,.rdq").forEach((x) => x.parentNode.removeChild(x));
-        return;
-      }
-      const t = up(this.g[0], ".rdb"), g = $$(".gw", t), L = Sweep.draw(t, Sweep.spots(t), g.indexOf(this.g[0]), g.indexOf(this.g[1]));
-      if (!L.length) return;
+      const q = this.g;
+      if (!this.r) $$(".rdk,.rdq" + (q ? "" : ",.rdm")).forEach((x) => x.parentNode.removeChild(x));
+      if (!q) return;
+      const t = up(q[0], ".rdb"), g = $$(".gw", t), L = Sweep.draw(t, Sweep.spots(t), g.indexOf(q[0]), g.indexOf(q[1]), this.r);
+      if (!this.r || !L.length) return;
       this.e = [L[0][1], L[L.length - 1][2], L[L.length - 1][3]];
       if (!$(".rdq", t)) t.insertAdjacentHTML("beforeend", this.btn("r"));
       $(".rdq", t).hidden = false;
@@ -5664,10 +5702,9 @@ end
         if (k === "s") this.lit(at);
       }
     },
-    /* なぞった所の印を消す */
+    /* 印を消す（押した語も、なぞった所も） */
     clear() {
-      if (this.sp === "r") TTS.stop();
-      $$(".rdb .gw.on").forEach((x) => x.classList.remove("on"));
+      if (this.sp && this.sp !== "a") TTS.stop();
       Object.assign(this, { w: null, r: null, g: null, ja: false, got: "" });
       this.pin();
       if (!this.pk) this.panel();
@@ -5711,8 +5748,8 @@ end
     top: (b) => $(".rdc", b).getBoundingClientRect().bottom,
     /* 文 i が画面に見えているか */
     see(i) {
-      const b = this.box(), r = $('.rs[data-i="' + i + '"]', b).getBoundingClientRect();
-      return r.bottom > this.top(b) + 8 && r.top < b.getBoundingClientRect().bottom - 8;
+      const b = this.box(), e = $('.rs[data-i="' + i + '"]', b), r = e && e.getBoundingClientRect();
+      return !!e && r.bottom > this.top(b) + 8 && r.top < b.getBoundingClientRect().bottom - 8;
     },
     /* 全文の読み上げ。もう一度押すと止まる。次は、止めた文から読む（はじめの所まで戻って見ているときは、はじめから） */
     play() {
@@ -5736,16 +5773,22 @@ end
     lit(i) {
       $$(".rs").forEach((e) => e.classList.toggle("now", +e.getAttribute("data-i") === i));
     },
-    /* 全文の読み上げが、文 i まで来た（-1＝終わった）。画面の外にあれば、見える所まで送る */
+    /* 全文の読み上げが、文 i まで来た（-1＝終わった）。画面の外にあれば、見える所まで送る。
+       それまで読んでいた文が画面に見えていないときは、指で送って、ほかの所を見ているので、引き戻さない（読んでいる所まで送ってもどると、また付いて動く） */
     now(i) {
+      const was = this.cur;
+      /* 同じ文の知らせは、前の文が終わったときと、読み始めたときの 2 回来る */
+      if (i >= 0 && i === was) return;
+      const away = i >= 0 && was >= 0 && Date.now() - this.auto > 900 && !this.see(was);
       this.cur = i;
       this.turn(i < 0 ? "" : "a");
       this.lit(i);
       const box = this.box(), e = $('.rs[data-i="' + i + '"]', box);
-      if (!e) return;
+      if (!e || away) return;
       const q = box.getBoundingClientRect(), r = e.getBoundingClientRect();
       if (r.bottom <= q.bottom - 8 && r.top >= this.top(box)) return;
       const y = box.scrollTop + r.top - q.top - Math.max(q.height / 4, $(".rdc", box).offsetHeight + 10);
+      this.auto = Date.now();
       if (box.scrollTo && !(still && still.matches)) box.scrollTo({ top: y, behavior: "smooth" });
       else box.scrollTop = y;
     },
@@ -5753,7 +5796,7 @@ end
     peek() {
       this.x = Q.q.r;
       this.at = 0;
-      this.r = this.g = null;
+      this.w = this.r = this.g = null;
       this.pk = true;
       openPeek("本文", this.html(this.x));
       Sweep.bind($("#pkb"));
@@ -5794,8 +5837,9 @@ end
       $$(".gw", t).forEach((g, i) => Array.prototype.forEach.call(g.getClientRects(), (r) => a.push([i, r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top])));
       return a;
     },
-    /* a 番目から z 番目までの語に、行ごとの帯と、両端のつまみを付ける。つまみは、動かしている間も同じものを使う（作り直すと、指の動きが届かなくなる）。→ 帯 [左, 上, 右, 下] */
-    draw(t, r, a, z) {
+    /* a 番目から z 番目までの語の後ろに、行ごとの帯を敷く。k＝なぞった所（両端に、つまみも付ける）。なければ、押した語（灰色の帯だけ）。
+       つまみは、動かしている間も同じものを使う（作り直すと、指の動きが届かなくなる）。→ 帯 [左, 上, 右, 下] */
+    draw(t, r, a, z, k) {
       const L = [];
       r.forEach((q) => {
         if (q[0] < a || q[0] > z) return;
@@ -5808,19 +5852,20 @@ end
         } else L.push(q.slice(1));
       });
       if (!L.length) return L;
-      if (!$(".rdm", t)) t.insertAdjacentHTML("beforeend", '<div class="rdm"></div><span class="rdk"></span><span class="rdk z"></span>');
+      if (!$(".rdm", t)) t.insertAdjacentHTML("beforeend", '<div class="rdm"></div>');
+      if (k && !$(".rdk", t)) t.insertAdjacentHTML("beforeend", '<span class="rdk"></span><span class="rdk z"></span>');
       const px = (e, l, y, w, h) => {
         e.style.left = l + "px";
         e.style.top = y + "px";
         if (w) e.style.width = w + "px";
         e.style.height = h + "px";
       };
-      const m = $(".rdm", t), k = $$(".rdk", t), f = L[0], e = L[L.length - 1];
+      const m = $(".rdm", t), f = L[0], e = L[L.length - 1];
+      m.classList.toggle("w", !k);
       while (m.children.length > L.length) m.removeChild(m.lastChild);
       while (m.children.length < L.length) m.appendChild(document.createElement("i"));
       L.forEach((l, i) => px(m.children[i], l[0], l[1], l[2] - l[0], l[3] - l[1]));
-      px(k[0], f[0], f[1], 0, f[3] - f[1]);
-      px(k[1], e[2], e[1], 0, e[3] - e[1]);
+      if (k) $$(".rdk", t).forEach((x, i) => i ? px(x, e[2], e[1], 0, e[3] - e[1]) : px(x, f[0], f[1], 0, f[3] - f[1]));
       return L;
     },
     down(e) {
@@ -5836,7 +5881,7 @@ end
         if (this.s !== s) return;
         s.h = true;
         this.lift(s);
-      }, 400);
+      }, 500);
     },
     move(e) {
       const s = this.s;
@@ -5851,7 +5896,7 @@ end
       if (!s.on) {
         const x = Math.abs(s.cx - s.x), y = Math.abs(s.cy - s.y);
         if (x < 8 && y < 8) return;
-        if (!s.m && x < y * 1.2) {
+        if (!s.m && x < y * 1.5) {
           clearTimeout(s.tm);
           this.s = null;
           return;
@@ -5870,12 +5915,10 @@ end
         const i = Read.g.map((g) => s.g.indexOf(g)), z = k.classList.contains("z"), q = k.getBoundingClientRect();
         s.a = i[z ? 0 : 1];
         s.z = i[z ? 1 : 0];
-        s.dx = q.left + (z ? -2 : 4) - s.x;
-        s.dy = q.top + q.height / 2 - s.y;
-      } else {
-        $$(".gw.on", s.t).forEach((x) => x.classList.remove("on"));
-        s.a = s.z = this.near(s, s.x, s.y);
-      }
+        /* 縦の線は、箱の真ん中。丸の分（9px）は、はじめのつまみなら上に、終わりのつまみなら下に付いている */
+        s.dx = q.left + q.width / 2 + (z ? -3 : 3) - s.x;
+        s.dy = (q.top + q.bottom + (z ? -9 : 9)) / 2 - s.y;
+      } else s.a = s.z = this.near(s, s.x, s.y);
       const b = $(".rdq", s.t);
       if (b) b.hidden = true;
       this.mark(s);
@@ -5903,7 +5946,7 @@ end
       this.mark(s);
     },
     mark(s) {
-      this.draw(s.t, s.r, Math.min(s.a, s.z), Math.max(s.a, s.z));
+      this.draw(s.t, s.r, Math.min(s.a, s.z), Math.max(s.a, s.z), true);
     },
     /* 画面の上や下の端まで動かしたときは、文章を少しずつ送る */
     roll(s) {
@@ -5934,6 +5977,97 @@ end
         Read.clear();
         if (!r) Read.tap(s.g[a]);
       } else Read.part(s.g.slice(a, z + 1));
+    }
+  };
+  /* 学習中の画面で、本文の箱の外（下の欄と、上のバー）から始めた縦の動きでも、本文を送る。設定などの小窓でも同じ。
+     ふつうは、そこで指を動かしても本文は送られない。iPhone では、代わりに画面全体が引っぱられて、そのあとしばらく、本文も送れなくなる。
+     触れた所が自分で送れるとき（長い解説の入った下の欄など）は、何もしない。
+     s＝触れている間の状態：b＝送る箱　x・y＝数え始めの指の位置　on＝送り始めた　at＝そのときの箱の位置　tr＝[時刻, 指の高さ] の続き（離すときの速さを出す）　go＝離したあと、まだ動いている　v＝いまの速さ */
+  const Pass = {
+    s: null,
+    go: 0,
+    v: 0,
+    /* a＝触れる所　b＝送る箱。答えの欄の解説（.fb-b）が入りきらないときは、その欄のどこから動かしても、解説のほうを送る */
+    bind(a, b) {
+      const box = () => {
+        const x = $(".fb-b", a);
+        return x && this.room(x) ? x : b;
+      };
+      a.addEventListener("touchstart", (e) => {
+        const p = e.touches[0];
+        this.s = e.touches.length > 1 || Swipe.big() || this.own(e.target, a) ? null : { b: box(), x: p.clientX, y: p.clientY, on: false, at: 0, tr: [[e.timeStamp, p.clientY]] };
+      }, { passive: true });
+      a.addEventListener("touchmove", (e) => {
+        const s = this.s, p = e.touches[0];
+        if (!s) return;
+        if (!s.on) {
+          const x = Math.abs(p.clientX - s.x), y = Math.abs(p.clientY - s.y);
+          /* 指が少しゆれただけのときは、ボタンを押したことにする */
+          if (x < 8 && y < 8) return;
+          if (x > y) {
+            this.s = null;
+            return;
+          }
+          Object.assign(s, { on: true, y: s.y + (p.clientY < s.y ? -8 : 8), at: s.b.scrollTop });
+        }
+        if (e.cancelable) e.preventDefault();
+        const y = s.at + s.y - p.clientY;
+        s.b.scrollTop = y;
+        /* 端まで来たら、そこから数え直す（指を戻したときに、すぐ動くように） */
+        if (Math.abs(s.b.scrollTop - y) > 1) Object.assign(s, { y: p.clientY, at: s.b.scrollTop });
+        s.tr.push([e.timeStamp, p.clientY]);
+      }, { passive: false });
+      ["touchend", "touchcancel"].forEach((t) => a.addEventListener(t, (e) => {
+        const s = this.s;
+        this.s = null;
+        if (!s || !s.on) return;
+        /* 離したときに届くクリックは、押したことにしない */
+        Drag.end = Date.now();
+        /* 離す前の 0.1 秒の速さ。止めてから離したときは、続けて動かさない */
+        const z = s.tr[s.tr.length - 1], f = s.tr.filter((x) => z[0] - x[0] < 100)[0];
+        if (t === "touchend" && z[0] > f[0] && e.timeStamp - z[0] < 60) this.fly(s.b, (f[1] - z[1]) / (z[0] - f[0]));
+      }));
+      /* パソコンのホイール */
+      a.addEventListener("wheel", (e) => {
+        if (!e.ctrlKey && !this.own(e.target, a)) box().scrollTop += e.deltaY * (e.deltaMode ? 40 : 1);
+      }, { passive: true });
+    },
+    /* 中身が入りきらず、自分で縦に送れる所か */
+    room: (e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY),
+    /* e から a までの中に、そういう所があるか */
+    own(e, a) {
+      for (; e && e !== a.parentNode; e = e.parentNode) if (this.room(e)) return true;
+      return false;
+    },
+    /* 指を離したあとの続き：iPhone と同じように、だんだん遅くなって止まる。v＝離すときの速さ（1 ミリ秒に何 px） */
+    fly(b, v) {
+      if (Math.abs(v) < .1) return;
+      const n = this.go = Date.now(), y = b.scrollTop, max = b.scrollHeight - b.clientHeight;
+      let t0 = 0, was = y;
+      this.v = Math.abs(v);
+      const f = (t) => {
+        if (this.go !== n) return;
+        t0 = t0 || t;
+        const q = Math.pow(.998, t - t0), to = Math.max(0, Math.min(max, y + v * (1 - q) * 500));
+        /* ほかの理由で箱が動いたとき（次の問題へ進んだ、など）は、やめる */
+        if (Math.abs(b.scrollTop - was) > 2) {
+          this.go = 0;
+          return;
+        }
+        b.scrollTop = to;
+        was = b.scrollTop;
+        this.v = Math.abs(v) * q;
+        if (this.v < .02 || t > t0 && (to === 0 || to === max)) this.go = 0;
+        else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    },
+    /* どこかに触れたら、そこで止める。止めるために触れたときのクリックは、押したことにしない（ほとんど止まって見えるときは、いつもどおり押したことにする） */
+    halt() {
+      if (this.go && this.v > .15) Drag.end = Date.now() + 600;
+      /* 止めたあと、すぐ次に触れたときは、いつもどおり */
+      else if (Drag.end > Date.now()) Drag.end = 0;
+      this.go = 0;
     }
   };
   const Sess = {
@@ -7150,7 +7284,8 @@ end
   };
   /* 更新情報：新しい版を上に足していく。d＝公開した日時、c＝変わったこと */
   const NEWS = [
-    { v: VER, d: "2027-01-01 22:09", c: ["「単語」の画面を、「文法」「長文」と同じ形にしました。上にレベルが並び、ボタンを押すか、画面を左右になぞると移れます。それぞれのレベルの中で、「単語」と「熟語・表現」に分かれています。さがす欄は、これまでどおり使えます。", "「今日の単語を学ぶ」のボタンと、学習済みの数・クイズは、「今日」の画面の「単語・熟語」に移しました。", "一覧（20語ずつ）のページは、「前へ」「次へ」のボタンか、まん中の数字で替えます。左上の「出題する順」を押すと、頭文字で絞れます。"] },
+    { v: VER, d: "2027-01-02 00:10", c: ["長文で、押した語が灰色で示されるようになりました。ほかの語を押すと移り、文章の何もない所を押すと消えます。", "長文の下の案内や、上のバーから指を動かしても、文章を送れるようにしました。画面が引っかかって、しばらく送れなくなるのも防ぎます。問題・解説・設定の画面も同じです。", "長文の「全文」を聞きながら先のほうを見ているとき、読んでいる所へ引き戻されないようにしました。", "長文でなぞった所の印が、消したあとに左端だけ残ることがあったので、残らないように描き方を変えました。", "長文の「意味つき」では、なぞった所の意味を、下に出さないようにしました（文の中に書いてあるため）。", "iPhone以外で、画面を横に払うとブラウザの「戻る」が働いて、アプリが閉じることがあったのを直しました。"] },
+    { v: "2027.01.01-54", d: "2027-01-01 22:09", c: ["「単語」の画面を、「文法」「長文」と同じ形にしました。上にレベルが並び、ボタンを押すか、画面を左右になぞると移れます。それぞれのレベルの中で、「単語」と「熟語・表現」に分かれています。さがす欄は、これまでどおり使えます。", "「今日の単語を学ぶ」のボタンと、学習済みの数・クイズは、「今日」の画面の「単語・熟語」に移しました。", "一覧（20語ずつ）のページは、「前へ」「次へ」のボタンか、まん中の数字で替えます。左上の「出題する順」を押すと、頭文字で絞れます。"] },
     { v: "2027.01.01-53", d: "2027-01-01 20:53", c: ["長文に、上の2つのレベルを加えました。中国語はHSK3・HSK4相当、英語は英検準2級〜2級以上（TOEIC 600・800）、韓国語はTOPIK 3級・4級です。12本ずつ増えて、どの言語も24本になりました。", "上のレベルは、ニュース・物語・解説・仕事のメール・会話などの、12〜16文の少し長い文章です。「長文」の画面を左右になぞるか、上のボタンを押すと、レベルを移れます。"] },
     { v: "2027.01.01-52", d: "2027-01-01 20:31", c: ["文法と長文のレベルを、画面を左右になぞって移れるようにしました。指に付いて、なめらかに動きます。単語帳の一覧（20語ずつ）や、「単語」の画面の試験の切り替えも同じです。これまでのボタンも使えます。", "長文の音声を、使いやすくしました。右上の「全文」は、下まで読み進めても画面に残ります。語を押すと、「単語」と「一文」の2つのボタンが出ます。", "長文で、読みたい所を横になぞると、印が付いて、すぐ右下に音声ボタンが出ます。押すと、そこだけを読みます。両端のつまみを動かすと、範囲を変えられます。ほかの所を押すと消えます。", "単語の「読み方と意味を思い出してください」の画面に、例文もいっしょに出すようにしました。その語の読みと意味、文の訳は、「答えを見る」を押すと出ます。", "「設定」の「色」で、選んだ色の印が中心からずれていたのを直し、新しい印に変えました。", "韓国語の「골프」の例文で、色の付く語が違っていたのを直しました。"] },
     { v: "2027.01.01-51", d: "2027-01-01 18:52", c: ["問題の答えの選択肢を、3つから4つに増やしました。中国語・英語・韓国語の、文法・長文・レベル判定テストのすべての問題です。", "答えではないのに正しい文になっていた選択肢を、いくつか直しました（おもに中国語）。"] },
@@ -7534,9 +7669,16 @@ end
     },
     /* 指で画面を拡大しているか（その間は、めくらずに、いつもどおり横へ動かせるようにする） */
     big: () => !!window.visualViewport && window.visualViewport.scale > 1.05,
-    /* 横に動かしている間は、縦に送らない */
+    /* 横に動かしている間は、縦に送らない。レベルの列を、端からさらに外へ払ったときは、ブラウザの「戻る・進む」が働かないように止める（iPhone では起きないので、いつもどおり少しはずませる） */
     hold(e) {
-      if (Swipe.s && Swipe.s.on && e.cancelable) e.preventDefault();
+      const s = Swipe.s, c = Swipe.c;
+      if ((s && s.on || c && !ENV.ios && Swipe.past(c, e.touches[0])) && e.cancelable) e.preventDefault();
+    },
+    /* c＝触れているレベルの列 { b, x, y }。p＝いまの指の場所。その向きには、もう動かせないか */
+    c: null,
+    past(c, p) {
+      const x = p.clientX - c.x, y = p.clientY - c.y;
+      return Math.abs(x) > Math.abs(y) && (x > 0 ? c.b.scrollLeft <= 0 : c.b.scrollLeft >= c.b.scrollWidth - c.b.clientWidth - 1);
     },
     /* 横に動かせる画面が出ているか（on）：一覧の下の空いた所からも動かせるように、画面全体に印を付ける */
     area(on) {
@@ -7550,7 +7692,8 @@ end
         if (e.pointerId !== this.s.id) this.up({ pointerId: this.s.id }, true);
         return;
       }
-      const v = up(e.target, "#view > *"), b = this.page();
+      const v = up(e.target, "#view > *"), b = this.page(), c = up(e.target, ".scroll");
+      this.c = c && { b: c, x: e.clientX, y: e.clientY };
       if (e.pointerType === "mouse" || e.isPrimary === false || this.big() || !v && !/^(HTML|BODY|MAIN)$/.test(e.target.tagName) && e.target.id !== "app" || up(e.target, ".scroll,input,textarea,select")) return;
       if (b) this.s = { id: e.pointerId, x: e.clientX, y: e.clientY, b, on: false, dx: 0, gh: {}, tr: [] };
     },
@@ -8046,6 +8189,7 @@ end
     $("#peek").hidden = true;
     if (!Read.pk) return;
     Read.pk = false;
+    Read.w = Read.r = Read.g = null;
     TTS.stop();
     $("#pkb").innerHTML = "";
     Read.sync();
@@ -8439,7 +8583,12 @@ end
     document.addEventListener(t, f, true);
   });
   document.addEventListener("touchstart", () => {
+    Pass.halt();
+    Read.auto = 0;
   }, false);
+  document.addEventListener("wheel", () => {
+    Read.auto = 0;
+  }, { passive: true });
   /* 音の大きさ・種類を選ぶ欄に触れたら、音の準備をしておく（iPhone では、選んだときには準備を始められない） */
   document.addEventListener("click", (e) => {
     if (!up(e.target, "[data-set=dv],[data-set=ds]")) return;
@@ -8465,6 +8614,11 @@ end
     const rg = up(el, ".rdb .gw");
     if (rg) {
       Read.tap(rg);
+      return;
+    }
+    /* 語を押してあるときは、文章の何もない所を押すと、その印が消える */
+    if (Read.g && Read.on() && up(el, ".s-body") && !up(el, "button")) {
+      Read.clear();
       return;
     }
     const s = up(el, "[data-say]");
@@ -8522,7 +8676,11 @@ end
   window.addEventListener("popstate", () => Book.pop());
   window.addEventListener("resize", () => Read.pin());
   ["#sb", "#pkb"].forEach((b) => $(b).addEventListener("scroll", () => Read.place(), { passive: true }));
-  /* iPhone では、これがないと、何もない所を押してもクリックが届かない（なぞった所の印を消せない） */
+  [["#sess .s-top", "#sb"], ["#sf", "#sb"], ["#peek .pk-top", "#pkb"], ["#setp", "#stb"], ["#lgp", "#lgb"]].forEach((x) => Pass.bind($(x[0]), $(x[1])));
+  /* 学習中や小窓が開いている間は、後ろの画面全体が引っぱられないように、印（ovl）を付けておく */
+  const COVER = ["#sess", "#peek", "#setp", "#lgp"].map((x) => $(x)), cover = () => document.documentElement.classList.toggle("ovl", COVER.some((x) => !x.hidden));
+  if (window.MutationObserver) COVER.forEach((x) => new MutationObserver(cover).observe(x, { attributes: true, attributeFilter: ["hidden"] }));
+  /* iPhone では、これがないと、何もない所を押してもクリックが届かない（印を消せない） */
   ["#sess", "#peek"].forEach((b) => $(b).addEventListener("click", () => {
   }));
   document.addEventListener("change", (e) => {
@@ -8556,7 +8714,10 @@ end
         Buzz.play();
       }
       applySet();
-      if (k === "rd") KR.redraw();
+      if (k === "rd") {
+        KR.redraw();
+        Read.pin();
+      }
       touch();
       const sheet = !$("#setp").hidden;
       if (k === "newG" || k === "voice" || k === "hp") {
